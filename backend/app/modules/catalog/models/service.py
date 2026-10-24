@@ -80,6 +80,11 @@ class Service(Base):
         nullable=True,
     )
 
+    image_file_key: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
     duration_minutes: Mapped[int] = mapped_column(
         Integer,
         nullable=False,

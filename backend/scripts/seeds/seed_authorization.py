@@ -18,7 +18,15 @@ USER_ID = UUID("30aaaffe-58ca-4bc7-9420-453c29c19992")
 
 ROLE_CODE = "AUTHORIZATION_TEST_ROLE"
 ROLE_NAME = "Authorization Test Role"
-PERMISSION_CODE = "CUSTOMER_VIEW"
+
+PERMISSION_CODES = [
+    "CUSTOMER_VIEW",
+    "USER_VIEW",
+    "USER_CREATE",
+    "USER_UPDATE",
+    "USER_STATUS_MANAGE",
+    "ROLE_ASSIGN",
+]
 
 
 async def seed_authorization():
@@ -32,6 +40,7 @@ async def seed_authorization():
                 User.organization_id == ORG_ID,
             )
         )
+
         user = result.scalar_one_or_none()
 
         if user is None:
@@ -42,22 +51,33 @@ async def seed_authorization():
         print(f"USER: {user.username}")
 
         # ---------------------------------------------------------
-        # 2. Find permission
+        # 2. Find permissions
         # ---------------------------------------------------------
-        result = await session.execute(
-            select(Permission).where(
-                Permission.code == PERMISSION_CODE,
-            )
-        )
-        permission = result.scalar_one_or_none()
+        permissions = []
 
-        if permission is None:
-            raise RuntimeError(
-                f"Permission '{PERMISSION_CODE}' was not found. "
-                "Run seed_permissions.py first."
+        for permission_code in PERMISSION_CODES:
+            result = await session.execute(
+                select(Permission).where(
+                    Permission.code == permission_code,
+                )
             )
 
-        print(f"PERMISSION: {permission.code}")
+            permission = result.scalar_one_or_none()
+
+            if permission is None:
+                raise RuntimeError(
+                    f"Permission '{permission_code}' was not found. "
+                    "Run seed_permissions.py first."
+                )
+
+            if permission.status != "ACTIVE":
+                raise RuntimeError(
+                    f"Permission '{permission_code}' is not ACTIVE."
+                )
+
+            permissions.append(permission)
+
+            print(f"PERMISSION: {permission.code}")
 
         # ---------------------------------------------------------
         # 3. Find or create organization-specific role
@@ -68,6 +88,7 @@ async def seed_authorization():
                 Role.code == ROLE_CODE,
             )
         )
+
         role = result.scalar_one_or_none()
 
         if role is None:
@@ -84,38 +105,42 @@ async def seed_authorization():
             await session.flush()
 
             print(f"CREATED ROLE: {role.code}")
+
         else:
             print(f"EXISTS ROLE: {role.code}")
 
         # ---------------------------------------------------------
-        # 4. Find or create role → permission mapping
+        # 4. Find or create role → permission mappings
         # ---------------------------------------------------------
-        result = await session.execute(
-            select(RolePermission).where(
-                RolePermission.role_id == role.id,
-                RolePermission.permission_id == permission.id,
-            )
-        )
-        role_permission = result.scalar_one_or_none()
-
-        if role_permission is None:
-            role_permission = RolePermission(
-                role_id=role.id,
-                permission_id=permission.id,
+        for permission in permissions:
+            result = await session.execute(
+                select(RolePermission).where(
+                    RolePermission.role_id == role.id,
+                    RolePermission.permission_id == permission.id,
+                )
             )
 
-            session.add(role_permission)
-            await session.flush()
+            role_permission = result.scalar_one_or_none()
 
-            print(
-                f"CREATED ROLE PERMISSION: "
-                f"{role.code} -> {permission.code}"
-            )
-        else:
-            print(
-                f"EXISTS ROLE PERMISSION: "
-                f"{role.code} -> {permission.code}"
-            )
+            if role_permission is None:
+                role_permission = RolePermission(
+                    role_id=role.id,
+                    permission_id=permission.id,
+                )
+
+                session.add(role_permission)
+                await session.flush()
+
+                print(
+                    f"CREATED ROLE PERMISSION: "
+                    f"{role.code} -> {permission.code}"
+                )
+
+            else:
+                print(
+                    f"EXISTS ROLE PERMISSION: "
+                    f"{role.code} -> {permission.code}"
+                )
 
         # ---------------------------------------------------------
         # 5. Find or create organization-wide role assignment
@@ -129,6 +154,7 @@ async def seed_authorization():
                 RoleAssignment.status == "ACTIVE",
             )
         )
+
         assignment = result.scalar_one_or_none()
 
         if assignment is None:
@@ -149,19 +175,27 @@ async def seed_authorization():
                 f"CREATED ROLE ASSIGNMENT: "
                 f"{user.username} -> {role.code}"
             )
+
         else:
             print(
                 f"EXISTS ROLE ASSIGNMENT: "
                 f"{user.username} -> {role.code}"
             )
 
+        # ---------------------------------------------------------
+        # 6. Commit
+        # ---------------------------------------------------------
         await session.commit()
 
         print()
         print("Authorization seed completed.")
         print(f"User:       {user.username}")
         print(f"Role:       {role.code}")
-        print(f"Permission: {permission.code}")
+        print("Permissions:")
+
+        for permission in permissions:
+            print(f"  - {permission.code}")
+
         print("Scope:      Organization-wide")
 
 

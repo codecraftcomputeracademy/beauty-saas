@@ -76,6 +76,12 @@ PERMISSIONS = [
         "module": "EMPLOYEE",
     },
     {
+        "code": "EMPLOYEE_DELETE",
+        "name": "Delete Employees",
+        "description": "Allows deleting employee records",
+        "module": "EMPLOYEE",
+    },
+    {
         "code": "INVOICE_VIEW",
         "name": "View Invoices",
         "description": "Allows viewing invoices",
@@ -111,6 +117,74 @@ PERMISSIONS = [
         "description": "Allows transferring inventory between locations",
         "module": "INVENTORY",
     },
+    {
+    "code": "USER_VIEW",
+    "name": "View Users",
+    "description": "Allows viewing organization users",
+    "module": "USER",
+    },
+    {
+        "code": "USER_CREATE",
+        "name": "Create Users",
+        "description": "Allows creating organization users",
+        "module": "USER",
+    },
+    {
+        "code": "USER_UPDATE",
+        "name": "Update Users",
+        "description": "Allows updating organization users",
+        "module": "USER",
+    },
+    {
+        "code": "USER_STATUS_MANAGE",
+        "name": "Manage User Status",
+        "description": "Allows activating and deactivating organization users",
+        "module": "USER",
+    },
+    {
+        "code": "ROLE_ASSIGN",
+        "name": "Assign Roles",
+        "description": "Allows assigning roles to organization users",
+        "module": "AUTHORIZATION",
+    },
+    
+    {
+        "code": "SERVICE_VIEW",
+        "name": "View Services",
+        "description": "Allows viewing service records",
+        "module": "SERVICE",
+    },
+    {
+        "code": "SERVICE_CREATE",
+        "name": "Create Services",
+        "description": "Allows creating service records",
+        "module": "SERVICE",
+    },
+    {
+        "code": "SERVICE_UPDATE",
+        "name": "Update Services",
+        "description": "Allows updating service records and status",
+        "module": "SERVICE",
+    },
+    {
+    "code": "SERVICE_PRICE_VIEW",
+    "name": "View Service Prices",
+    "description": "Allows viewing applicable service prices and pricing history",
+    "module": "SERVICE_PRICE",
+},
+{
+    "code": "SERVICE_PRICE_CREATE",
+    "name": "Create Service Prices",
+    "description": "Allows creating service prices",
+    "module": "SERVICE_PRICE",
+},
+{
+    "code": "SERVICE_PRICE_UPDATE",
+    "name": "Update Service Prices",
+    "description": "Allows ending service price periods",
+    "module": "SERVICE_PRICE",
+},
+
 ]
 
 

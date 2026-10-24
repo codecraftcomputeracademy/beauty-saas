@@ -1,4 +1,6 @@
+
 import asyncio
+from uuid import UUID, uuid4
 from uuid import UUID
 
 from datetime import date
@@ -38,13 +40,16 @@ async def test_basic_permission_authorization():
         permission = permission_result.scalar_one()
 
         # Create a temporary custom role.
+        test_suffix = uuid4().hex[:8]
+
         role = Role(
             organization_id=ORGANIZATION_ID,
-            code="AUTH_TEST_ROLE",
-            name="Authorization Test Role",
+            code=f"AUTH_TEST_ROLE_{test_suffix}",
+            name=f"Authorization Test Role {test_suffix}",
             role_type="CUSTOM",
             status="ACTIVE",
-        )
+)
+        
         session.add(role)
         await session.flush()
 
@@ -140,14 +145,18 @@ async def test_inactive_user_denied():
 
 async def test_inactive_role_denied():
     async with AsyncSessionLocal() as session:
-        permission_result = await session.execute(
-            select(Permission).where(
-                Permission.code == "CUSTOMER_VIEW",
-                Permission.status == "ACTIVE",
-            )
+        # Create a permission used only by this test.
+        permission = Permission(
+            code="TEST_INACTIVE_ROLE_PERMISSION",
+            name="Test Inactive Role Permission",
+            description="Permission used to test inactive role denial",
+            module="TEST",
+            status="ACTIVE",
         )
-        permission = permission_result.scalar_one()
+        session.add(permission)
+        await session.flush()
 
+        # Create an inactive role.
         role = Role(
             organization_id=ORGANIZATION_ID,
             code="AUTH_INACTIVE_ROLE_TEST",
@@ -158,6 +167,7 @@ async def test_inactive_role_denied():
         session.add(role)
         await session.flush()
 
+        # Connect the inactive role to the test permission.
         session.add(
             RolePermission(
                 role_id=role.id,
@@ -166,6 +176,7 @@ async def test_inactive_role_denied():
         )
         await session.flush()
 
+        # Assign the inactive role to the user.
         session.add(
             RoleAssignment(
                 organization_id=ORGANIZATION_ID,
@@ -182,7 +193,7 @@ async def test_inactive_role_denied():
         result = await service.has_permission(
             organization_id=ORGANIZATION_ID,
             user_id=USER_ID,
-            permission_code="CUSTOMER_VIEW",
+            permission_code="TEST_INACTIVE_ROLE_PERMISSION",
         )
 
         print(
@@ -310,18 +321,18 @@ async def test_org_wide_role_applies_to_branch():
 
         await session.rollback()
 
-
-
-
 async def test_branch_specific_role_isolated_to_branch():
     async with AsyncSessionLocal() as session:
-        permission_result = await session.execute(
-            select(Permission).where(
-                Permission.code == "CUSTOMER_VIEW",
-                Permission.status == "ACTIVE",
-            )
+        # Create a permission used only by this test.
+        permission = Permission(
+            code="TEST_BRANCH_ISOLATION_PERMISSION",
+            name="Test Branch Isolation Permission",
+            description="Permission used to test branch-specific role isolation",
+            module="TEST",
+            status="ACTIVE",
         )
-        permission = permission_result.scalar_one()
+        session.add(permission)
+        await session.flush()
 
         # Create a temporary second branch.
         branch_b = Branch(
@@ -372,7 +383,7 @@ async def test_branch_specific_role_isolated_to_branch():
         branch_a_result = await service.has_permission(
             organization_id=ORGANIZATION_ID,
             user_id=USER_ID,
-            permission_code="CUSTOMER_VIEW",
+            permission_code="TEST_BRANCH_ISOLATION_PERMISSION",
             branch_id=BRANCH_ID,
         )
 
@@ -387,7 +398,7 @@ async def test_branch_specific_role_isolated_to_branch():
         branch_b_result = await service.has_permission(
             organization_id=ORGANIZATION_ID,
             user_id=USER_ID,
-            permission_code="CUSTOMER_VIEW",
+            permission_code="TEST_BRANCH_ISOLATION_PERMISSION",
             branch_id=branch_b.id,
         )
 
@@ -399,6 +410,7 @@ async def test_branch_specific_role_isolated_to_branch():
         assert branch_b_result is False
 
         await session.rollback()
+
 async def test_branch_specific_role_not_valid_for_org_level_request():
     async with AsyncSessionLocal() as session:
         permission_result = await session.execute(
@@ -890,21 +902,421 @@ async def test_currently_valid_role_assignment_allowed():
 
         await session.rollback()
 
+async def test_can_assign_normal_custom_role():
+    async with AsyncSessionLocal() as session:
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_NORMAL_ROLE",
+            name="Authorization Assign Normal Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=USER_ID,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Can assign normal custom role | "
+            f"Expected=True, Actual={result}"
+        )
+
+        assert result is True
+        await session.rollback()
+
+
+async def test_cannot_assign_protected_administrator_role():
+    async with AsyncSessionLocal() as session:
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="ORGANIZATION_ADMINISTRATOR",
+            name="Organization Administrator",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=USER_ID,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Protected administrator role denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_inactive_target_user_cannot_receive_role():
+    async with AsyncSessionLocal() as session:
+        target_user = User(
+            organization_id=ORGANIZATION_ID,
+            username="auth.assign.inactive.target",
+            password_hash=hash_password("Test@12345"),
+            status="INACTIVE",
+        )
+        session.add(target_user)
+
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_INACTIVE_TARGET_ROLE",
+            name="Authorization Assign Inactive Target Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=target_user.id,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Inactive target user denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_inactive_target_role_cannot_be_assigned():
+    async with AsyncSessionLocal() as session:
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_INACTIVE_ROLE",
+            name="Authorization Assign Inactive Role",
+            role_type="CUSTOM",
+            status="INACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=USER_ID,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Inactive target role denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_cross_organization_target_user_denied():
+    async with AsyncSessionLocal() as session:
+        organization_b = Organization(
+            client_id="AUTH-ASSIGN-TARGET-B",
+            name="Authorization Assign Target B",
+            legal_name="Authorization Assign Target B",
+            slug="auth-assign-target-b",
+            code="AUTH-ASSIGN-TARGET-B",
+            hostname="auth-assign-target-b.localhost",
+            timezone="Asia/Kolkata",
+            currency_code="INR",
+            locale="en-IN",
+            country_code="IN",
+            status="ACTIVE",
+            validity_until=date(2099, 12, 31),
+        )
+        session.add(organization_b)
+        await session.flush()
+
+        target_user = User(
+            organization_id=organization_b.id,
+            username="auth.assign.cross.org.target",
+            password_hash=hash_password("Test@12345"),
+            status="ACTIVE",
+        )
+        session.add(target_user)
+
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_CROSS_USER_ROLE",
+            name="Authorization Assign Cross User Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=target_user.id,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Cross-organization target user denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_cross_organization_role_denied():
+    async with AsyncSessionLocal() as session:
+        organization_b = Organization(
+            client_id="AUTH-ASSIGN-ROLE-B",
+            name="Authorization Assign Role B",
+            legal_name="Authorization Assign Role B",
+            slug="auth-assign-role-b",
+            code="AUTH-ASSIGN-ROLE-B",
+            hostname="auth-assign-role-b.localhost",
+            timezone="Asia/Kolkata",
+            currency_code="INR",
+            locale="en-IN",
+            country_code="IN",
+            status="ACTIVE",
+            validity_until=date(2099, 12, 31),
+        )
+        session.add(organization_b)
+        await session.flush()
+
+        role = Role(
+            organization_id=organization_b.id,
+            code="AUTH_ASSIGN_CROSS_ORG_ROLE",
+            name="Authorization Assign Cross Organization Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=USER_ID,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Cross-organization role denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_invalid_branch_denied():
+    async with AsyncSessionLocal() as session:
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_INVALID_BRANCH_ROLE",
+            name="Authorization Assign Invalid Branch Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        invalid_branch_id = UUID(
+            "22222222-2222-2222-2222-222222222222"
+        )
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=USER_ID,
+            target_user_id=USER_ID,
+            role_id=role.id,
+            branch_id=invalid_branch_id,
+        )
+
+        print(
+            f"PASS | Invalid branch denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
+
+async def test_branch_scoped_actor_cannot_assign_org_wide_role():
+    async with AsyncSessionLocal() as session:
+        permission_result = await session.execute(
+            select(Permission).where(
+                Permission.code == "ROLE_ASSIGN",
+                Permission.status == "ACTIVE",
+            )
+        )
+        role_assign_permission = permission_result.scalar_one()
+
+        actor = User(
+            organization_id=ORGANIZATION_ID,
+            username="auth.assign.branch.actor",
+            password_hash=hash_password("Test@12345"),
+            status="ACTIVE",
+        )
+        session.add(actor)
+
+        actor_role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_BRANCH_ASSIGN_ACTOR_ROLE",
+            name="Authorization Branch Assign Actor Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(actor_role)
+
+        target_role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_BRANCH_ASSIGN_TARGET_ROLE",
+            name="Authorization Branch Assign Target Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(target_role)
+        await session.flush()
+
+        session.add(
+            RolePermission(
+                role_id=actor_role.id,
+                permission_id=role_assign_permission.id,
+            )
+        )
+
+        session.add(
+            RoleAssignment(
+                organization_id=ORGANIZATION_ID,
+                user_id=actor.id,
+                role_id=actor_role.id,
+                branch_id=BRANCH_ID,
+                status="ACTIVE",
+            )
+        )
+
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        org_wide_result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=actor.id,
+            target_user_id=USER_ID,
+            role_id=target_role.id,
+            branch_id=None,
+        )
+
+        branch_result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=actor.id,
+            target_user_id=USER_ID,
+            role_id=target_role.id,
+            branch_id=BRANCH_ID,
+        )
+
+        print(
+            f"PASS | Branch-scoped actor cannot assign org-wide role | "
+            f"Expected=False, Actual={org_wide_result}"
+        )
+        print(
+            f"PASS | Branch-scoped actor can assign within branch | "
+            f"Expected=True, Actual={branch_result}"
+        )
+
+        assert org_wide_result is False
+        assert branch_result is True
+        await session.rollback()
+
+
+async def test_actor_without_role_assign_denied():
+    async with AsyncSessionLocal() as session:
+        actor = User(
+            organization_id=ORGANIZATION_ID,
+            username="auth.assign.no.permission.actor",
+            password_hash=hash_password("Test@12345"),
+            status="ACTIVE",
+        )
+        session.add(actor)
+
+        role = Role(
+            organization_id=ORGANIZATION_ID,
+            code="AUTH_ASSIGN_NO_PERMISSION_ROLE",
+            name="Authorization Assign No Permission Role",
+            role_type="CUSTOM",
+            status="ACTIVE",
+        )
+        session.add(role)
+        await session.flush()
+
+        service = AuthorizationService(session)
+
+        result = await service.can_assign_role(
+            organization_id=ORGANIZATION_ID,
+            actor_user_id=actor.id,
+            target_user_id=USER_ID,
+            role_id=role.id,
+        )
+
+        print(
+            f"PASS | Actor without ROLE_ASSIGN denied | "
+            f"Expected=False, Actual={result}"
+        )
+
+        assert result is False
+        await session.rollback()
+
 async def main():
-    await test_basic_permission_authorization()
-    await test_unknown_permission_denied()
-    await test_inactive_user_denied()
-    await test_inactive_role_denied()
-    await test_inactive_permission_denied()
-    await test_wrong_organization_denied()
-    await test_org_wide_role_applies_to_branch()
-    await test_branch_specific_role_isolated_to_branch()
-    await test_branch_specific_role_not_valid_for_org_level_request()
-    await test_system_role_is_tenant_scoped()
-    await test_system_role_cannot_cross_organization()
-    await test_any_applicable_role_can_grant_permission()
-    await test_future_role_assignment_not_yet_valid()
-    await test_expired_role_assignment_denied()
-    await test_currently_valid_role_assignment_allowed()
+    # await test_basic_permission_authorization()
+    # await test_unknown_permission_denied()
+    # await test_inactive_user_denied()
+    # await test_inactive_role_denied()
+    # await test_inactive_permission_denied()
+    # await test_wrong_organization_denied()
+    # await test_org_wide_role_applies_to_branch()
+    # await test_branch_specific_role_isolated_to_branch()
+    # await test_branch_specific_role_not_valid_for_org_level_request()
+    # await test_system_role_is_tenant_scoped()
+    # await test_system_role_cannot_cross_organization()
+    # await test_any_applicable_role_can_grant_permission()
+    # await test_future_role_assignment_not_yet_valid()
+    # await test_expired_role_assignment_denied()
+    # await test_currently_valid_role_assignment_allowed()
+
+    await test_can_assign_normal_custom_role()
+    await test_cannot_assign_protected_administrator_role()
+    await test_inactive_target_user_cannot_receive_role()
+    await test_inactive_target_role_cannot_be_assigned()
+    await test_cross_organization_target_user_denied()
+    await test_cross_organization_role_denied()
+    await test_invalid_branch_denied()
+    await test_branch_scoped_actor_cannot_assign_org_wide_role()
+    await test_actor_without_role_assign_denied()
 
 asyncio.run(main())

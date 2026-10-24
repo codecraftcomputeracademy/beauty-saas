@@ -1,8 +1,8 @@
 from uuid import UUID
-
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.identity.models.user import User
-from sqlalchemy import func, select
+
 from app.core.security import hash_password, verify_password
 
 class UserManagementService:
@@ -47,7 +47,7 @@ class UserManagementService:
         existing_user_result = await self.session.execute(
             select(User.id).where(
                 User.organization_id == organization_id,
-                func.lower(User.username) == username.lower(),
+                User.username == username,
             )
         )
 
@@ -87,6 +87,18 @@ class UserManagementService:
     
                 return result.scalar_one_or_none()
 
+    async def list_users(
+        self,
+        organization_id: UUID,
+    ) -> list[User]:
+        result = await self.session.execute(
+            select(User)
+            .where(User.organization_id == organization_id)
+            .order_by(User.username)
+        )
+
+        return list(result.scalars().all())
+
     async def update_user(
         self,
         organization_id: UUID,
@@ -115,7 +127,7 @@ class UserManagementService:
             existing_user_result = await self.session.execute(
                 select(User.id).where(
                     User.organization_id == organization_id,
-                    func.lower(User.username) == username.lower(),
+                    User.username == username,
                     User.id != user_id,
                 )
             )

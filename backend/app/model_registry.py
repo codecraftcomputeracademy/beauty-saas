@@ -29,6 +29,7 @@ from app.modules.catalog.models.service_skill_requirement import (
     ServiceSkillRequirement,
 )
 from app.modules.catalog.models.branch_service import BranchService
+from app.modules.catalog.models.service_price import ServicePrice
 
 # Customer
 from app.modules.customer.models.customer import Customer

@@ -1,0 +1,40 @@
+warning: in the working copy of 'backend/app/modules/authorization/services/role_assignment_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/modules/identity/services/user_management_service.py', LF will be replaced by CRLF the next time Git touches it
+ backend/app/core/config.py                         |   7 [32m+[m
+ backend/app/core/security.py                       |  49 [32m+[m[31m-[m
+ backend/app/model_registry.py                      |   1 [32m+[m
+ .../services/authorization_service.py              | 162 [32m+++[m[31m-[m
+ .../services/role_assignment_service.py            | 102 [32m+[m[31m--[m
+ backend/app/modules/catalog/models/service.py      |   5 [32m+[m
+ .../app/modules/catalog/models/service_category.py |  23 [32m+[m
+ backend/app/modules/employee/models/employee.py    |   4 [32m+[m
+ .../identity/services/user_management_service.py   |  20 [32m+[m[31m-[m
+ backend/main.py                                    |  32 [32m+[m[31m-[m
+ backend/seed_authorization.py                      | 169 [31m----[m
+ backend/seed_authorization_user.py                 |  39 [31m-[m
+ backend/seed_permissions.py                        | 161 [31m----[m
+ backend/test_auth_context_dependency.py            | 366 [31m--------[m
+ backend/test_authentication_api.py                 | 164 [31m----[m
+ backend/test_authentication_result.py              |  28 [31m-[m
+ backend/test_authentication_service.py             | 213 [31m-----[m
+ backend/test_authorization.py                      | 910 [31m--------------------[m
+ backend/test_booking_service.py                    | 259 [31m------[m
+ backend/test_branch_availability.py                | 142 [31m----[m
+ backend/test_branch_service.py                     |  31 [31m-[m
+ backend/test_employee_availability.py              | 180 [31m----[m
+ backend/test_employee_conflict.py                  | 119 [31m---[m
+ backend/test_employee_conflict_statuses.py         |  99 [31m---[m
+ backend/test_employee_qualification.py             | 334 [31m--------[m
+ backend/test_organization_repository.py            |  63 [31m--[m
+ backend/test_organization_service.py               |  42 [31m-[m
+ backend/test_permission_dependency.py              | 241 [31m------[m
+ backend/test_resource_availability.py              | 218 [31m-----[m
+ backend/test_resource_conflict.py                  | 294 [31m-------[m
+ backend/test_resource_requirement_validation.py    | 378 [31m---------[m
+ backend/test_role_assignment.py                    | 566 [31m-------------[m
+ backend/test_role_management.py                    | 194 [31m-----[m
+ backend/test_role_permission.py                    | 337 [31m--------[m
+ backend/test_security.py                           |  31 [31m-[m
+ backend/test_staffing_validation.py                | 393 [31m---------[m
+ backend/test_user_management.py                    | 937 [31m---------------------[m
+ 37 files changed, 296 insertions(+), 7017 deletions(-)

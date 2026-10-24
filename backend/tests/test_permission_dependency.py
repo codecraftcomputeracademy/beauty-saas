@@ -222,9 +222,34 @@ async def test_client_cannot_supply_organization_or_user_id():
             "require_permission accepted client-supplied identity"
         )
 
+async def test_user_management_permissions():
+    expected_permissions = {
+        "USER_VIEW": "USER",
+        "USER_CREATE": "USER",
+        "USER_UPDATE": "USER",
+        "USER_STATUS_MANAGE": "USER",
+        "ROLE_ASSIGN": "AUTHORIZATION",
+    }
+
+    async with AsyncSessionLocal() as session:
+        for permission_code, expected_module in expected_permissions.items():
+            permission = await get_permission(
+                session,
+                permission_code,
+            )
+
+            assert permission.code == permission_code
+            assert permission.status == "ACTIVE"
+            assert permission.module == expected_module
+
+            print(
+                f"PASS: {permission_code} exists, "
+                f"is ACTIVE, module={expected_module}"
+            )
 
 async def main():
     try:
+        await test_user_management_permissions()
         await test_allowed_permission()
         await test_require_permission_allows_authorized_user()
         await test_require_permission_denies_unauthorized_user()

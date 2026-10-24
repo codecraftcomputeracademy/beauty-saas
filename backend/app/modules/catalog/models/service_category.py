@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     ForeignKey,
     String,
@@ -49,6 +50,13 @@ class ServiceCategory(Base):
         index=True,
     )
 
+    parent_category_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("service_categories.id"),
+        nullable=True,
+        index=True,
+    )
+
     code: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
@@ -64,10 +72,25 @@ class ServiceCategory(Base):
         nullable=True,
     )
 
+
+    image_file_key: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+
+    is_system_seeded: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
         default="ACTIVE",
+        server_default="ACTIVE",
     )
 
     created_at: Mapped[datetime] = mapped_column(
