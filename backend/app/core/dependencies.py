@@ -1,4 +1,5 @@
 from datetime import date
+import logging
 from uuid import UUID
 
 import jwt
@@ -19,6 +20,7 @@ from app.modules.organization.services.organization_service import (
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
+logger = logging.getLogger(__name__)
 
 
 async def get_db_session():
@@ -93,6 +95,12 @@ async def get_current_user_context(
     if user.status != "ACTIVE":
         raise authentication_error
 
+    if user.force_password_change and request.url.path != "/users/me/password":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password change required",
+        )
+
     return CurrentUserContext(
         user_id=user.id,
         organization_id=organization.id,
@@ -119,6 +127,13 @@ def require_permission(
         )
 
         if not allowed:
+            logger.warning("authorization_denied", extra={
+                "permission_code": permission_code.strip().upper(),
+                "user_id": str(current_user.user_id),
+                "organization_id": str(current_user.organization_id),
+                "branch_id": str(branch_id) if branch_id else None,
+                "scope": "branch" if branch_id else "organization",
+            })
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Permission denied",
@@ -126,4 +141,27 @@ def require_permission(
 
         return True
 
+    return dependency
+
+
+def require_organization_permission(permission_code: str):
+    async def dependency(
+        request: Request,
+        current_user: CurrentUserContext = Depends(get_current_user_context),
+        session: AsyncSession = Depends(get_db_session),
+    ):
+        allowed = await AuthorizationService(session).has_organization_permission(
+            current_user.organization_id, current_user.user_id, permission_code,
+        )
+        if not allowed:
+            logger.warning("authorization_denied", extra={
+                "permission_code": permission_code.strip().upper(),
+                "user_id": str(current_user.user_id),
+                "organization_id": str(current_user.organization_id),
+                "branch_id": None,
+                "scope": "organization_or_all_active_branches",
+                "path": request.url.path,
+            })
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied")
+        return True
     return dependency

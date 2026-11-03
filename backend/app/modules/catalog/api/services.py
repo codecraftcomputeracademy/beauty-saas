@@ -33,6 +33,7 @@ router = APIRouter(
 async def list_services(
     category_id: UUID | None = None,
     service_status: str | None = Query(default=None, alias="status"),
+    branch_id: UUID | None = None,
     current_user: CurrentUserContext = Depends(get_current_user_context),
     session: AsyncSession = Depends(get_db_session),
 ):
@@ -43,6 +44,7 @@ async def list_services(
             organization_id=current_user.organization_id,
             category_id=category_id,
             status=service_status,
+            branch_id=branch_id,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -98,6 +100,8 @@ async def create_service(
             name=request.name,
             description=request.description,
             duration_minutes=request.duration_minutes,
+            branch_id=request.branch_id,
+            service_audience_id=request.service_audience_id,
         )
 
         await session.commit()
@@ -134,6 +138,7 @@ async def update_service(
             name=request.name,
             description=request.description,
             duration_minutes=request.duration_minutes,
+            service_audience_id=request.service_audience_id,
         )
 
         if result is None:

@@ -42,6 +42,10 @@ class EmployeeScheduleException(Base):
             "organization_id",
             name="uq_employee_schedule_exceptions_id_organization",
         ),
+        UniqueConstraint(
+            "organization_id", "employee_id", "branch_id", "exception_date",
+            name="uq_employee_schedule_exception_employee_branch_date",
+        ),
        CheckConstraint(
             "(exception_type = 'OFF' AND starts_at IS NULL AND ends_at IS NULL)"
             " OR "

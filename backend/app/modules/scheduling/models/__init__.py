@@ -20,3 +20,6 @@ from .appointment_service_employee import AppointmentServiceEmployee
 from .appointment_service_resource import AppointmentServiceResource
 
 from .appointment_event import AppointmentEvent
+
+from .appointment_settings import AppointmentSettings
+from .walk_in_queue_entry import WalkInQueueEntry

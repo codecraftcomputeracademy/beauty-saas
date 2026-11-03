@@ -63,4 +63,5 @@ class AuthenticationService:
             access_token=access_token,
             user_id=user.id,
             organization_id=organization.id,
+            force_password_change=user.force_password_change,
         )

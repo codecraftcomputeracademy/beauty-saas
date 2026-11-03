@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "service_audiences": [
+    { "code": "MEN", "name": "Men", "description": "Services intended for men.", "sort_order": 10 },
+    { "code": "WOMEN", "name": "Women", "description": "Services intended for women.", "sort_order": 20 },
+    { "code": "UNISEX", "name": "Unisex", "description": "Services suitable for any customer.", "sort_order": 30 }
+  ],
+  "capability_defaults": {
+    "CORE": "ENABLED",
+    "OPTIONAL": "DISABLED"
+  },
+  "appointment_settings": {
+    "confirmation_mode": "AUTO_CONFIRM",
+    "employee_assignment_required_at_booking": false,
+    "employee_assignment_required_before_start": true,
+    "new_customer_mode": "CREATE_PROFILE",
+    "reminders_enabled": false,
+    "branch_overrides_allowed": true,
+    "walk_ins_enabled": true,
+    "walkin_queue_order": "FIFO",
+    "allow_walkin_conversion": true,
+    "slot_interval_minutes": 15,
+    "minimum_advance_minutes": 0,
+    "maximum_advance_days": 90,
+    "cancellation_cutoff_minutes": 120,
+    "reschedule_cutoff_minutes": 120,
+    "require_skip_reason": true,
+    "auto_close_when_services_resolved": false
+  },
+  "role_templates": [
+    {
+      "code": "ORGANIZATION_ADMINISTRATOR",
+      "name": "Organization Administrator",
+      "description": "Protected full-access role for the organization owner.",
+      "role_type": "SYSTEM",
+      "permission_codes": "ALL_ACTIVE",
+      "assign_to_organization_owner": true
+    },
+    {
+      "code": "SALON_MANAGER",
+      "name": "Salon Manager",
+      "description": "Starter role for day-to-day salon operations; refine its permissions before assignment.",
+      "role_type": "CUSTOM",
+      "permission_codes": [
+        "CUSTOMER_VIEW", "CUSTOMER_CREATE", "CUSTOMER_UPDATE",
+        "APPOINTMENT_VIEW", "APPOINTMENT_CREATE", "APPOINTMENT_UPDATE", "APPOINTMENT_CANCEL",
+        "RESOURCE_VIEW", "RESOURCE_MANAGE", "EMPLOYEE_VIEW", "EMPLOYEE_CREATE", "EMPLOYEE_UPDATE",
+        "INVOICE_VIEW", "INVOICE_CREATE", "INVENTORY_VIEW", "INVENTORY_ADJUST", "INVENTORY_TRANSFER",
+        "PRODUCT_VIEW", "PRODUCT_SELL", "PRODUCT_PRICE_MANAGE", "SERVICE_VIEW", "SERVICE_CREATE", "SERVICE_UPDATE",
+        "SERVICE_PRICE_VIEW", "SERVICE_PRICE_CREATE", "SERVICE_PRICE_UPDATE"
+      ]
+    },
+    {
+      "code": "RECEPTIONIST",
+      "name": "Receptionist",
+      "description": "Starter role for customer service, appointment handling, and checkout.",
+      "role_type": "CUSTOM",
+      "permission_codes": [
+        "CUSTOMER_VIEW", "CUSTOMER_CREATE", "CUSTOMER_UPDATE",
+        "APPOINTMENT_VIEW", "APPOINTMENT_CREATE", "APPOINTMENT_UPDATE", "APPOINTMENT_CANCEL",
+        "RESOURCE_VIEW", "EMPLOYEE_VIEW", "INVOICE_VIEW", "INVOICE_CREATE", "PRODUCT_VIEW", "PRODUCT_SELL", "SERVICE_VIEW"
+      ]
+    },
+    {
+      "code": "SERVICE_PROFESSIONAL",
+      "name": "Service Professional",
+      "description": "Starter role for viewing assigned work and customer/service details.",
+      "role_type": "CUSTOM",
+      "permission_codes": [
+        "CUSTOMER_VIEW", "APPOINTMENT_VIEW", "APPOINTMENT_UPDATE", "RESOURCE_VIEW", "EMPLOYEE_VIEW", "SERVICE_VIEW"
+      ]
+    }
+  ]
+}

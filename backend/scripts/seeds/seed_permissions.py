@@ -28,6 +28,18 @@ PERMISSIONS = [
         "module": "CUSTOMER",
     },
     {
+        "code": "CUSTOMER_RELATIONSHIP_VIEW",
+        "name": "View Customer Relationships",
+        "description": "Allows viewing customer relationship records and types",
+        "module": "CUSTOMER",
+    },
+    {
+        "code": "CUSTOMER_RELATIONSHIP_MANAGE",
+        "name": "Manage Customer Relationships",
+        "description": "Allows creating and updating customer relationship records and types",
+        "module": "CUSTOMER",
+    },
+    {
         "code": "CUSTOMER_DELETE",
         "name": "Delete Customers",
         "description": "Allows deleting customer records",
@@ -49,6 +61,18 @@ PERMISSIONS = [
         "code": "APPOINTMENT_UPDATE",
         "name": "Update Appointments",
         "description": "Allows updating appointments",
+        "module": "APPOINTMENT",
+    },
+    {
+        "code": "RESOURCE_VIEW",
+        "name": "View Branch Resources",
+        "description": "Allows viewing rooms and appointment resources in authorized branches",
+        "module": "APPOINTMENT",
+    },
+    {
+        "code": "RESOURCE_MANAGE",
+        "name": "Manage Branch Resources",
+        "description": "Allows maintaining rooms, resources and their weekly schedules in authorized branches",
         "module": "APPOINTMENT",
     },
     {
@@ -115,6 +139,120 @@ PERMISSIONS = [
         "code": "INVENTORY_TRANSFER",
         "name": "Transfer Inventory",
         "description": "Allows transferring inventory between locations",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_VIEW",
+        "name": "View Suppliers",
+        "description": "Allows viewing organization suppliers",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_CREATE",
+        "name": "Create Suppliers",
+        "description": "Allows creating organization suppliers",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_UPDATE",
+        "name": "Update Suppliers",
+        "description": "Allows updating and deactivating organization suppliers",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_VIEW",
+        "name": "View Purchase Orders",
+        "description": "Allows viewing purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_CREATE",
+        "name": "Create Purchase Orders",
+        "description": "Allows creating purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_RECEIVE",
+        "name": "Receive Purchase Orders",
+        "description": "Allows recording goods receipts in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_CANCEL",
+        "name": "Cancel Purchase Orders",
+        "description": "Allows cancelling unreceived purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_UPDATE",
+        "name": "Update Purchase Orders",
+        "description": "Allows editing unreceived purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_RETURN_VIEW",
+        "name": "View Supplier Returns",
+        "description": "Allows viewing supplier returns in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_RETURN_CREATE",
+        "name": "Create Supplier Returns",
+        "description": "Allows posting supplier returns in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_VIEW",
+        "name": "View Suppliers",
+        "description": "Allows viewing organization suppliers",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "SUPPLIER_CREATE",
+        "name": "Create Suppliers",
+        "description": "Allows creating organization suppliers",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_VIEW",
+        "name": "View Purchase Orders",
+        "description": "Allows viewing purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_CREATE",
+        "name": "Create Purchase Orders",
+        "description": "Allows creating purchase orders in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PURCHASE_ORDER_RECEIVE",
+        "name": "Receive Purchase Orders",
+        "description": "Allows recording goods receipts in authorized branches",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PRODUCT_VIEW",
+        "name": "View Products",
+        "description": "Allows viewing the organization product catalogue",
+        "module": "PRODUCT",
+    },
+    {
+        "code": "PRODUCT_CREATE",
+        "name": "Create Products",
+        "description": "Allows creating organization products and categories",
+        "module": "PRODUCT",
+    },
+    {
+        "code": "PRODUCT_SELL",
+        "name": "Sell Retail Products",
+        "description": "Allows selling retail products through branch POS",
+        "module": "INVENTORY",
+    },
+    {
+        "code": "PRODUCT_PRICE_MANAGE",
+        "name": "Manage Branch Product Prices",
+        "description": "Allows maintaining branch retail selling prices",
         "module": "INVENTORY",
     },
     {
@@ -185,6 +323,44 @@ PERMISSIONS = [
     "module": "SERVICE_PRICE",
 },
 
+
+
+    {
+        "code": "CONFIGURATION_VIEW",
+        "name": "View Organisation Configuration",
+        "description": "Allows viewing organisation capability configuration.",
+        "module": "CONFIGURATION",
+    },
+    {
+        "code": "CONFIGURATION_MANAGE",
+        "name": "Manage Organisation Configuration",
+        "description": "Allows proposing and applying organisation capability changes.",
+        "module": "CONFIGURATION",
+    },
+    {
+        "code": "BRANCH_CONFIGURATION_VIEW",
+        "name": "View Branch Configuration",
+        "description": "Allows viewing branch capability overrides.",
+        "module": "CONFIGURATION",
+    },
+    {
+        "code": "BRANCH_CONFIGURATION_MANAGE",
+        "name": "Manage Branch Configuration",
+        "description": "Allows proposing and applying branch capability overrides.",
+        "module": "CONFIGURATION",
+    },
+    {
+        "code": "CONFIGURATION_AUDIT_VIEW",
+        "name": "View Organisation Configuration History",
+        "description": "Allows viewing organisation configuration audit history.",
+        "module": "CONFIGURATION",
+    },
+    {
+        "code": "BRANCH_CONFIGURATION_AUDIT_VIEW",
+        "name": "View Branch Configuration History",
+        "description": "Allows viewing branch configuration audit history.",
+        "module": "CONFIGURATION",
+    },
 ]
 
 
@@ -203,8 +379,13 @@ async def seed_permissions():
             permission = result.scalar_one_or_none()
 
             if permission:
+                # Keep seeded permission metadata current and ensure it is usable.
+                permission.name = data["name"]
+                permission.description = data["description"]
+                permission.module = data["module"]
+                permission.status = "ACTIVE"
                 existing += 1
-                print(f"EXISTS: {permission.code}")
+                print(f"UPDATED: {permission.code}")
                 continue
 
             permission = Permission(
@@ -231,5 +412,3 @@ async def seed_permissions():
 
 if __name__ == "__main__":
     asyncio.run(seed_permissions())
-
-    

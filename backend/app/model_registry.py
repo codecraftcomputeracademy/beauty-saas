@@ -13,6 +13,9 @@ from app.modules.authorization.models.role_assignment import RoleAssignment
 from app.modules.authorization.models.role_permission import RolePermission
 
 from app.modules.employee.models.employee import Employee
+from app.modules.employee.models.employee_employment import EmployeeEmployment
+from app.modules.employee.models.employee_user_link import EmployeeUserLink
+from app.modules.identity.models.external_user_profile import ExternalUserProfile
 from app.modules.employee.models.designation import Designation
 from app.modules.employee.models.employee_designation import EmployeeDesignation
 from app.modules.employee.models.employee_branch_assignment import (
@@ -24,6 +27,7 @@ from app.modules.catalog.models.skill import Skill
 from app.modules.employee.models.employee_skill import EmployeeSkill
 from app.modules.catalog.models.service_category import ServiceCategory
 from app.modules.catalog.models.service import Service
+from app.modules.catalog.models.service_audience import ServiceAudience
 
 from app.modules.catalog.models.service_skill_requirement import (
     ServiceSkillRequirement,
@@ -78,3 +82,35 @@ from app.modules.scheduling.models.appointment_service_resource import (
 )
 
 from app.modules.scheduling.models.appointment_event import AppointmentEvent
+from app.modules.employee.models.employee_service_assignment import EmployeeServiceAssignment
+from app.modules.employee.models.employee_compensation import EmployeeCompensation
+from app.modules.employee.models.employee_emergency_contact import EmployeeEmergencyContact
+from app.modules.employee.models.employee_document import EmployeeDocument
+
+from app.modules.scheduling.models.appointment_settings import AppointmentSettings
+from app.modules.scheduling.models.walk_in_queue_entry import WalkInQueueEntry
+
+# Billing
+from app.modules.billing.models import CustomerDepositTransaction, Invoice, InvoiceBalanceTransfer, InvoiceLine, InvoicePayment
+
+# Inventory and product master
+from app.modules.inventory.models import ProductCategory, Product, BranchProductPrice, BranchProductBalance, InventoryMovement, InventoryTransfer, InventoryCount, Supplier, PurchaseOrder, PurchaseOrderLine, GoodsReceipt, GoodsReceiptLine
+
+# Configuration and capability governance
+from app.modules.configuration.models import (  # noqa: F401,E402
+    CapabilityDefinition,
+    CapabilityDependency,
+    OrganizationCapability,
+    BranchCapabilityOverride,
+)
+
+# Configuration governance additions
+from app.modules.configuration.models import (  # noqa: F401,E402
+    ConfigurationChangeRequest,
+    ConfigurationAuditEvent,
+)
+
+# Organisation profile records
+from app.modules.organization.models.organization_records import (  # noqa: F401,E402
+    OrganizationRegistration, OrganizationContact, OrganizationAddress, OrganizationBankAccount,
+)

@@ -10,6 +10,15 @@ class RoleAssignmentCreateRequest(BaseModel):
     branch_id: UUID | None = None
 
 
+class RoleAssignmentStatusRequest(BaseModel):
+    status: str
+
+
+class RoleAssignmentUpdateRequest(BaseModel):
+    role_id: UUID
+    branch_id: UUID | None = None
+
+
 class RoleAssignmentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

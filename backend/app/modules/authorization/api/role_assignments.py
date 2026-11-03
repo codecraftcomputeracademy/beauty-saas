@@ -1,6 +1,12 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import and_, or_, select
+from app.modules.authorization.models.role_assignment import RoleAssignment
+from app.modules.authorization.models.role import Role
+from app.modules.authorization.models.role_permission import RolePermission
+from app.modules.authorization.models.permission import Permission
+from app.modules.organization.models.branch import Branch
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_context import CurrentUserContext
@@ -12,6 +18,8 @@ from app.core.dependencies import (
 from app.modules.authorization.schemas.role_assignment import (
     RoleAssignmentCreateRequest,
     RoleAssignmentResponse,
+    RoleAssignmentStatusRequest,
+    RoleAssignmentUpdateRequest,
 )
 from app.modules.authorization.services.role_assignment_service import (
     RoleAssignmentService,
@@ -22,6 +30,97 @@ router = APIRouter(
     prefix="/role-assignments",
     tags=["Role Assignments"],
 )
+
+
+@router.get("/roles", dependencies=[Depends(require_permission("ROLE_ASSIGN"))])
+async def list_assignable_roles(
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    result = await session.execute(
+        select(Role)
+        .where(or_(Role.organization_id == current_user.organization_id, Role.organization_id.is_(None)))
+        .order_by(Role.role_type, Role.name)
+    )
+    return [
+        {"id": str(role.id), "code": role.code, "name": role.name,
+         "description": role.description, "status": role.status,
+         "role_type": role.role_type}
+        for role in result.scalars().all()
+    ]
+
+
+@router.get(
+    "/users/{user_id}",
+    dependencies=[Depends(require_permission("USER_VIEW"))],
+)
+async def list_user_role_assignments(
+    user_id: UUID,
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    """List role assignments for a user within the authenticated organisation."""
+    query = (
+        select(RoleAssignment, Role.name, Role.code, Role.role_type, Branch.name)
+        .join(Role, Role.id == RoleAssignment.role_id)
+        .outerjoin(Branch, Branch.id == RoleAssignment.branch_id)
+        .where(
+            RoleAssignment.organization_id == current_user.organization_id,
+            RoleAssignment.user_id == user_id,
+        )
+        .order_by(RoleAssignment.created_at.desc())
+    )
+    rows = (await session.execute(query)).all()
+    return [
+        {
+            "id": str(item.id), "user_id": str(item.user_id),
+            "role_id": str(item.role_id), "role_name": role_name,
+            "role_code": role_code, "role_type": role_type, "branch_id": str(item.branch_id) if item.branch_id else None,
+            "branch_name": branch_name or "All branches", "status": item.status,
+        }
+        for item, role_name, role_code, role_type, branch_name in rows
+    ]
+
+
+@router.get(
+    "/users/{user_id}/effective-access",
+    dependencies=[Depends(require_permission("USER_VIEW"))],
+)
+async def get_user_effective_access(
+    user_id: UUID,
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    query = (
+        select(RoleAssignment, Role.name, Role.code, Branch.name, Permission.code, Permission.name, Permission.module)
+        .join(Role, Role.id == RoleAssignment.role_id)
+        .outerjoin(Branch, Branch.id == RoleAssignment.branch_id)
+        .outerjoin(RolePermission, RolePermission.role_id == Role.id)
+        .outerjoin(Permission, and_(Permission.id == RolePermission.permission_id, Permission.status == "ACTIVE"))
+        .where(
+            RoleAssignment.organization_id == current_user.organization_id,
+            RoleAssignment.user_id == user_id,
+            RoleAssignment.status == "ACTIVE",
+            Role.status == "ACTIVE",
+        )
+        .order_by(Role.name, Branch.name, Permission.module, Permission.name)
+    )
+    rows = (await session.execute(query)).all()
+    result: dict[str, dict] = {}
+    for assignment, role_name, role_code, branch_name, code, name, module in rows:
+        key = str(assignment.id)
+        entry = result.setdefault(key, {
+            "assignment_id": key,
+            "role_id": str(assignment.role_id),
+            "role_name": role_name,
+            "role_code": role_code,
+            "branch_id": str(assignment.branch_id) if assignment.branch_id else None,
+            "branch_name": branch_name or "All branches",
+            "permissions": [],
+        })
+        if code:
+            entry["permissions"].append({"code": code, "name": name, "module": module})
+    return list(result.values())
 
 
 @router.post(
@@ -60,3 +159,58 @@ async def assign_role(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         )
+
+
+@router.patch(
+    "/{assignment_id}",
+    response_model=RoleAssignmentResponse,
+    dependencies=[Depends(require_permission("ROLE_ASSIGN"))],
+)
+async def update_role_assignment(
+    assignment_id: UUID,
+    request: RoleAssignmentStatusRequest,
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = RoleAssignmentService(session)
+    try:
+        assignment = await service.set_assignment_status(
+            organization_id=current_user.organization_id,
+            assignment_id=assignment_id,
+            status=request.status,
+            actor_user_id=current_user.user_id,
+        )
+        await session.commit()
+        await session.refresh(assignment)
+        return assignment
+    except ValueError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.put(
+    "/{assignment_id}",
+    response_model=RoleAssignmentResponse,
+    dependencies=[Depends(require_permission("ROLE_ASSIGN"))],
+)
+async def replace_role_assignment(
+    assignment_id: UUID,
+    request: RoleAssignmentUpdateRequest,
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = RoleAssignmentService(session)
+    try:
+        assignment = await service.update_assignment(
+            organization_id=current_user.organization_id,
+            actor_user_id=current_user.user_id,
+            assignment_id=assignment_id,
+            role_id=request.role_id,
+            branch_id=request.branch_id,
+        )
+        await session.commit()
+        await session.refresh(assignment)
+        return assignment
+    except ValueError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

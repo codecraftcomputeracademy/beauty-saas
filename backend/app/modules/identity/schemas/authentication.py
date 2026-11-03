@@ -8,3 +8,4 @@ class AuthenticationResult(BaseModel):
     token_type: str = "bearer"
     user_id: UUID
     organization_id: UUID
+    force_password_change: bool = False

@@ -1,256 +1,253 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from './lib/api'
 import { useAuth } from './features/auth/AuthContext'
-import LoginPage from './features/auth/LoginPage'
+import AppShell from './components/layout/AppShell'
 
-
-const navigation = [
-  { label: 'Dashboard', icon: '▦', active: true },
-  { label: 'Appointments', icon: '▣' },
-  { label: 'Clients', icon: '♙' },
-  { label: 'Services', icon: '✳' },
-  { label: 'Employees', icon: '♧' },
-  { label: 'Branches', icon: '⌂' },
-  { label: 'Billing', icon: '₹' },
-  { label: 'Reports', icon: '▤' },
-]
-
-const stats = [
-  { label: "Today's Appointments", value: '24', note: 'Scheduled for today' },
-  { label: "Today's Revenue", value: '₹18,450', note: 'Sample dashboard data' },
-  { label: 'Total Clients', value: '1,284', note: 'Across your organization' },
-  { label: 'Active Employees', value: '12', note: 'Across all branches' },
-]
+const LoginPage = lazy(() => import('./features/auth/LoginPage'))
+const EmployeesPage = lazy(() => import('./features/employees/EmployeesPage'))
+const ConfigurationPage = lazy(() => import('./features/configuration/ConfigurationPage'))
+const OrganizationPage = lazy(() => import('./features/organization/OrganizationPage'))
+const UsersPage = lazy(() => import('./features/users/UsersPage'))
+const RolesPermissionsPage = lazy(() => import('./features/authorization/RolesPermissionsPage'))
+const BranchOperationsPage = lazy(() => import('./features/branchOperations/BranchOperationsPage'))
+const CatalogPage = lazy(() => import('./features/catalog/CatalogPage'))
+const ClientsPage = lazy(() => import('./features/clients/ClientsPage'))
+const CustomerRelationshipsPage = lazy(() => import('./features/clients/CustomerRelationshipsPage'))
+const LeadsPage = lazy(() => import('./features/clients/LeadsPage'))
+const AppointmentsPage = lazy(() => import('./features/appointments/AppointmentsPage'))
+const BillingPage = lazy(() => import('./features/billing/BillingPage'))
+const SalesRevenuePage = lazy(() => import('./features/reports/SalesRevenuePage'))
+const AppointmentOperationsPage = lazy(() => import('./features/reports/AppointmentOperationsPage'))
+const InventoryPage = lazy(() => import('./features/inventory/InventoryPage'))
 
 function Dashboard() {
+  const [activePage, setActivePage] = useState('Dashboard')
+  const [checkoutAppointmentId, setCheckoutAppointmentId] = useState<string | null>(null)
   const [apiStatus, setApiStatus] = useState('Checking...')
   const [apiError, setApiError] = useState('')
-  const { logout } = useAuth()
+  const [permissionCodes, setPermissionCodes] = useState<string[] | null>(null)
+  const [organizationPermissionCodes, setOrganizationPermissionCodes] = useState<string[] | null>(null)
+  const { logout, session } = useAuth()
 
   useEffect(() => {
-  apiRequest<Record<string, unknown>>('/health')
-    .then((data) => {
-      setApiStatus('Connected')
-      console.log('Backend health response:', data)
-    })
-    .catch((error: Error) => {
-      setApiStatus('Connection failed')
-      setApiError(error.message)
-      console.error('Backend health check failed:', error)
-    })
-}, [])
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 md:flex">
-      <aside className="w-full bg-indigo-950 p-5 text-white md:min-h-screen md:w-64 md:shrink-0">
-        <div className="mb-8">
-          <div className="text-xl font-bold tracking-wide">BEAUTY<span className="text-pink-300">+</span></div>
-          <p className="mt-1 text-xs text-indigo-200">Salon Management Platform</p>
-        </div>
+    void import('./assets/css/app-shell.css')
+    let active = true
+    apiRequest<{ status: string }>('/health')
+      .then(() => {
+        if (!active) return
+        setApiStatus('Connected')
+        setApiError('')
+      })
+      .catch((error: Error) => {
+        if (!active) return
+        setApiStatus('Connection failed')
+        setApiError(error.message)
+      })
+    return () => { active = false }
+  }, [])
 
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-indigo-300">
-          Workspace
-        </p>
-<button
-  onClick={logout}
-  className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50"
->
-  Sign out
-</button>
-        <nav className="flex gap-2 overflow-x-auto md:flex-col">
-          {navigation.map((item) => (
-            <a
-              key={item.label}
-              href="#"
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                item.active
-                  ? 'bg-white text-indigo-950 font-semibold'
-                  : 'text-indigo-100 hover:bg-indigo-900'
-              }`}
-            >
-              <span className="text-lg">{item.icon}</span>
-              {item.label}
-            </a>
-          ))}
-        </nav>
+  useEffect(() => {
+    let active = true
+    if (!session?.access_token) { setPermissionCodes(null); setOrganizationPermissionCodes(null); return }
+    const refreshAccess = () => apiRequest<{ permission_codes: string[]; organization_permission_codes?: string[] }>('/users/me/access', { token: session.access_token })
+      .then(result => { if (active) { setPermissionCodes(result.permission_codes); setOrganizationPermissionCodes(result.organization_permission_codes ?? []) } })
+      .catch(() => { if (active) { setPermissionCodes([]); setOrganizationPermissionCodes([]) } })
+    void refreshAccess()
+    const onFocus = () => { if (document.visibilityState === 'visible') void refreshAccess() }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onFocus)
+    const refreshInterval = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshAccess() }, 60_000)
+    return () => { active = false; window.clearInterval(refreshInterval); window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus) }
+  }, [session?.access_token])
 
-        <div className="mt-8 hidden rounded-xl border border-indigo-800 bg-indigo-900/50 p-4 md:block">
-          <p className="text-sm font-semibold">Need help?</p>
-          <p className="mt-1 text-xs leading-5 text-indigo-200">
-            Manage your salon operations from one place.
-          </p>
-        </div>
-      </aside>
+  const pageDescription: Record<string, string> = {
+    Dashboard: 'Your role-based overview and quick access to daily work.',
+    Employees: 'Manage employee records, branch assignments, schedules, skills, compensation and documents.',
+    'Appointments Calendar': 'Book appointments and manage daily salon visits.',
+    'Appointment List': 'Search appointments and update their operational status.',
+    'New Bill / POS': 'Create a service invoice and record payments.',
+    'Invoices & Sales History': 'Review invoices, payment history and balances due.',
+    'Payments & Balances': 'Review payments and collect outstanding invoice balances.',
+    'Sales & Revenue': 'Review invoiced sales, payments and open balances by branch.',
+    'Appointments & Cancellations': 'Review appointment counts by status and branch-local date.',
+    Products: 'Manage retail and backbar product records.',
+    'Inventory Overview': 'Review on-hand quantities and reorder levels.',
+    'Stock by Branch': 'Review product stock at an authorized branch.',
+    'Stock Adjustments': 'Record auditable branch stock corrections.',
+    'Stock Counts': 'Record physical quantities and reconcile stock variances.',
+    'Branch Transfers': 'Move stock between authorized branches.',
+    'Branch Product Pricing': 'Set branch-specific retail product prices.',
+    'Low Stock Alerts': 'Review products at or below their branch reorder level.',
+    Suppliers: 'Maintain supplier records for inventory purchasing.',
+    'Purchase Orders': 'Create supplier orders and record goods receipts.',
+    Customers: 'Manage customer profiles and contact information.',
+    'Customer Groups & Relationships': 'Manage relationship types and links between customer records.',
+    'Leads & Enquiries': 'Capture enquiries, manage follow-ups and convert prospects into customers.',
+    'Organisation Profile': 'Manage organisation profile, branding and capabilities.',
+    Branches: 'Create and manage branches under this organisation.',
+    'Service Categories': 'Manage top-level service categories and subcategories.',
+    Services: 'Manage organisation-wide service definitions.',
+    'Branch Services & Pricing': 'Configure which services a branch offers and its price and duration.',
+    Designations: 'Maintain employee designations.',
+    'Skills & Qualifications': 'Maintain skills and qualifications used by employee assignments.',
+    'Branch Assignments': 'Manage employee branch assignments.',
+    'Work Schedules & Weekly Offs': 'Manage employee schedules and weekly availability.',
+    'Compensation & Incentives': 'Maintain employee compensation and incentive details.',
+    'Employee Documents': 'Manage employee documents and expiry information.',
+    Users: 'Manage organisation users, accounts and branch access assignments.',
+    'Roles & Permissions': 'Create custom roles, protect system roles and manage module permissions.',
+    Capabilities: 'Configure available modules and branch-level capability overrides.',
+  }
 
-      <main className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-5 lg:px-10">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Welcome back! Here is your salon overview.
-            </p>
-          </div>
-          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
-  <p className="font-semibold">Backend API Status</p>
+  function renderContent() {
+    if (activePage === 'New Bill / POS') return <BillingPage key={activePage} initialView="POS" initialAppointmentId={checkoutAppointmentId} />
+    if (activePage === 'Invoices & Sales History') return <BillingPage key={activePage} initialView="HISTORY" />
+    if (activePage === 'Payments & Balances') return <BillingPage key={activePage} initialView="PAYMENTS" />
+    if (activePage === 'Sales & Revenue') return <SalesRevenuePage />
+    if (activePage === 'Appointments & Cancellations') return <AppointmentOperationsPage />
+    if (activePage === 'Products') return <InventoryPage initialTab="PRODUCTS" />
+    if (activePage === 'Inventory Overview' || activePage === 'Stock by Branch' || activePage === 'Stock Adjustments') return <InventoryPage initialTab="STOCK" />
+    if (activePage === 'Stock Counts') return <InventoryPage initialTab="COUNTS" />
+    if (activePage === 'Branch Transfers') return <InventoryPage initialTab="TRANSFERS" />
+    if (activePage === 'Branch Product Pricing') return <InventoryPage initialTab="PRICING" />
+    if (activePage === 'Low Stock Alerts') return <InventoryPage initialTab="ALERTS" />
+    if (activePage === 'Suppliers' || activePage === 'Purchase Orders') return <InventoryPage initialTab="PROCUREMENT" />
+    if (activePage === 'Supplier Returns') return <InventoryPage initialTab="RETURNS" />
+    if (activePage === 'Appointments Calendar' || activePage === 'Appointment List') {
+      return <AppointmentsPage canCheckout={permissionCodes?.includes('BILLING_CREATE') ?? false} onCheckout={id => { setCheckoutAppointmentId(id); setActivePage('New Bill / POS') }} />
+    }
+    if (activePage === 'Walk-ins & Waiting List') return <AppointmentsPage initialTab="WALK_INS" canCheckout={permissionCodes?.includes('BILLING_CREATE') ?? false} onCheckout={id => { setCheckoutAppointmentId(id); setActivePage('New Bill / POS') }} />
+    if (activePage === 'Check-in / Check-out') return <AppointmentsPage initialTab="APPOINTMENTS" canCheckout={permissionCodes?.includes('BILLING_CREATE') ?? false} onCheckout={id => { setCheckoutAppointmentId(id); setActivePage('New Bill / POS') }} />
+    if (activePage === 'Service Delivery') return <AppointmentsPage initialTab="EMPLOYEE_STATUS" canCheckout={permissionCodes?.includes('BILLING_CREATE') ?? false} onCheckout={id => { setCheckoutAppointmentId(id); setActivePage('New Bill / POS') }} />
+    if (activePage === 'Operating Hours & Weekly Offs' || activePage === 'Branch Holidays & Closures' || activePage === 'Rooms & Resources') {
+      const initialSection = activePage === 'Branch Holidays & Closures' ? 'holidays' : activePage === 'Rooms & Resources' ? 'resources' : 'hours'
+      return <BranchOperationsPage key={activePage} initialSection={initialSection} />
+    }
+    if (activePage === 'Customers') {
+      return <ClientsPage />
+    }
+    if (activePage === 'Customer Groups & Relationships') {
+      return <CustomerRelationshipsPage />
+    }
+    if (activePage === 'Leads & Enquiries') {
+      return <LeadsPage />
+    }
 
-  <p className="mt-2 text-sm">
-    Status:{' '}
-    <span
-      className={
-        apiStatus === 'Connected'
-          ? 'font-semibold text-green-600'
-          : apiStatus === 'Connection failed'
-            ? 'font-semibold text-red-600'
-            : 'text-slate-500'
-      }
-    >
-      {apiStatus}
-    </span>
-  </p>
-
-  {apiError && (
-    <p className="mt-2 text-sm text-red-600">{apiError}</p>
-  )}
-</div>
-          <div className="flex items-center gap-3">
-            <button
-              aria-label="Notifications"
-              className="rounded-xl border border-slate-200 px-3 py-2 hover:bg-slate-50"
-            >
-              ♧
-            </button>
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-700">
-                A
-              </div>
+    if (activePage === 'Employees' || activePage === 'Branch Assignments' || activePage === 'Work Schedules & Weekly Offs') {
+      return <EmployeesPage />
+    }
+    if (activePage === 'Users') {
+      return <UsersPage />
+    }
+    if (activePage === 'Designations' || activePage === 'Skills & Qualifications') {
+      return <ConfigurationPage key={activePage} initialTab={activePage === 'Designations' ? 'Designations' : 'Skills'} />
+    }
+    if (activePage === 'Organisation Profile' || activePage === 'Branches') {
+      return <OrganizationPage key={activePage} initialTab={activePage === 'Branches' ? 'Branches' : 'Organization profile'} />
+    }
+    if (activePage === 'Service Categories' || activePage === 'Services' || activePage === 'Branch Services & Pricing') {
+      const initialTab = activePage === 'Service Categories' ? 'Categories' : activePage === 'Branch Services & Pricing' ? 'Branch Services & Pricing' : 'Services'
+      return <CatalogPage key={activePage} initialTab={initialTab} />
+    }
+    if (activePage === 'Roles & Permissions') {
+      return <RolesPermissionsPage />
+    }
+    if (activePage === 'Dashboard') {
+      return (
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+            <div className="flex items-start gap-4">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-50 text-2xl text-violet-700" aria-hidden="true">✦</div>
               <div>
-                <p className="text-sm font-semibold">Administrator</p>
-                <p className="text-xs text-slate-500">Organization Admin</p>
+                <p className="text-xs font-bold uppercase tracking-[.14em] text-violet-700">Phase 1 workspace</p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900">Welcome to Beauty+</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Build your salon operations from one place. Start with your organisation, branches, service catalogue and team setup. Additional modules will be enabled as they are completed.</p>
               </div>
             </div>
-          </div>
-        </header>
-
-        <div className="space-y-8 p-6 lg:p-10">
-          <section>
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Overview</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Key business metrics at a glance.
-                </p>
-              </div>
-              <span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-                Demo data
-              </span>
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <QuickAction title="Organisation profile" description="Review business details" onClick={() => setActivePage('Organisation Profile')} icon="▣" />
+              <QuickAction title="Manage branches" description="Set up salon locations" onClick={() => setActivePage('Branches')} icon="⌂" />
+              <QuickAction title="Service catalogue" description="Configure categories and services" onClick={() => setActivePage('Service Categories')} icon="✂" />
+              <QuickAction title="Manage your team" description="Employees and work details" onClick={() => setActivePage('Employees')} icon="♙" />
             </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {stats.map((stat) => (
-                <article
-                  key={stat.label}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <p className="text-sm text-slate-500">{stat.label}</p>
-                  <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-                    {stat.value}
-                  </p>
-                  <p className="mt-2 text-xs text-slate-500">{stat.note}</p>
-                </article>
+          </section>
+          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-base font-bold text-slate-900">Implementation roadmap</h2>
+            <p className="mt-1 text-sm text-slate-500">Focused on core salon operations first.</p>
+            <ol className="mt-5 space-y-4">
+              {[
+                ['Organisation & branches', 'Profile and branch configuration', 'active'],
+                ['Service catalogue', 'Categories, services and branch pricing', 'active'],
+                ['Staff & HR', 'Employee profiles and assignments', 'active'],
+                ['Appointments & billing', 'Next core operational workflows', 'next'],
+              ].map(([title, description, state], index) => (
+                <li key={title} className="flex gap-3">
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${state === 'active' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-500'}`}>{state === 'active' ? '✓' : index + 1}</span>
+                  <div><p className="text-sm font-semibold text-slate-800">{title}</p><p className="mt-1 text-xs leading-5 text-slate-500">{description}</p></div>
+                </li>
               ))}
-            </div>
+            </ol>
           </section>
-
-          <section className="grid gap-6 xl:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 xl:col-span-2">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h2 className="font-bold text-slate-900">Upcoming Appointments</h2>
-                  <p className="mt-1 text-sm text-slate-500">Today's schedule</p>
-                </div>
-                <button className="text-sm font-semibold text-indigo-700 hover:text-indigo-900">
-                  View all
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100 text-xs uppercase text-slate-500">
-                      <th className="py-3 pr-4 font-medium">Client</th>
-                      <th className="py-3 pr-4 font-medium">Service</th>
-                      <th className="py-3 pr-4 font-medium">Time</th>
-                      <th className="py-3 font-medium">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ['Priya Sharma', 'Hair Styling', '10:00 AM', 'Confirmed'],
-                      ['Ananya Patel', 'Facial', '11:30 AM', 'Checked in'],
-                      ['Neha Verma', 'Manicure', '01:00 PM', 'Confirmed'],
-                      ['Riya Singh', 'Bridal Makeup', '02:30 PM', 'Pending'],
-                    ].map(([client, service, time, status]) => (
-                      <tr key={client} className="border-b border-slate-50 last:border-0">
-                        <td className="py-4 pr-4 font-medium text-slate-800">{client}</td>
-                        <td className="py-4 pr-4 text-slate-600">{service}</td>
-                        <td className="py-4 pr-4 text-slate-600">{time}</td>
-                        <td className="py-4">
-                          <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
-                            status === 'Confirmed'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : status === 'Checked in'
-                                ? 'bg-blue-50 text-blue-700'
-                                : 'bg-amber-50 text-amber-700'
-                          }`}>
-                            {status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="font-bold text-slate-900">Quick Actions</h2>
-              <p className="mt-1 text-sm text-slate-500">Common tasks</p>
-
-              <div className="mt-5 space-y-3">
-                {[
-                  ['+', 'New Appointment', 'Schedule a client visit'],
-                  ['♙', 'Add Client', 'Create a client profile'],
-                  ['✳', 'Add Service', 'Configure salon services'],
-                  ['♧', 'Add Employee', 'Register a team member'],
-                ].map(([icon, title, description]) => (
-                  <button
-                    key={title}
-                    className="flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg text-indigo-700">
-                      {icon}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold text-slate-800">{title}</span>
-                      <span className="mt-1 block text-xs text-slate-500">{description}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <footer className="text-center text-xs text-slate-400">
-            Beauty SaaS · Salon Management Platform
-          </footer>
         </div>
-      </main>
-    </div>
+      )
+    }
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[.14em] text-violet-700">Phase 1 module</p>
+        <h2 className="mt-2 text-lg font-bold text-slate-900">{activePage}</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-500">This module is part of the approved navigation baseline. Its full workflow will be completed in its own phase-one module pass. Existing implemented pages remain available from the navigation.</p>
+      </section>
+    )
+  }
+
+  return (
+    <AppShell
+      activePage={activePage}
+      pageDescription={pageDescription[activePage] ?? 'Manage your salon business.'}
+      apiStatus={apiStatus}
+      apiError={apiError}
+      onNavigate={page => { if (page !== 'New Bill / POS') setCheckoutAppointmentId(null); setActivePage(page) }}
+      onLogout={logout}
+      permissionCodes={permissionCodes}
+      organizationPermissionCodes={organizationPermissionCodes}
+    >
+      <Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500" role="status">Loading module…</div>}>
+        {renderContent()}
+      </Suspense>
+    </AppShell>
   )
 }
 
+function ForcedPasswordChange({ token, onComplete, onLogout }: { token: string; onComplete: () => void; onLogout: () => void }) {
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError('')
+    if (newPassword !== confirmPassword) { setError('The new passwords do not match.'); return }
+    setBusy(true)
+    try {
+      await apiRequest('/users/me/password', { method: 'PATCH', token, body: { current_password: currentPassword, new_password: newPassword } })
+      onComplete()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to change password') }
+    finally { setBusy(false) }
+  }
+  return <main className="grid min-h-screen place-items-center bg-slate-50 p-4"><section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-7 shadow-xl"><p className="text-sm font-semibold uppercase tracking-wide text-indigo-700">Account security</p><h1 className="mt-2 text-2xl font-bold text-slate-900">Change your temporary password</h1><p className="mt-2 text-sm text-slate-600">Your administrator requires a password change before you can continue.</p><form onSubmit={submit} className="mt-6 space-y-4"><label className="block text-sm font-medium">Temporary password<input className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)}/></label><label className="block text-sm font-medium">New password<input className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)}/></label><label className="block text-sm font-medium">Confirm new password<input className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}/></label>{error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<button disabled={busy} className="w-full rounded-xl bg-indigo-700 px-4 py-3 font-semibold text-white">{busy ? 'Updating…' : 'Change password'}</button></form><button onClick={onLogout} className="mt-4 w-full rounded-xl border px-4 py-2.5 text-sm font-semibold">Sign out</button></section></main>
+}
+
+function QuickAction({ title, description, icon, onClick }: { title: string; description: string; icon: string; onClick: () => void }) {
+  return <button type="button" onClick={onClick} className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-violet-200 hover:bg-violet-50/50 focus-visible:outline-violet-500">
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-lg text-slate-700 transition group-hover:bg-violet-100 group-hover:text-violet-700" aria-hidden="true">{icon}</span>
+    <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">{title}</span><span className="mt-1 block text-xs text-slate-500">{description}</span></span>
+    <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-violet-700" aria-hidden="true">→</span>
+  </button>
+}
+
 function App() {
-  const { session } = useAuth()
-  return session ? <Dashboard /> : <LoginPage />
+  const { session, completePasswordChange, logout } = useAuth()
+  return <Suspense fallback={<div className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500" role="status">Loading Beauty+…</div>}>{session ? session.force_password_change ? <ForcedPasswordChange onComplete={completePasswordChange} onLogout={logout} token={session.access_token} /> : <Dashboard /> : <LoginPage />}</Suspense>
 }
 
 export default App

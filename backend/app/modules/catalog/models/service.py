@@ -5,9 +5,11 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
+    text,
     UniqueConstraint,
     func,
 )
@@ -29,15 +31,35 @@ class Service(Base):
             ],
             name="fk_services_category_same_org",
         ),
-        UniqueConstraint(
-            "organization_id",
-            "code",
-            name="uq_services_organization_code",
+        Index(
+            "uq_services_global_organization_code",
+            "organization_id", "code", unique=True,
+            postgresql_where=(text("branch_id IS NULL")),
         ),
-        UniqueConstraint(
-            "organization_id",
-            "name",
-            name="uq_services_organization_name",
+        Index(
+            "uq_services_global_organization_name",
+            "organization_id", "name", unique=True,
+            postgresql_where=(text("branch_id IS NULL")),
+        ),
+        Index(
+            "uq_services_branch_code",
+            "organization_id", "branch_id", "code", unique=True,
+            postgresql_where=(text("branch_id IS NOT NULL")),
+        ),
+        Index(
+            "uq_services_branch_name",
+            "organization_id", "branch_id", "name", unique=True,
+            postgresql_where=(text("branch_id IS NOT NULL")),
+        ),
+        ForeignKeyConstraint(
+            ["branch_id", "organization_id"],
+            ["branches.id", "branches.organization_id"],
+            name="fk_services_branch_same_org",
+        ),
+        ForeignKeyConstraint(
+            ["service_audience_id", "organization_id"],
+            ["service_audiences.id", "service_audiences.organization_id"],
+            name="fk_services_audience_same_org",
         ),
         UniqueConstraint(
             "id",
@@ -62,6 +84,19 @@ class Service(Base):
     category_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         nullable=False,
+        index=True,
+    )
+
+    service_audience_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        nullable=False,
+        index=True,
+    )
+
+    # NULL means organization-wide catalog service; otherwise branch-created service.
+    branch_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        nullable=True,
         index=True,
     )
 

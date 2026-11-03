@@ -1,11 +1,13 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.catalog.models.service import Service
 from app.modules.catalog.models.service_category import ServiceCategory
+from app.modules.catalog.models.service_audience import ServiceAudience
 from app.modules.organization.models.organization import Organization
+from app.modules.organization.models.branch import Branch
 
 
 class ServiceService:
@@ -20,6 +22,8 @@ class ServiceService:
         name: str,
         duration_minutes: int,
         description: str | None = None,
+        branch_id: UUID | None = None,
+        service_audience_id: UUID | None = None,
     ) -> Service:
         code = code.strip()
         name = name.strip()
@@ -42,6 +46,17 @@ class ServiceService:
         if organization_result.scalar_one_or_none() is None:
             raise ValueError("Organization not found")
 
+        if branch_id is not None:
+            branch_result = await self.session.execute(
+                select(Branch.id).where(
+                    Branch.id == branch_id,
+                    Branch.organization_id == organization_id,
+                    Branch.status == "ACTIVE",
+                )
+            )
+            if branch_result.scalar_one_or_none() is None:
+                raise ValueError("Branch not found in this organization")
+
         category_result = await self.session.execute(
             select(ServiceCategory.id).where(
                 ServiceCategory.id == category_id,
@@ -54,10 +69,13 @@ class ServiceService:
                 "Category not found in this organization"
             )
 
+        audience = await self._resolve_audience(organization_id, service_audience_id)
+
         existing_code = await self.session.execute(
             select(Service.id).where(
                 Service.organization_id == organization_id,
                 Service.code == code,
+                Service.branch_id.is_(None) if branch_id is None else Service.branch_id == branch_id,
             )
         )
 
@@ -70,6 +88,7 @@ class ServiceService:
             select(Service.id).where(
                 Service.organization_id == organization_id,
                 Service.name == name,
+                Service.branch_id.is_(None) if branch_id is None else Service.branch_id == branch_id,
             )
         )
 
@@ -80,7 +99,9 @@ class ServiceService:
 
         service = Service(
             organization_id=organization_id,
+            branch_id=branch_id,
             category_id=category_id,
+            service_audience_id=audience.id,
             code=code,
             name=name,
             description=description,
@@ -107,15 +128,39 @@ class ServiceService:
 
         return result.scalar_one_or_none()
 
+    async def _resolve_audience(self, organization_id: UUID, audience_id: UUID | None) -> ServiceAudience:
+        query = select(ServiceAudience).where(
+            ServiceAudience.organization_id == organization_id,
+            ServiceAudience.status == "ACTIVE",
+        )
+        if audience_id is None:
+            query = query.where(ServiceAudience.code == "UNISEX")
+        else:
+            query = query.where(ServiceAudience.id == audience_id)
+        audience = (await self.session.execute(query)).scalar_one_or_none()
+        if audience is None:
+            if audience_id is None:
+                raise ValueError("The Unisex service audience is not configured for this organization")
+            raise ValueError("Choose an active service audience in this organization")
+        return audience
+
     async def list_services(
         self,
         organization_id: UUID,
         category_id: UUID | None = None,
         status: str | None = None,
+        branch_id: UUID | None = None,
     ) -> list[Service]:
         query = select(Service).where(
             Service.organization_id == organization_id,
         )
+        if branch_id is None:
+            query = query.where(Service.branch_id.is_(None))
+        else:
+            branch_result = await self.session.execute(select(Branch.id).where(Branch.id == branch_id, Branch.organization_id == organization_id))
+            if branch_result.scalar_one_or_none() is None:
+                raise ValueError("Branch not found in this organization")
+            query = query.where(or_(Service.branch_id.is_(None), Service.branch_id == branch_id))
 
         if category_id is not None:
             query = query.where(
@@ -145,6 +190,7 @@ class ServiceService:
         name: str | None = None,
         description: str | None = None,
         duration_minutes: int | None = None,
+        service_audience_id: UUID | None = None,
     ) -> Service | None:
         service = await self.get_service(
             organization_id=organization_id,
@@ -153,6 +199,10 @@ class ServiceService:
 
         if service is None:
             return None
+
+        if service_audience_id is not None:
+            audience = await self._resolve_audience(organization_id, service_audience_id)
+            service.service_audience_id = audience.id
 
         if category_id is not None:
             category_result = await self.session.execute(
@@ -179,6 +229,7 @@ class ServiceService:
                 select(Service.id).where(
                     Service.organization_id == organization_id,
                     Service.code == code,
+                    Service.branch_id.is_(None) if service.branch_id is None else Service.branch_id == service.branch_id,
                     Service.id != service_id,
                 )
             )
@@ -200,6 +251,7 @@ class ServiceService:
                 select(Service.id).where(
                     Service.organization_id == organization_id,
                     Service.name == name,
+                    Service.branch_id.is_(None) if service.branch_id is None else Service.branch_id == service.branch_id,
                     Service.id != service_id,
                 )
             )

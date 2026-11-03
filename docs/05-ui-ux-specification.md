@@ -1,0 +1,55 @@
+# Navigation, Screens, Workflows & UX Standards
+
+## Purpose, scope and owners
+
+Define consistent role-aware journeys for desktop, tablet and mobile. **Accountable:** Product Design Lead; contributors are Product Owner, accessibility specialist, salon operators and frontend lead. Update when a workflow, permission, navigation item, device target or user research finding changes. Dependencies: requirements, RBAC, API state/error contracts and design system.
+
+## Experience principles
+
+- Optimize the front desk for speed, keyboard/touch use and recovery from mistakes.
+- Keep customer self-service separate from staff administration.
+- Show branch and business date clearly; retain a user's selected scope only when authorized.
+- Use progressive disclosure for advanced configuration; group long permission/catalog lists.
+- Explain empty, loading, denied, stale and failed states. A hidden menu item is not a user explanation.
+- Preserve unsaved work and make destructive/financial actions confirmable, reversible where possible and auditable.
+- Meet WCAG 2.2 AA target: keyboard access, visible focus, contrast, semantics, zoom/reflow and screen-reader names.
+
+## Navigation baseline
+
+Workspace; Appointments & Operations; Customers & CRM; Services & Products; Sales & Billing; Memberships & Loyalty; Inventory & Purchasing; Staff & HR; Finance; Reports & Analytics; Organization Settings; Branch Settings; User Management & Security; Platform Administration (platform role only). Navigation visibility is permission-derived; every API independently enforces access.
+
+## Screen inventory and critical journeys
+
+| Screen family | Primary journey | UX requirements |
+|---|---|---|
+| Tenant setup | Create organization → branch → preferences → plan | Setup progress, required vs optional fields, preview timezone/currency/tax, recoverable onboarding |
+| Master data | Catalog, service, product, UOM, tax, roles | Import preview, validation, archive history, effective dates, duplicate warnings |
+| Workforce | Employee onboarding → account/role → shifts → offboard | Employee PII single source, least privilege, compensation isolated, clear offboarding impact |
+| Customer | Search/create → consent → lead convert → visit history | Fast lookup, duplicate merge with preview, preference/consent visibility, no unnecessary PII |
+| Service operations | Configure service → branch/staff/resource availability | Show blockers and test availability before publish |
+| Appointment book | Search slot → book → confirm → check in → deliver → close | Calendar performance, conflict feedback, waitlist, status history, customer context |
+| Checkout | Load appointment → add services/products → tax/tip/tender → receipt | Fast cart, clear totals, split tender/refund roles, idempotent submission |
+| Membership/inventory | Sell/redeem or receive/transfer/count | Live balance/stock with ledger history and warnings |
+| Owner analytics | Compare branches → drill into source | Definitions, freshness, currency/timezone, authorized export |
+| Mobile | Staff schedule / customer booking | Responsive layouts, touch target, offline/error messaging and secure session controls |
+
+## Content template for a screen
+
+```text
+Screen ID / route / release:
+Persona / jobs:
+Entry points / prerequisites:
+Primary action / secondary actions:
+Information hierarchy:
+Tenant and branch context:
+Permission requirements:
+Loading / empty / error / denied / stale states:
+Validation / confirmation / undo:
+Mobile, keyboard and accessibility:
+Analytics events (privacy reviewed):
+Acceptance and usability test tasks:
+```
+
+## Ownership and update process
+
+Designer owns component and interaction specs; Product Owner approves workflow; engineering documents constraints; accessibility and operations participate in review. Before release run task-based usability tests with at least one owner/manager, receptionist/cashier and practitioner for affected workflows. Update after research or workflow change and link designs to requirements and sprint IDs.

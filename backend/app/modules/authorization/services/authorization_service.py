@@ -15,9 +15,70 @@ from app.modules.organization.models.branch import Branch
 PROTECTED_ROLE_CODE = "ORGANIZATION_ADMINISTRATOR"
 
 
+def grants_shared_customer_scope(
+    organization_wide: bool, active_branch_ids: set[UUID], granted_branch_ids: set[UUID],
+) -> bool:
+    """Customer records are shared by the tenant; an active branch grant enables this module."""
+    return organization_wide or bool(active_branch_ids.intersection(granted_branch_ids))
+
+
 class AuthorizationService:
     def __init__(self, session: AsyncSession):
         self.session = session
+
+    async def list_effective_permission_codes(
+        self,
+        organization_id: UUID,
+        user_id: UUID,
+    ) -> list[str]:
+        """Return permissions available to an active user in this tenant.
+
+        Organization-wide assignments remain effective even when the tenant has
+        no active branches. Branch-scoped assignments count only for active
+        branches in the same tenant. The result is intended for navigation and
+        other access summaries; protected operations must still authorize at
+        their requested branch scope.
+        """
+        now = datetime.now(timezone.utc)
+        query = (
+            select(Permission.code)
+            .distinct()
+            .select_from(User)
+            .join(RoleAssignment, RoleAssignment.user_id == User.id)
+            .join(Role, Role.id == RoleAssignment.role_id)
+            .join(RolePermission, RolePermission.role_id == Role.id)
+            .join(Permission, Permission.id == RolePermission.permission_id)
+            .where(
+                User.id == user_id,
+                User.organization_id == organization_id,
+                User.status == "ACTIVE",
+                RoleAssignment.organization_id == organization_id,
+                RoleAssignment.status == "ACTIVE",
+                or_(
+                    RoleAssignment.valid_from.is_(None),
+                    RoleAssignment.valid_from <= now,
+                ),
+                or_(
+                    RoleAssignment.valid_until.is_(None),
+                    RoleAssignment.valid_until >= now,
+                ),
+                Role.status == "ACTIVE",
+                Permission.status == "ACTIVE",
+                or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
+                or_(
+                    RoleAssignment.branch_id.is_(None),
+                    RoleAssignment.branch_id.in_(
+                        select(Branch.id).where(
+                            Branch.organization_id == organization_id,
+                            Branch.status == "ACTIVE",
+                        )
+                    ),
+                ),
+            )
+            .order_by(Permission.code)
+        )
+        result = await self.session.execute(query)
+        return list(result.scalars().all())
 
     async def has_permission(
         self,
@@ -130,6 +191,64 @@ class AuthorizationService:
         )
 
         return result.scalar_one_or_none() is not None
+
+    async def has_organization_permission(
+        self, organization_id: UUID, user_id: UUID, permission_code: str,
+    ) -> bool:
+        """Authorize the shared customer master using org scope or an active branch grant.
+
+        Customer records are shared across the tenant and have no branch
+        ownership. A permission granted for any active branch enables this
+        shared module, matching the Receptionist workflow across salon visits.
+        """
+        if await self.has_permission(organization_id, user_id, permission_code):
+            return True
+        branches = (await self.session.execute(select(Branch.id).where(
+            Branch.organization_id == organization_id, Branch.status == "ACTIVE",
+        ))).scalars().all()
+        if not branches:
+            return False
+        for branch_id in branches:
+            if await self.has_permission(organization_id, user_id, permission_code, branch_id):
+                return True
+        return False
+
+    async def list_organization_permission_codes(
+        self, organization_id: UUID, user_id: UUID,
+    ) -> list[str]:
+        now = datetime.now(timezone.utc)
+        active_branch_ids = set((await self.session.execute(select(Branch.id).where(
+            Branch.organization_id == organization_id, Branch.status == "ACTIVE",
+        ))).scalars().all())
+        scopes = (await self.session.execute(
+            select(Permission.code, RoleAssignment.branch_id)
+            .select_from(User)
+            .join(RoleAssignment, RoleAssignment.user_id == User.id)
+            .join(Role, Role.id == RoleAssignment.role_id)
+            .join(RolePermission, RolePermission.role_id == Role.id)
+            .join(Permission, Permission.id == RolePermission.permission_id)
+            .where(
+                User.id == user_id, User.organization_id == organization_id, User.status == "ACTIVE",
+                RoleAssignment.organization_id == organization_id, RoleAssignment.status == "ACTIVE",
+                or_(RoleAssignment.valid_from.is_(None), RoleAssignment.valid_from <= now),
+                or_(RoleAssignment.valid_until.is_(None), RoleAssignment.valid_until >= now),
+                Role.status == "ACTIVE", Permission.status == "ACTIVE",
+                or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
+                or_(RoleAssignment.branch_id.is_(None), RoleAssignment.branch_id.in_(active_branch_ids))
+                if active_branch_ids else RoleAssignment.branch_id.is_(None),
+            ).distinct()
+        )).all()
+        code_scopes: dict[str, set[UUID | None]] = {}
+        for code, branch_id in scopes:
+            code_scopes.setdefault(code, set()).add(branch_id)
+        return sorted(
+            code for code, granted_branches in code_scopes.items()
+            if grants_shared_customer_scope(
+                None in granted_branches,
+                active_branch_ids,
+                {branch_id for branch_id in granted_branches if branch_id is not None},
+            )
+        )
 
     async def can_assign_role(
         self,

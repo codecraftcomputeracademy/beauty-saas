@@ -5,6 +5,8 @@ Revises: 97996075ac4e
 Create Date: 2026-10-10 15:11:32.359321
 
 """
+from typing import Sequence, Union
+
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql

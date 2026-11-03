@@ -42,6 +42,13 @@ class EmployeeWorkSchedule(Base):
             "starts_at < ends_at",
             name="ck_employee_work_schedules_times",
         ),
+        CheckConstraint(
+            "(break_starts_at IS NULL AND break_ends_at IS NULL) OR "
+            "(break_starts_at IS NOT NULL AND break_ends_at IS NOT NULL "
+            "AND starts_at <= break_starts_at AND break_starts_at < break_ends_at "
+            "AND break_ends_at <= ends_at)",
+            name="ck_employee_work_schedules_break_times",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -81,6 +88,9 @@ class EmployeeWorkSchedule(Base):
         Time,
         nullable=False,
     )
+
+    break_starts_at: Mapped[time | None] = mapped_column(Time, nullable=True)
+    break_ends_at: Mapped[time | None] = mapped_column(Time, nullable=True)
 
     created_at: Mapped[DateTime] = mapped_column(
         DateTime(timezone=True),

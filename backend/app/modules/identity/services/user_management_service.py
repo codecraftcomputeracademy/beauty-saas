@@ -15,11 +15,7 @@ class UserManagementService:
         organization_id: UUID,
         username: str,
         password: str,
-        email: str | None = None,
-        phone: str | None = None,
-        first_name: str | None = None,
-        last_name: str | None = None,
-        display_name: str | None = None,
+        principal_type: str = "EXTERNAL",
     ) -> User:
         username = username.strip()
 
@@ -60,11 +56,7 @@ class UserManagementService:
             organization_id=organization_id,
             username=username,
             password_hash=hash_password(password),
-            email=email,
-            phone=phone,
-            first_name=first_name,
-            last_name=last_name,
-            display_name=display_name,
+            principal_type=principal_type,
             status="ACTIVE",
         )
 
@@ -104,11 +96,6 @@ class UserManagementService:
         organization_id: UUID,
         user_id: UUID,
         username: str | None = None,
-        email: str | None = None,
-        phone: str | None = None,
-        first_name: str | None = None,
-        last_name: str | None = None,
-        display_name: str | None = None,
     ) -> User | None:
         user = await self.get_user(
             organization_id=organization_id,
@@ -139,21 +126,6 @@ class UserManagementService:
 
             user.username = username
 
-        if email is not None:
-            user.email = email
-
-        if phone is not None:
-            user.phone = phone
-
-        if first_name is not None:
-            user.first_name = first_name
-
-        if last_name is not None:
-            user.last_name = last_name
-
-        if display_name is not None:
-            user.display_name = display_name
-
         await self.session.flush()
 
         return user    
@@ -183,6 +155,15 @@ class UserManagementService:
 
         if user is None:
             return None
+
+        if status == "ACTIVE" and user.principal_type == "EMPLOYEE":
+            from app.modules.employee.models.employee import Employee
+            employee_result = await self.session.execute(
+                select(Employee).where(Employee.user_id == user.id, Employee.organization_id == organization_id)
+            )
+            employee = employee_result.scalar_one_or_none()
+            if employee is None or employee.status != "ACTIVE":
+                raise ValueError("An employee login can only be activated while its employee is active")
 
         # The organization administrator cannot be deactivated.
         from app.modules.organization.models.organization import (
@@ -290,63 +271,26 @@ class UserManagementService:
             raise ValueError("Current password is incorrect")
 
         user.password_hash = hash_password(new_password)
+        user.force_password_change = False
 
         await self.session.flush()
 
         return user
 
-    async def mark_email_verified(
+    async def reset_password(
         self,
         organization_id: UUID,
         user_id: UUID,
+        temporary_password: str,
+        force_password_change: bool = True,
     ) -> User | None:
-        user = await self.get_user(
-            organization_id=organization_id,
-            user_id=user_id,
-        )
-
+        if len(temporary_password) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        user = await self.get_user(organization_id, user_id)
         if user is None:
             return None
-
-        if user.email is None:
-            raise ValueError(
-                "Cannot verify email because user has no email address"
-            )
-
-        if user.email_verified_at is None:
-            from datetime import datetime, timezone
-
-            user.email_verified_at = datetime.now(timezone.utc)
-
-            await self.session.flush()
-
+        user.password_hash = hash_password(temporary_password)
+        user.force_password_change = force_password_change
+        await self.session.flush()
         return user
 
-    async def mark_phone_verified(
-        self,
-        organization_id: UUID,
-        user_id: UUID,
-    ) -> User | None:
-        user = await self.get_user(
-            organization_id=organization_id,
-            user_id=user_id,
-        )
-
-        if user is None:
-            return None
-
-        if user.phone is None:
-            raise ValueError(
-                "Cannot verify phone because user has no phone number"
-            )
-
-        if user.phone_verified_at is None:
-            from datetime import datetime, timezone
-
-            user.phone_verified_at = datetime.now(timezone.utc)
-
-            await self.session.flush()
-
-        return user
-
-    

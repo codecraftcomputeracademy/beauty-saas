@@ -13,12 +13,13 @@ from app.core.dependencies import (
 )
 from app.modules.employee.schemas.employee import (
     EmployeeCreate,
+    EmployeeRehireRequest,
     EmployeeResponse,
     EmployeeUpdate,
 )
+from app.modules.employee.services.account_lifecycle import create_employee_login, deactivate_employee_login, start_employment
 from app.modules.employee.services.employee_service import (
     create_employee as create_employee_record,
-    delete_employee as delete_employee_record,
     get_employee as get_employee_record,
     list_employees as list_employee_records,
     update_employee as update_employee_record,
@@ -45,14 +46,25 @@ async def create_employee(
     session: AsyncSession = Depends(get_db_session),
 ):
     try:
+        if request.login_account is not None:
+            from app.modules.authorization.services.authorization_service import AuthorizationService
+            if not await AuthorizationService(session).has_permission(current_user.organization_id, current_user.user_id, "USER_CREATE"):
+                raise HTTPException(status_code=403, detail="USER_CREATE permission is required to create an employee login")
         employee = await create_employee_record(
             db=session,
             organization_id=current_user.organization_id,
             data=request,
         )
+        if request.login_account is not None:
+            await create_employee_login(session, current_user.organization_id, employee, current_user.user_id,
+                                        request.login_account.username, request.login_account.temporary_password)
         await session.commit()
         await session.refresh(employee)
         return employee
+
+    except ValueError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
 
     except IntegrityError as exc:
         await session.rollback()
@@ -138,6 +150,9 @@ async def update_employee(
                 detail="Employee not found",
             )
 
+        if employee.status == "INACTIVE":
+            await deactivate_employee_login(session, current_user.organization_id, employee, "Employee inactive or terminated")
+
         await session.commit()
         await session.refresh(employee)
         return employee
@@ -170,19 +185,21 @@ async def delete_employee(
     session: AsyncSession = Depends(get_db_session),
 ):
     try:
-        deleted = await delete_employee_record(
+        employee = await get_employee_record(
             db=session,
             organization_id=current_user.organization_id,
             employee_id=employee_id,
         )
 
-        if not deleted:
+        if employee is None:
             await session.rollback()
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Employee not found",
             )
 
+        await update_employee_record(session, current_user.organization_id, employee_id, EmployeeUpdate(status="INACTIVE"))
+        await deactivate_employee_login(session, current_user.organization_id, employee, "Employee record archived")
         await session.commit()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -192,3 +209,25 @@ async def delete_employee(
             status_code=status.HTTP_409_CONFLICT,
             detail="This employee cannot be deleted because related records exist.",
         ) from exc
+
+
+@router.post("/{employee_id}/rehire", response_model=EmployeeResponse, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(require_permission("EMPLOYEE_UPDATE")), Depends(require_permission("USER_CREATE"))])
+async def rehire_employee(employee_id: UUID, request: EmployeeRehireRequest, current_user: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    employee = await get_employee_record(db=session, organization_id=current_user.organization_id, employee_id=employee_id)
+    if employee is None: raise HTTPException(status_code=404, detail="Employee not found")
+    try:
+        manager_id = request.reporting_manager_id
+        if manager_id is not None:
+            manager = await get_employee_record(db=session, organization_id=current_user.organization_id, employee_id=manager_id)
+            if manager is None or manager.status != "ACTIVE" or manager.id == employee.id:
+                raise ValueError("Reporting manager must be another active employee in this organization")
+        await start_employment(session, current_user.organization_id, employee,
+                               request.model_dump(exclude={"username", "temporary_password"}), current_user.user_id,
+                               request.username, request.temporary_password)
+        await session.commit(); await session.refresh(employee)
+        return employee
+    except ValueError as exc:
+        await session.rollback(); raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except IntegrityError as exc:
+        await session.rollback(); raise HTTPException(status_code=409, detail="Rehire conflicts with an existing employee or username") from exc

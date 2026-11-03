@@ -13,6 +13,7 @@ type AuthContextValue = {
   session: LoginResponse | null
   login: (hostname: string, username: string, password: string) => Promise<void>
   logout: () => void
+  completePasswordChange: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -32,9 +33,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
   }, [])
 
+  const completePasswordChange = useCallback(() => {
+    setSession(current => current ? { ...current, force_password_change: false } : current)
+  }, [])
+
   const value = useMemo(
-    () => ({ session, login, logout }),
-    [session, login, logout],
+    () => ({ session, login, logout, completePasswordChange }),
+    [session, login, logout, completePasswordChange],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     ForeignKey,
     String,
@@ -18,6 +19,7 @@ class User(Base):
     __tablename__ = "users"
 
     __table_args__ = (
+        CheckConstraint("principal_type IN ('EMPLOYEE', 'EXTERNAL')", name="ck_users_principal_type"),
         UniqueConstraint(
             "organization_id",
             "username",
@@ -48,50 +50,23 @@ class User(Base):
         nullable=False,
     )
 
+    principal_type: Mapped[str] = mapped_column(String(20), nullable=False, default="EXTERNAL", server_default="EXTERNAL")
+
     password_hash: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
-    )
-
-    email: Mapped[str | None] = mapped_column(
-        String(320),
-        nullable=True,
-    )
-
-    phone: Mapped[str | None] = mapped_column(
-        String(30),
-        nullable=True,
-    )
-
-    first_name: Mapped[str | None] = mapped_column(
-        String(100),
-        nullable=True,
-    )
-
-    last_name: Mapped[str | None] = mapped_column(
-        String(100),
-        nullable=True,
-    )
-
-    display_name: Mapped[str | None] = mapped_column(
-        String(200),
-        nullable=True,
-    )
-
-    email_verified_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True,
-    )
-
-    phone_verified_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True,
     )
 
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
         default="ACTIVE",
+    )
+
+    force_password_change: Mapped[bool] = mapped_column(
+        default=False,
+        nullable=False,
+        server_default="false",
     )
 
     last_login_at: Mapped[datetime | None] = mapped_column(

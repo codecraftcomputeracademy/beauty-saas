@@ -21,6 +21,7 @@ class AppointmentStatus(str, Enum):
     DRAFT = "DRAFT"
     BOOKED = "BOOKED"
     CONFIRMED = "CONFIRMED"
+    CHECKED_IN = "CHECKED_IN"
     IN_PROGRESS = "IN_PROGRESS"
     COMPLETED = "COMPLETED"
     CANCELLED = "CANCELLED"
@@ -108,6 +109,8 @@ class Appointment(Base):
         default=AppointmentStatus.DRAFT,
         index=True,
     )
+
+    booking_source: Mapped[str] = mapped_column(String(30), nullable=False, default="APPOINTMENT", server_default="APPOINTMENT", index=True)
 
     notes: Mapped[str | None] = mapped_column(
         String,

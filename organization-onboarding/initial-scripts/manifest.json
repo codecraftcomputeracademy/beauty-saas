@@ -1,0 +1,26 @@
+{
+  "onboarding_version": "1.1.0",
+  "steps": [
+    {
+      "id": "001-global-permissions",
+      "version": "1.0.0",
+      "scope": "GLOBAL",
+      "description": "Seed canonical permission definitions.",
+      "module": "scripts.seeds.seed_permissions"
+    },
+    {
+      "id": "002-global-capabilities",
+      "version": "1.0.0",
+      "scope": "GLOBAL",
+      "description": "Seed capability definitions and dependency metadata.",
+      "module": "scripts.seeds.seed_capabilities"
+    },
+    {
+      "id": "003-organization-defaults",
+      "version": "1.1.0",
+      "scope": "ORGANIZATION",
+      "description": "Provision organization roles, permissions, feature states, and appointment defaults.",
+      "script": "provision_organization_defaults.py"
+    }
+  ]
+}

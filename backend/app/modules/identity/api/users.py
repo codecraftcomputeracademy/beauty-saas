@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_context import CurrentUserContext
@@ -11,6 +12,7 @@ from app.core.dependencies import (
 )
 from app.modules.identity.schemas.user import (
     ChangePasswordRequest,
+    AdminPasswordResetRequest,
     UserCreateRequest,
     UserResponse,
     UserStatusRequest,
@@ -19,6 +21,10 @@ from app.modules.identity.schemas.user import (
 from app.modules.identity.services.user_management_service import (
     UserManagementService,
 )
+from app.modules.identity.models.external_user_profile import ExternalUserProfile
+from app.modules.identity.models.user import User
+from app.modules.identity.schemas.user import ExternalProfileInput
+from app.modules.authorization.services.authorization_service import AuthorizationService
 
 
 router = APIRouter(
@@ -40,6 +46,19 @@ async def list_users(
     return await service.list_users(
         organization_id=current_user.organization_id,
     )
+
+
+@router.get("/me/access")
+async def my_navigation_access(current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    authorization = AuthorizationService(session)
+    allowed = await authorization.list_effective_permission_codes(
+        current.organization_id,
+        current.user_id,
+    )
+    organization_allowed = await authorization.list_organization_permission_codes(
+        current.organization_id, current.user_id,
+    )
+    return {"permission_codes": allowed, "organization_permission_codes": organization_allowed}
 
 
 @router.get(
@@ -79,12 +98,9 @@ async def create_user(
             organization_id=current_user.organization_id,
             username=request.username,
             password=request.password,
-            email=request.email,
-            phone=request.phone,
-            first_name=request.first_name,
-            last_name=request.last_name,
-            display_name=request.display_name,
         )
+        if request.external_profile is not None:
+            session.add(ExternalUserProfile(organization_id=current_user.organization_id, user_id=user.id, **request.external_profile.model_dump()))
         await session.commit()
         await session.refresh(user)
         return user
@@ -110,11 +126,6 @@ async def update_user(
             organization_id=current_user.organization_id,
             user_id=user_id,
             username=request.username,
-            email=request.email,
-            phone=request.phone,
-            first_name=request.first_name,
-            last_name=request.last_name,
-            display_name=request.display_name,
         )
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
@@ -154,6 +165,31 @@ async def set_user_status(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@router.post(
+    "/{user_id}/password-reset",
+    response_model=UserResponse,
+    dependencies=[Depends(require_permission("USER_UPDATE"))],
+)
+async def reset_user_password(
+    user_id: UUID,
+    request: AdminPasswordResetRequest,
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = UserManagementService(session)
+    user = await service.reset_password(
+        organization_id=current_user.organization_id,
+        user_id=user_id,
+        temporary_password=request.temporary_password,
+        force_password_change=request.force_password_change,
+    )
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    await session.commit()
+    await session.refresh(user)
+    return user
+
+
 @router.patch(
     "/me/password",
     response_model=UserResponse,
@@ -179,3 +215,27 @@ async def change_my_password(
     except ValueError as exc:
         await session.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/{user_id}/external-profile", dependencies=[Depends(require_permission("USER_VIEW"))])
+async def get_external_profile(user_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    user = (await session.execute(select(User).where(User.id == user_id, User.organization_id == current.organization_id))).scalar_one_or_none()
+    if user is None: raise HTTPException(status_code=404, detail="User not found")
+    if user.principal_type != "EXTERNAL": raise HTTPException(status_code=409, detail="Employee profile details are managed on the Employee record")
+    row = (await session.execute(select(ExternalUserProfile).where(ExternalUserProfile.user_id == user.id, ExternalUserProfile.organization_id == current.organization_id))).scalar_one_or_none()
+    return row
+
+
+@router.put("/{user_id}/external-profile", dependencies=[Depends(require_permission("USER_UPDATE"))])
+async def save_external_profile(user_id: UUID, request: ExternalProfileInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    user = (await session.execute(select(User).where(User.id == user_id, User.organization_id == current.organization_id))).scalar_one_or_none()
+    if user is None: raise HTTPException(status_code=404, detail="User not found")
+    if user.principal_type != "EXTERNAL": raise HTTPException(status_code=409, detail="Employee profile details are managed on the Employee record")
+    row = (await session.execute(select(ExternalUserProfile).where(ExternalUserProfile.user_id == user.id, ExternalUserProfile.organization_id == current.organization_id))).scalar_one_or_none()
+    if row is None:
+        row = ExternalUserProfile(organization_id=current.organization_id, user_id=user.id, **request.model_dump())
+        session.add(row)
+    else:
+        for field, value in request.model_dump().items(): setattr(row, field, value)
+    await session.commit(); await session.refresh(row)
+    return row

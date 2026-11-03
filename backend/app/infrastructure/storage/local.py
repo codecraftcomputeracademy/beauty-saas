@@ -17,6 +17,8 @@ ALLOWED_CATEGORIES = {
     "employees",
     "services",
     "service-categories",
+    "employee-documents",
+    "organization-branding",
 }
 
 ALLOWED_FORMATS = {
@@ -26,7 +28,7 @@ ALLOWED_FORMATS = {
 }
 
 FILE_NAME_PATTERN = re.compile(
-    r"^[0-9a-f]{32}\.(jpg|png|webp)$"
+    r"^[0-9a-f]{32}\.(jpg|png|webp|pdf|docx|xlsx|txt)$"
 )
 
 def _normalize_organization_id(organization_id: UUID | str) -> str:
@@ -149,6 +151,43 @@ class LocalStorage(StorageBackend):
 
         await asyncio.to_thread(write_file)
         return file_key
+
+    async def save_document(
+        self,
+        organization_id: UUID | str,
+        content: bytes,
+        extension: str,
+    ) -> str:
+        org_id = _normalize_organization_id(organization_id)
+        allowed_extensions = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx", ".xlsx", ".txt"}
+        extension = extension.lower()
+        if extension == ".jpeg":
+            extension = ".jpg"
+        if extension not in allowed_extensions:
+            raise ValueError("Unsupported document type")
+        if not content:
+            raise ValueError("Document cannot be empty")
+        if len(content) > 10 * 1024 * 1024:
+            raise ValueError("Document must not exceed 10 MB")
+        filename = f"{uuid.uuid4().hex}{extension}"
+        key = f"organizations/{org_id}/employee-documents/{filename}"
+        destination = self._resolve_key(org_id, key)
+        def write_file() -> None:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with destination.open("xb") as file:
+                file.write(content)
+        await asyncio.to_thread(write_file)
+        return key
+
+    async def read_document(
+        self,
+        organization_id: UUID | str,
+        file_key: str,
+    ) -> bytes:
+        destination = self._resolve_key(organization_id, file_key)
+        if destination.parent.name != "employee-documents":
+            raise ValueError("Storage key is not an employee document")
+        return await asyncio.to_thread(destination.read_bytes)
 
     async def delete(
         self,

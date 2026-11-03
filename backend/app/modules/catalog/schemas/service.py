@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class ServiceCreateRequest(BaseModel):
     category_id: UUID
+    service_audience_id: UUID | None = None
+    branch_id: UUID | None = None
     code: str = Field(min_length=1, max_length=50)
     name: str = Field(min_length=1, max_length=150)
     description: str | None = None
@@ -15,6 +17,7 @@ class ServiceCreateRequest(BaseModel):
 
 class ServiceUpdateRequest(BaseModel):
     category_id: UUID | None = None
+    service_audience_id: UUID | None = None
     code: str | None = Field(default=None, min_length=1, max_length=50)
     name: str | None = Field(default=None, min_length=1, max_length=150)
     description: str | None = None
@@ -31,6 +34,8 @@ class ServiceResponse(BaseModel):
     id: UUID
     organization_id: UUID
     category_id: UUID
+    service_audience_id: UUID
+    branch_id: UUID | None = None
     code: str
     name: str
     description: str | None
