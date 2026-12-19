@@ -1,7 +1,6 @@
 
 import asyncio
 import io
-import os
 import re
 import uuid
 import warnings
@@ -9,6 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from PIL import Image, UnidentifiedImageError
+from app.core.config import settings
 from app.infrastructure.storage.base import StorageBackend
 
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -41,10 +41,7 @@ class LocalStorage(StorageBackend):
     """Store validated images in organization-specific directories."""
 
     def __init__(self, root: str | Path | None = None):
-        configured_root = root or os.getenv(
-            "FILE_STORAGE_ROOT",
-            "var/uploads",
-        )
+        configured_root = root if root is not None else settings.resolved_storage_root
         self.root = Path(configured_root).resolve()
 
     @staticmethod

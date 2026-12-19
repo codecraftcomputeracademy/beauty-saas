@@ -1,0 +1,13 @@
+{
+  "scope": "phase9_booking_policy_browser",
+  "status": "pass",
+  "cases_passed": 4,
+  "cases": [
+    "organization policy administrator can publish defaults from the existing settings workspace",
+    "organization override revocation immediately reloads and locks the branch form",
+    "branch policy administrator can edit only delegated branch values",
+    "ordinary appointment update permission renders policy form read-only"
+  ],
+  "api": "synthetic",
+  "live_database_used": false
+}

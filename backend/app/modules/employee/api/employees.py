@@ -1,7 +1,10 @@
+from app.modules.employee.services.workforce_integrity import review_employee_write, audit_workforce, lock_hierarchy, review_headers, validate_reserved_work
 
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import select, func
+from typing import Literal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,6 +61,7 @@ async def create_employee(
         if request.login_account is not None:
             await create_employee_login(session, current_user.organization_id, employee, current_user.user_id,
                                         request.login_account.username, request.login_account.temporary_password)
+        audit_workforce(session, current_user, employee.id, "WORKFORCE_CREATED")
         await session.commit()
         await session.refresh(employee)
         return employee
@@ -82,6 +86,8 @@ async def create_employee(
 async def list_employees(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
+    search: str = Query(default="", max_length=200),
+    status: Literal["ACTIVE", "INACTIVE"] | None = None,
     current_user: CurrentUserContext = Depends(
         get_current_user_context
     ),
@@ -91,8 +97,22 @@ async def list_employees(
         db=session,
         organization_id=current_user.organization_id,
         offset=offset,
-        limit=limit,
+        limit=limit, search=search, status=status,
     )
+
+
+@router.get("/directory", dependencies=[Depends(require_permission("EMPLOYEE_VIEW"))])
+async def employee_directory(search: str = Query(default="", max_length=200),
+    status: Literal["ACTIVE", "INACTIVE"] | None = None,
+    offset: int = Query(default=0, ge=0), limit: int = Query(default=25, ge=1, le=100),
+    current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    from app.modules.employee.models.employee import Employee
+    from app.modules.employee.services.employee_service import employee_filters
+    total = (await session.execute(select(func.count()).select_from(Employee).where(
+        *employee_filters(current.organization_id, search, status)))).scalar_one()
+    rows = await list_employee_records(session, current.organization_id, offset=offset, limit=limit, search=search, status=status)
+    return {"items": [EmployeeResponse.model_validate(row).model_dump(mode="json") for row in rows],
+            "total": total, "offset": offset, "limit": limit}
 
 
 @router.get(
@@ -125,7 +145,7 @@ async def get_employee(
 @router.patch(
     "/{employee_id}",
     response_model=EmployeeResponse,
-    dependencies=[Depends(require_permission("EMPLOYEE_UPDATE"))],
+    dependencies=[Depends(require_permission("EMPLOYEE_UPDATE")), Depends(review_employee_write)],
 )
 async def update_employee(
     employee_id: UUID,
@@ -152,6 +172,8 @@ async def update_employee(
 
         if employee.status == "INACTIVE":
             await deactivate_employee_login(session, current_user.organization_id, employee, "Employee inactive or terminated")
+        elif "joined_on" in request.model_fields_set:
+            await validate_reserved_work(session, current_user.organization_id, employee_id)
 
         await session.commit()
         await session.refresh(employee)
@@ -175,7 +197,7 @@ async def update_employee(
 @router.delete(
     "/{employee_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(require_permission("EMPLOYEE_DELETE"))],
+    dependencies=[Depends(require_permission("EMPLOYEE_DELETE")), Depends(review_employee_write)],
 )
 async def delete_employee(
     employee_id: UUID,
@@ -201,7 +223,7 @@ async def delete_employee(
         await update_employee_record(session, current_user.organization_id, employee_id, EmployeeUpdate(status="INACTIVE"))
         await deactivate_employee_login(session, current_user.organization_id, employee, "Employee record archived")
         await session.commit()
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
+        return Response(status_code=status.HTTP_204_NO_CONTENT, headers=review_headers(session))
 
     except IntegrityError as exc:
         await session.rollback()
@@ -212,7 +234,7 @@ async def delete_employee(
 
 
 @router.post("/{employee_id}/rehire", response_model=EmployeeResponse, status_code=status.HTTP_201_CREATED,
-             dependencies=[Depends(require_permission("EMPLOYEE_UPDATE")), Depends(require_permission("USER_CREATE"))])
+             dependencies=[Depends(require_permission("EMPLOYEE_UPDATE")), Depends(require_permission("USER_CREATE")), Depends(review_employee_write)])
 async def rehire_employee(employee_id: UUID, request: EmployeeRehireRequest, current_user: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     employee = await get_employee_record(db=session, organization_id=current_user.organization_id, employee_id=employee_id)
     if employee is None: raise HTTPException(status_code=404, detail="Employee not found")

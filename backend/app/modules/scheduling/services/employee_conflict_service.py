@@ -4,21 +4,13 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.scheduling.models.appointment import Appointment
 from app.modules.scheduling.models.appointment_service import AppointmentService
 from app.modules.scheduling.models.appointment_service_employee import (
     AppointmentServiceEmployee,
 )
 from app.modules.scheduling.models.appointment import (
     Appointment,
-    AppointmentStatus,
-)
-
-
-ACTIVE_STATUSES = (
-    AppointmentStatus.BOOKED,
-    AppointmentStatus.CONFIRMED,
-    AppointmentStatus.IN_PROGRESS,
+    RESERVING_VISIT_STATUSES, RESERVING_SERVICE_STATUSES,
 )
 
 
@@ -34,6 +26,7 @@ class EmployeeConflictService:
         requested_start: datetime,
         requested_end: datetime,
         exclude_appointment_service_id: UUID | None = None,
+        exclude_appointment_id: UUID | None = None,
     ) -> bool:
 
         if requested_start >= requested_end:
@@ -52,12 +45,11 @@ class EmployeeConflictService:
             )
             .where(
                 AppointmentService.organization_id == organization_id,
-                AppointmentService.branch_id == branch_id,
                 AppointmentServiceEmployee.organization_id == organization_id,
-                AppointmentServiceEmployee.branch_id == branch_id,
                 AppointmentServiceEmployee.employee_id == employee_id,
-                Appointment.branch_id == branch_id,
-                Appointment.status.in_(ACTIVE_STATUSES),
+                Appointment.organization_id == organization_id,
+                Appointment.status.in_(RESERVING_VISIT_STATUSES),
+                AppointmentService.status.in_(RESERVING_SERVICE_STATUSES),
 
                 AppointmentService.scheduled_start < requested_end,
                 AppointmentService.scheduled_end > requested_start,
@@ -69,6 +61,9 @@ class EmployeeConflictService:
                 AppointmentService.id
                 != exclude_appointment_service_id
             )
+
+        if exclude_appointment_id is not None:
+            stmt = stmt.where(Appointment.id != exclude_appointment_id)
 
         stmt = stmt.limit(1)
 

@@ -1,0 +1,92 @@
+{
+  "scope": "phase1A_authorization_only",
+  "live_database_used": false,
+  "disposable_rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-004a00ea125646219c624bd757baa40d",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 77,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases_passed": 47,
+        "cases": [
+          "assigned branch allowed",
+          "other branch denied",
+          "foreign branch denied",
+          "branch grant is not organization authority",
+          "unknown branch denied",
+          "normalized permission allowed",
+          "unknown permission denied",
+          "shared customer exception allowed",
+          "active role contribution matches API",
+          "foreign user excluded",
+          "foreign user preview empty",
+          "inactive user: API denied",
+          "inactive user: empty navigation",
+          "inactive user: empty role contribution",
+          "inactive role: API denied",
+          "inactive role: empty navigation",
+          "inactive role: empty role contribution",
+          "inactive assignment: API denied",
+          "inactive assignment: empty navigation",
+          "inactive assignment: empty role contribution",
+          "inactive assigned branch: API denied",
+          "inactive assigned branch: empty navigation",
+          "inactive assigned branch: empty role contribution",
+          "inactive permission: API denied",
+          "inactive permission: empty navigation",
+          "inactive permission: empty role contribution",
+          "future assignment: API denied",
+          "future assignment: empty navigation",
+          "future assignment: empty role contribution",
+          "expired assignment: API denied",
+          "expired assignment: empty navigation",
+          "expired assignment: empty role contribution",
+          "validity endpoints inclusive",
+          "after validity endpoint denied",
+          "foreign tenant role: API denied",
+          "foreign tenant role: empty navigation",
+          "foreign tenant role: empty role contribution",
+          "shared customer exception cannot elevate delegation",
+          "manifest preserves branch authority",
+          "organization grant allowed",
+          "organization grant applies to active own branch",
+          "organization grant cannot cross tenants",
+          "organization grant cannot operate at inactive branch",
+          "organization grant survives no active branches",
+          "manifest preserves organization authority",
+          "organization contribution matches manifest",
+          "global system role remains effective"
+        ],
+        "fixtures": "two tenants, three branches; rolled back"
+      },
+      "restored_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 77,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

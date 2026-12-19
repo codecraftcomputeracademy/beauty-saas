@@ -10,7 +10,7 @@ import {
   getEmployeeUserOptions,
   getOrganizationProfile,
   listConfigBranches,
-  listConfigRoles,
+  listBranchAdminRoleOptions,
   setConfigBranchAdmin,
   setConfigBranchStatus,
   updateConfigBranch,
@@ -184,9 +184,9 @@ export default function OrganizationPage({ initialTab = 'Organization profile' }
     setBranchAdminTarget(branch); setBranchAdminModalOpen(true); setError(''); setNotice(''); setBusy(true)
     try {
       const [users, roles, assignments] = await Promise.all([
-        getEmployeeUserOptions(token), listConfigRoles(token), getConfigBranchAdmins(token, branch.id),
+        getEmployeeUserOptions(token), listBranchAdminRoleOptions(token), getConfigBranchAdmins(token, branch.id),
       ])
-      const adminRoleOptions = roles.filter(role => role.status === 'ACTIVE' && (`${role.code} ${role.name}`.toUpperCase().includes('ADMIN')))
+      const adminRoleOptions = roles.filter(role => role.status === 'ACTIVE' && role.role_type === 'CUSTOM' && role.can_assign)
       setAdminUsers(users); setAdminRoles(adminRoleOptions); setBranchAdmins(assignments)
       setAdminUserId(assignments[0]?.user_id ?? ''); setAdminRoleId(assignments[0]?.role_id ?? adminRoleOptions[0]?.id ?? '')
     } catch (e) { setError(errorMessage(e)) }
@@ -322,7 +322,7 @@ export default function OrganizationPage({ initialTab = 'Organization profile' }
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4"><div><p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Branch administration</p><h2 id="branch-admin-title" className="mt-1 text-xl font-bold text-slate-900">Assign Branch Admin</h2><p className="mt-1 text-sm text-slate-500">{branchAdminTarget.name} · {branchAdminTarget.code}</p></div><button type="button" aria-label="Close assign branch admin dialog" disabled={busy} onClick={() => setBranchAdminModalOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg text-xl text-slate-500 hover:bg-slate-100">×</button></header>
         <div className="min-h-0 overflow-y-auto p-5"><div className="mb-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">The assigned user must be active in this organisation. Assigning a new admin role replaces the currently assigned branch admin role.</div>
           <div className="mb-5"><h3 className="text-sm font-bold text-slate-900">Current branch admin</h3>{branchAdmins.length ? <div className="mt-2 space-y-2">{branchAdmins.map(admin => <div key={admin.assignment_id} className="rounded-xl border border-slate-200 p-3"><p className="text-sm font-semibold text-slate-800">{admin.display_name}</p><p className="mt-1 text-xs text-slate-500">{admin.username}{admin.email ? ` · ${admin.email}` : ''}</p><span className="mt-2 inline-flex rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">{admin.role_name}</span></div>)}</div> : <p className="mt-2 rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-500">No branch admin is currently assigned.</p>}</div>
-          {adminRoles.length ? <form id="branch-admin-form" onSubmit={saveBranchAdmin} className="space-y-4"><label className="block text-sm font-medium text-slate-700">Active organisation user<select required className={input} value={adminUserId} onChange={e => setAdminUserId(e.target.value)}><option value="">Select user</option>{adminUsers.map(user => <option key={user.id} value={user.id}>{user.username}</option>)}</select></label><label className="block text-sm font-medium text-slate-700">Branch admin role<select required className={input} value={adminRoleId} onChange={e => setAdminRoleId(e.target.value)}><option value="">Select admin role</option>{adminRoles.map(role => <option key={role.id} value={role.id}>{role.name} ({role.code})</option>)}</select></label>{!adminUsers.length && <p className="text-sm text-amber-800">No active organisation users are available. Create or activate a user in User Management first.</p>}</form> : <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">No active role with “Admin” in its name or code was found. Create and configure a Branch Admin role in User Management &amp; Security → Roles &amp; Permissions, then return here.</div>}
+          {adminRoles.length ? <form id="branch-admin-form" onSubmit={saveBranchAdmin} className="space-y-4"><label className="block text-sm font-medium text-slate-700">Active organisation user<select required className={input} value={adminUserId} onChange={e => setAdminUserId(e.target.value)}><option value="">Select user</option>{adminUsers.map(user => <option key={user.id} value={user.id}>{user.username}</option>)}</select></label><label className="block text-sm font-medium text-slate-700">Branch admin role<select required className={input} value={adminRoleId} onChange={e => setAdminRoleId(e.target.value)}><option value="">Select admin role</option>{adminRoles.map(role => <option key={role.id} value={role.id}>{role.name} ({role.code})</option>)}</select></label>{!adminUsers.length && <p className="text-sm text-amber-800">No active organisation users are available. Create or activate a user in User Management first.</p>}</form> : <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">No active custom role grants role assignment at this branch. Create and configure a Branch Admin role in User Management &amp; Security → Roles &amp; Permissions, then return here.</div>}
         </div><footer className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3"><button type="button" disabled={busy} onClick={() => setBranchAdminModalOpen(false)} className={secondary}>Close</button>{adminRoles.length > 0 && <button type="submit" form="branch-admin-form" disabled={busy || !adminUserId || !adminRoleId} className={primary}>{busy ? 'Saving…' : 'Assign Branch Admin'}</button>}</footer>
       </section>
     </div>}

@@ -1,32 +1,31 @@
-
-import { useState, type FormEvent } from 'react'
-import { useAuth } from './AuthContext'
+import { useState, type FormEvent } from "react";
+import { useAuth } from "./AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, notice } = useAuth();
 
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const hostname = window.location.hostname
+  const hostname = window.location.hostname;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError('')
-    setLoading(true)
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
-      await login(hostname, username.trim(), password)
+      await login(hostname, username.trim(), password);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to sign in. Please try again.',
-      )
+          : "Unable to sign in. Please try again.",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -54,9 +53,13 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {notice && <p role="status" className="mb-3 text-center text-sm">{notice}</p>}
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="username" className="mb-2 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="username"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
               Username
             </label>
             <input
@@ -72,7 +75,10 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
               Password
             </label>
             <input
@@ -102,7 +108,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-xl bg-indigo-950 px-4 py-3 font-semibold text-white transition hover:bg-indigo-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
@@ -111,5 +117,5 @@ export default function LoginPage() {
         </p>
       </section>
     </main>
-  )
+  );
 }

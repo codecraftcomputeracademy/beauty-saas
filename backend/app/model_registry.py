@@ -4,6 +4,7 @@ from app.modules.organization.models.branch import Branch
 
 # Identity
 from app.modules.identity.models.user import User
+from app.modules.identity.models.security_session import LoginAttemptBucket, UserSession
 
 # Authorization
 
@@ -36,7 +37,9 @@ from app.modules.catalog.models.branch_service import BranchService
 from app.modules.catalog.models.service_price import ServicePrice
 
 # Customer
+from app.modules.customer.models.customer_consent_event import CustomerConsentEvent
 from app.modules.customer.models.customer import Customer
+from app.modules.customer.models.lead import Lead
 from app.modules.customer.models.contact_point import ContactPoint
 from app.modules.customer.models.customer_contact_point import (
     CustomerContactPoint,
@@ -91,6 +94,8 @@ from app.modules.scheduling.models.appointment_settings import AppointmentSettin
 from app.modules.scheduling.models.walk_in_queue_entry import WalkInQueueEntry
 
 # Billing
+from app.modules.billing.models.financial_controls import InvoiceCredit, PaymentReturn, BranchBillingSettings, BillingDayClose
+from app.modules.billing.models.financial_command import FinancialCommand
 from app.modules.billing.models import CustomerDepositTransaction, Invoice, InvoiceBalanceTransfer, InvoiceLine, InvoicePayment
 
 # Inventory and product master
@@ -114,3 +119,13 @@ from app.modules.configuration.models import (  # noqa: F401,E402
 from app.modules.organization.models.organization_records import (  # noqa: F401,E402
     OrganizationRegistration, OrganizationContact, OrganizationAddress, OrganizationBankAccount,
 )
+
+from app.modules.inventory.models.command import InventoryCommand
+
+from app.modules.membership.models import MembershipPolicyVersion
+
+from app.modules.membership.models.plan import BenefitPlan, BenefitPlanVersion
+
+from app.modules.membership.models.account import BenefitAccount, BenefitEvent
+from app.modules.customer.models.portal_account import CustomerPortalAccount, CustomerPortalSession, CustomerPortalChallenge
+from app.modules.customer.models.portal_command import CustomerPortalCommand

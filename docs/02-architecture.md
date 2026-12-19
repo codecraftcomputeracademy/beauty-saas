@@ -73,3 +73,34 @@ Metrics and review trigger:
 ## Dependencies
 
 Depends on product requirements, jurisdiction, volume profile and threat model. Informs schema, API, test strategy, deployment and release acceptance.
+
+## Phase 0 stabilization implementation — 12 November 2026
+
+The modular monolith is preserved. `app.core.config` now owns settings and structured database URL construction for runtime and Alembic; `app.config` is a compatibility re-export. Complete model registration is used by both startup and migrations. Runtime connections use pre-ping, bounded connect/pool waits and hidden SQL bind parameters; echo is opt-in and prohibited in production mode. Request correlation and bounded DB readiness are in place. This is a baseline, not completed tenant/session/security modernization. See [the Phase 0 report](../project-planning/phase-0-results.md) and [runbook](phase-0-runbook.md).
+
+
+## Phase 6 — 27 November 2026
+
+Phase 6 retains the modular monolith. Stock/purchasing commands reuse the atomic outcome pattern. Shared intent hashing accepts domain precision while retaining financial fingerprints. Shared browser recovery retains separate domain/user/tenant namespaces.
+
+
+## Phase 8A — 29 November 2026
+
+Phase 8A adds typed, append-only membership policy versions within the existing modular monolith. One organization-scoped transaction lock coordinates organization defaults, branch override grants and purchase snapshot preparation. Each override grant has a generation; revocation followed by regrant cannot revive dormant branch values. This is policy infrastructure, not a released sale/redemption workflow.
+
+## Phase 8 integration — 7 December 2026
+
+The existing modular monolith now connects immutable benefit plans/policies to customer contracts and append-only benefit events. Purchase, collection, correction and recovery reuse billing's financial command and tender/credit/return mechanisms. Account locks serialize quantity/value changes with service billing; original financial identity and published terms remain protected. Server preview shares the redemption state and Decimal calculation services. No second wallet or payment engine is introduced. See ../project-planning/phase-8-results.md for accepted scope and operational limits.
+
+
+## Phase 9A customer access — 9 December 2026
+
+Phase 9A introduces a distinct customer principal under customer/portal, with separate JWT audience/signing context and permanent Customer linkage. Credentials never become staff Users. Existing Argon2, shared throttling, tenant resolution and configuration audit infrastructure are reused. Scheduling policy resolution is shared; customer booking mutations remain a subsequent increment.
+
+## Phase 9 completion — 11 December 2026
+
+Customer booking now reuses BookingService, allocation locks and shared booking creation persistence. Separate customer principals never impersonate staff. Policy publication uses an exclusive tenant scheduling-policy lock; customer confirmation holds the shared lock and reviews current terms. Immutable account-owned operation receipts bind retries to original intent. Owned financial responses are explicit allowlists over existing invoices, deposits and contract projections. See ../project-planning/phase-9-results.md.
+
+## Phase 10 portable runtime — 12 December 2026
+
+The modular monolith and shared PostgreSQL design remain. Production staff/customer API calls default to the current origin, with request-host-bound tenant authentication. A portable launcher supplies bounded worker/concurrency settings and safe JSON logging. Exact schema-head readiness, configured connection/query budgets and a stable persistent storage root are deployment contracts. No cloud provider, RLS retrofit, new service or schema migration is introduced. See [operations](phase-10-operations.md) and [progress](../project-planning/phase-10-progress.md).

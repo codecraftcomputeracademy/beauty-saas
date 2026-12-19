@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     String,
     UniqueConstraint,
+    Index,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -86,3 +87,6 @@ class User(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+
+Index("uq_users_org_username_lower", User.organization_id, func.lower(User.username), unique=True)

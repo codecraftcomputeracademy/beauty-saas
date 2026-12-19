@@ -1,0 +1,30 @@
+{
+  "status": "pass",
+  "cases_passed": 23,
+  "cases": [
+    "branch plan context excludes unassigned and foreign branches",
+    "only organization plan administrators may publish definitions",
+    "read APIs enforce organization or assigned branch scope",
+    "membership publishes all-service discount with immutable version identity",
+    "duplicate plan code returns conflict without duplicate history",
+    "eligible branches must be active own-tenant branches in one currency",
+    "foreign tenant cannot read plan history or update identity",
+    "package requires own active services offered at every eligible branch",
+    "package retains purchased row allocation for three indivisible visits",
+    "branch reader sees eligible plans without write authority",
+    "ineligible plans are absent from branch selection",
+    "plan search treats percent and underscore literally",
+    "concurrent plan edits publish one reviewed version",
+    "editing plan retains original published terms",
+    "archive removes future selection and preserves searchable history",
+    "status changes do not invent new financial terms",
+    "reactivation retains latest published version",
+    "server pagination retains independent exact total",
+    "service lookup excludes foreign tenant catalogue",
+    "one actor and request-correlated audit event per committed plan change",
+    "denied and stale writes leave no plan version",
+    "PostgreSQL protects published versions and retained plan identity",
+    "database rejects cross-tenant version references"
+  ],
+  "fixtures": "Owned disposable database only; plan administration, not purchase/redemption acceptance"
+}

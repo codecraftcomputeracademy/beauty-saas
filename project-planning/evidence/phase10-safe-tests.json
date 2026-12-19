@@ -1,0 +1,11 @@
+{
+  "tests": 391,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "status": "pass",
+  "scope": "database connections blocked; synthetic settings",
+  "recorded_on": "2026-12-12",
+  "warnings": 2,
+  "junit_sha256": "05e6ecf97ea1f0310313bea37220d62921c4875b1c07dc3ba1e10340bf9b07f8"
+}

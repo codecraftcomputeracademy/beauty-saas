@@ -208,8 +208,23 @@ async def capability_availability(
 ):
     await _allowed(session, current, "CONFIGURATION_VIEW", branch_id)
 
-    async def authorize(org_id: UUID, user_id: UUID, permission_code: str, target_branch: UUID | None) -> bool:
-        return await AuthorizationService(session).has_permission(org_id, user_id, permission_code, target_branch)
+    async def authorize(org_id: UUID, user_id: UUID, capability: str, target_branch: UUID | None) -> bool:
+        # Preview the permission used by the shipped read workflow. Unreleased modules have no action.
+        code = {
+            "APPOINTMENTS": "APPOINTMENT_VIEW", "CLIENTS": "CUSTOMER_VIEW", "SERVICES": "SERVICE_VIEW",
+            "RETAIL_PRODUCTS": "PRODUCT_VIEW", "INVENTORY_MANAGEMENT": "INVENTORY_VIEW",
+            "STAFF_ROLES": "EMPLOYEE_VIEW", "STAFF_INCENTIVES": "EMPLOYEE_COMPENSATION_VIEW",
+        }.get(capability)
+        if code is None:
+            return False
+        auth = AuthorizationService(session)
+        if code == "CUSTOMER_VIEW":
+            return await auth.has_organization_permission(org_id, user_id, code)
+        if code in {"SERVICE_VIEW", "PRODUCT_VIEW", "EMPLOYEE_VIEW", "EMPLOYEE_COMPENSATION_VIEW"}:
+            return await auth.has_permission(org_id, user_id, code)
+        if target_branch is None:
+            return code in await auth.list_effective_permission_codes(org_id, user_id)
+        return await auth.has_permission(org_id, user_id, code, target_branch)
 
     result = await EffectiveAvailabilityService(session, authorization_checker=authorize).resolve(
         organization_id=current.organization_id, capability_key=capability_key,

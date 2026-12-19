@@ -1,0 +1,14 @@
+{
+  "scope": "phase10_tenant_browser",
+  "status": "pass",
+  "cases_passed": 6,
+  "cases": [
+    "staff sign-in and scoped access remain on alpha.salon.invalid",
+    "customer self service uses the same tenant origin on alpha.salon.invalid",
+    "staff sign-in and scoped access remain on beta.salon.invalid",
+    "customer self service uses the same tenant origin on beta.salon.invalid",
+    "staff and customer browser credentials remain separate",
+    "switching tenant origins requires sign-in and does not persist credentials"
+  ],
+  "environment": "Production same-origin bundle; synthetic HTTPS hosts and API; no live data"
+}

@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth_context import CurrentUserContext
 from app.core.dependencies import get_current_user_context, get_db_session
 from app.modules.organization.models.branch import Branch
-from app.modules.scheduling.api.appointment_permissions import (
+from app.modules.authorization.branch_permissions import (
     accessible_branch_ids,
     ensure_branch_permission,
 )

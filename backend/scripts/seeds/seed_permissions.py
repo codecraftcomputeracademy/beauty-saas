@@ -9,6 +9,12 @@ from app.modules.authorization.models.permission import Permission
 
 
 PERMISSIONS = [
+    {"code": "APPOINTMENT_POLICY_MANAGE", "name": "Manage appointment policies", "description": "Manage organization or delegated branch booking policies", "module": "APPOINTMENTS"},
+    {"code": "CUSTOMER_ACCESS_MANAGE", "name": "Invite customers to portal", "description": "Invite an existing customer with organization authority", "module": "CUSTOMER_ACCESS"},
+    {"code": "CUSTOMER_ACCESS_RECOVER", "name": "Recover and control customer access", "description": "Approve proved recovery and control account status", "module": "CUSTOMER_ACCESS"},
+    {"code": "MEMBERSHIP_POLICY_VIEW", "name": "View membership and package policies", "description": "Review policy defaults and permitted overrides", "module": "MEMBERSHIP"},
+    {"code": "MEMBERSHIP_POLICY_MANAGE", "name": "Manage membership and package policies", "description": "Set policies within assigned scope", "module": "MEMBERSHIP"},
+    {"code":"CUSTOMER_MERGE","name":"Resolve unused duplicate customers","description":"Review and retain unused duplicate identities","module":"CUSTOMER"},
     {
         "code": "CUSTOMER_VIEW",
         "name": "View Customers",
@@ -279,6 +285,10 @@ PERMISSIONS = [
         "description": "Allows activating and deactivating organization users",
         "module": "USER",
     },
+    {"code": "ROLE_VIEW", "name": "View role definitions", "description": "View role definitions", "module": "AUTHORIZATION"},
+    {"code": "ROLE_MANAGE", "name": "Manage role details and status", "description": "Manage role details and status", "module": "AUTHORIZATION"},
+    {"code": "ROLE_PERMISSION_MANAGE", "name": "Change role permissions", "description": "Change role permissions", "module": "AUTHORIZATION"},
+    {"code": "USER_PASSWORD_RESET", "name": "Reset user passwords", "description": "Reset user passwords", "module": "USER"},
     {
         "code": "ROLE_ASSIGN",
         "name": "Assign Roles",
@@ -364,6 +374,12 @@ PERMISSIONS = [
 ]
 
 
+from app.modules.authorization.permission_catalog import MANAGED_PERMISSION_DEFINITIONS
+
+_existing_codes = {row["code"] for row in PERMISSIONS}
+PERMISSIONS.extend({"code": code, **metadata} for code, metadata in MANAGED_PERMISSION_DEFINITIONS.items() if code not in _existing_codes)
+
+
 async def seed_permissions():
     async with AsyncSessionLocal() as session:
         created = 0
@@ -379,11 +395,10 @@ async def seed_permissions():
             permission = result.scalar_one_or_none()
 
             if permission:
-                # Keep seeded permission metadata current and ensure it is usable.
+                # Refresh labels while preserving deliberate platform deactivation.
                 permission.name = data["name"]
                 permission.description = data["description"]
                 permission.module = data["module"]
-                permission.status = "ACTIVE"
                 existing += 1
                 print(f"UPDATED: {permission.code}")
                 continue

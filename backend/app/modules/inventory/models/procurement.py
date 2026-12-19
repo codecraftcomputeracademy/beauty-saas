@@ -32,7 +32,7 @@ class Supplier(Base):
 class PurchaseOrder(Base):
     __tablename__ = "inventory_purchase_orders"
     __table_args__ = (
-        CheckConstraint("status IN ('ORDERED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED')", name="ck_inventory_purchase_orders_status"),
+        CheckConstraint("status IN ('ORDERED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED', 'CLOSED')", name="ck_inventory_purchase_orders_status"),
         ForeignKeyConstraint(["branch_id", "organization_id"], ["branches.id", "branches.organization_id"], name="fk_inventory_purchase_orders_branch_org"),
         ForeignKeyConstraint(["supplier_id", "organization_id"], ["inventory_suppliers.id", "inventory_suppliers.organization_id"], name="fk_inventory_purchase_orders_supplier_org"),
         ForeignKeyConstraint(["created_by_user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_inventory_purchase_orders_actor_org"),
@@ -47,6 +47,7 @@ class PurchaseOrder(Base):
     supplier_name_snapshot: Mapped[str] = mapped_column(String(180), nullable=False)
     order_number: Mapped[str] = mapped_column(String(50), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="ORDERED")
+    close_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
     created_by_user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

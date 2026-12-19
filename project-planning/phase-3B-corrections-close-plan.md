@@ -1,0 +1,19 @@
+# Phase 3B — Corrections and branch close
+
+Entry: 3A passed 107 safe tests, six synthetic browser journeys and 27 PostgreSQL scenarios plus populated upgrade/restore. Continue the existing modular billing implementation and scoped financial command ledger.
+
+## Decisions and execution
+1. Add append-only invoice credit and payment-return records. Keep original invoice/line/payment values. Project net paid and credited amounts on the invoice for existing balance queries. A payment reversal returns recorded tender and reopens the debt. A sale credit reduces the receivable; any excess paid value must be returned through explicit original-payment allocations in the same transaction. Deposit tender is returned to the same customer/branch wallet, never converted to cash by that action.
+2. Allocate credit tax from the invoice's saved flat tax by cumulative proportion, with the final full credit taking the remaining cents. No current tax/catalogue rate is used. This is an internal financial record; jurisdiction-specific statutory e-invoicing is not asserted.
+3. Permit a full unpaid void as a linked full credit. Retain appointment linkage/history. Credit the current invoice's own sale only; carried balances remain visible separately. Reject credits on a source invoice with balances already transferred onward, rather than silently changing the target receivable. Existing transferred history remains supported for collection; general transfer-chain correction is an explicit limit.
+4. Financial credits do not assume goods were physically returned. An explicit full-retail-return confirmation may restore stock only for a full original bill credit, with inventory authority and a linked immutable stock movement. Partial financial credits do not infer returned quantities.
+5. Add referenced receipt refunds for unspent tender-backed deposits, capped by the original receipt's remaining amount and the current branch wallet. Historic unbacked adjustments cannot be fabricated into cash receipts.
+6. Store default tax and credit-sale policy in Branch Settings. Use existing scoped billing permissions for read and a dedicated policy-management action for changes. Default values preserve existing zero-tax/credit-sale behavior.
+7. Preserve the current carried-balance UI while requiring explicit source invoice IDs and an expected balance. Reject a stale selection atomically; never carry newly appearing debt without the operator reviewing it.
+8. Daily reconciliation is branch- and currency-specific, using branch-local calendar dates. Include invoice collections, deposit receipts/refunds, payment returns and deposit restoration distinctly. Count each physical tender; cash includes the declared opening float. Variance requires a reason. Store the close snapshot, actor and immutable totals. An authorized reasoned reopening preserves the previous close.
+9. Serialize every financial posting against close/reopen with a consistent branch lock. Capture an explicit posting timestamp after acquiring the lock. A closed current business day rejects new postings; replay of an already committed intent still works. Close uses a fresh snapshot and rejects a stale preview fingerprint.
+
+## UI and verification
+Extend existing invoice history/payment views with corrections and daily close. Put policy controls under Branch Settings. Reuse uncertain-command recovery and original receipt references. No payment provider, procurement or unrelated module expansion.
+
+Test positive/negative branch and tenant authority, partial/full credit rounding, payment reversal, wallet restoration, deposit refunds, retail return posting, retries, concurrent refunds, close versus payment, stale close preview and close/reopen/reclose history. Rerun 3A scenarios and source-schema/restore checks after the additive migration. Keep full-phase acceptance pending until these pass.

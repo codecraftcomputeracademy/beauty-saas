@@ -1,0 +1,18 @@
+{
+  "status": "pass",
+  "cases_passed": 10,
+  "cases": [
+    "customer list uses server count and pagination",
+    "formatted phone search is sent to server",
+    "stale edit preserves draft and offers explicit reload",
+    "unknown preferences require contact purpose channel and evidence",
+    "refused merge keeps both identities and requires renewed confirmation",
+    "customer history rebooks through existing appointment workflow",
+    "lead conversion links reviewed customer and cannot be fabricated through status",
+    "read-only user can view customer and preferences without mutation controls",
+    "relationship reader does not require customer mutation or lookup permissions",
+    "mobile workspace fits viewport and Escape closes modal"
+  ],
+  "console_errors": [],
+  "live_database_used": false
+}

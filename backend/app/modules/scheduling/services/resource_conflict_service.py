@@ -6,20 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.scheduling.models.appointment import (
     Appointment,
-    AppointmentStatus,
+    RESERVING_VISIT_STATUSES, RESERVING_SERVICE_STATUSES,
 )
 from app.modules.scheduling.models.appointment_service import (
     AppointmentService,
 )
 from app.modules.scheduling.models.appointment_service_resource import (
     AppointmentServiceResource,
-)
-
-
-ACTIVE_STATUSES = (
-    AppointmentStatus.BOOKED,
-    AppointmentStatus.CONFIRMED,
-    AppointmentStatus.IN_PROGRESS,
 )
 
 
@@ -35,6 +28,7 @@ class ResourceConflictService:
         requested_start: datetime,
         requested_end: datetime,
         exclude_appointment_service_id: UUID | None = None,
+        exclude_appointment_id: UUID | None = None,
     ) -> bool:
 
         if requested_start >= requested_end:
@@ -63,7 +57,9 @@ class ResourceConflictService:
                 AppointmentServiceResource.resource_id
                 == resource_id,
                 Appointment.branch_id == branch_id,
-                Appointment.status.in_(ACTIVE_STATUSES),
+                Appointment.organization_id == organization_id,
+                Appointment.status.in_(RESERVING_VISIT_STATUSES),
+                AppointmentService.status.in_(RESERVING_SERVICE_STATUSES),
                 AppointmentService.scheduled_start < requested_end,
                 AppointmentService.scheduled_end > requested_start,
             )
@@ -74,6 +70,9 @@ class ResourceConflictService:
                 AppointmentService.id
                 != exclude_appointment_service_id
             )
+
+        if exclude_appointment_id is not None:
+            stmt = stmt.where(Appointment.id != exclude_appointment_id)
 
         stmt = stmt.limit(1)
 

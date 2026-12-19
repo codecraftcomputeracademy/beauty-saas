@@ -1,0 +1,545 @@
+{
+  "scope": "phase9_customer_self_service",
+  "recorded_on": "2026-12-11",
+  "status": "engineering_complete",
+  "whole_phase9_complete": true,
+  "public_portal_enabled_by_default": false,
+  "new_online_bookings_enabled_by_default": false,
+  "live_salon_database_changed": false,
+  "migration_head": "e41b3f52a9c6",
+  "registered_tables": 95,
+  "evidence": {
+    "safe_backend_tests": {
+      "tests": 345,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "production_build": "pass",
+    "build_command": "npm.cmd --prefix frontend run build",
+    "browser_journeys": {
+      "phase9-customer-browser.json": 12,
+      "phase9-self-service-browser.json": 11,
+      "phase9-policy-browser.json": 4,
+      "phase2-browser.json": 9,
+      "phase3-browser.json": 10,
+      "phase5-browser.json": 10
+    },
+    "browser_total": 56,
+    "browser_http": "synthetic, production frontend bundle",
+    "route_policy_operations": 295,
+    "uncovered_route_policy_issues": [],
+    "postgresql_cases": 113,
+    "postgresql_suites": {
+      "customer_access": 30,
+      "staff_booking_regression": 13,
+      "benefit_regression": 41,
+      "customer_workflows": 29
+    },
+    "postgresql_execution": "User workstation, owned disposable PostgreSQL only",
+    "populated_upgrade": {
+      "status": "pass",
+      "access_foundation": {
+        "status": "pass",
+        "owner_access_permissions": 2,
+        "new_delegate_permissions": 0,
+        "shared_assignments_preserved": 2,
+        "branch_data_preserved": true,
+        "customer_profile_preserved": true,
+        "fabricated_customer_accounts": 0,
+        "upgrade_rerun": "pass"
+      },
+      "retained_accounts_customers_and_visits": true,
+      "staff_actor_preserved": true,
+      "owner_policy_permissions": 1,
+      "new_delegate_permissions": 0,
+      "fabricated_commands": 0,
+      "booking_enabled_by_migration": false,
+      "upgrade_rerun": "pass"
+    },
+    "backup_restore": "pass",
+    "schema_differences": [],
+    "actual_smtp_delivery": "not_exercised"
+  },
+  "readiness": {
+    "before": 76,
+    "after": 79,
+    "uncertainty": 10,
+    "basis": "Architectural judgment: governed customer workflows, isolation, shared allocation, recoverable commands, retained financial privacy and upgrade/restore evidence; not production certification"
+  },
+  "remaining_deployment_gates": [
+    "Staged migration and matching frontend/backend deployment",
+    "Tenant hostname, HTTPS, CORS and SPA routing verification",
+    "Representative customer/reception/manager operator UAT",
+    "Real optional SMTP verification if enabled",
+    "Peak allocation-lock load/latency measurement",
+    "Coordinated JWT secret rotation because saved proof digests share its derivation"
+  ],
+  "next_phase": "Phase 10 — Multi-Branch Enterprise Readiness; not started",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "3e2bd7501ebb750457d607782aa373d991f7ca8b79b4a20c444f0dfa0d757fdc"
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "sha256": "1c359f804ddca70dd125108cd7369c18c655f1734d4f14fc10e831a68bd113e1"
+    },
+    {
+      "path": "backend/app/migrations/versions/d30a2e4198b5_customer_access.py",
+      "sha256": "fb98f1f0ad577111c18fa2dbeae8715a6b83ace7844e76676485933cbff504e5"
+    },
+    {
+      "path": "backend/app/migrations/versions/e41b3f52a9c6_customer_self_service.py",
+      "sha256": "24b88ee6451c099ca72030a45390d72f0c05a35a2190f84c19a5d35074dbc58b"
+    },
+    {
+      "path": "backend/app/model_registry.py",
+      "sha256": "ce91b7f2cc253b65e95b61f8cefc5ab5aa7c224c0b3c893716ed0ef4cb78aad0"
+    },
+    {
+      "path": "backend/app/modules/authorization/permission_catalog.py",
+      "sha256": "02b74e545e0a93905b0adbc8a36d2038ef8656cc5e34794c6d005d26045b8864"
+    },
+    {
+      "path": "backend/app/modules/configuration/models/configuration_audit_event.py",
+      "sha256": "11f711a60a8927588ab0d055511cda46be5f993db20cae2634c8ab556bcf298c"
+    },
+    {
+      "path": "backend/app/modules/customer/api/customers.py",
+      "sha256": "ab1940d424e14e0214e183320951e1bf7188ef2d8ed6fd7aa0bddfdae618b02c"
+    },
+    {
+      "path": "backend/app/modules/customer/api/lifecycle.py",
+      "sha256": "0462d8e6c79abef11e409a8d763769d64f9ebf4f31ff75734ea5d368cf692d19"
+    },
+    {
+      "path": "backend/app/modules/customer/models/portal_account.py",
+      "sha256": "76515f59484e27fa64fcb7b3684a1a789b45fba727eb74046e798f7fed71c88c"
+    },
+    {
+      "path": "backend/app/modules/customer/models/portal_command.py",
+      "sha256": "12b71264d68c5cd085b229974cf34881974a30f638b213713f04ee4956457f58"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/api.py",
+      "sha256": "6d818078dffffd697c9214e070f4a4b7b068942c081f630a7c30115ce6472357"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/appointments.py",
+      "sha256": "9a62dd860a74a4206aad4b9de9c2791664db089d7af7ffdfbcd725b4e97708f9"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/booking.py",
+      "sha256": "4f2093f2d7177a72047ae0383534621a92aada05e23be17ff393dc15ce7c5fba"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/dependencies.py",
+      "sha256": "860c1c6abca3d148efcff1971db1734100942687a2ad801afd7767c055919eb3"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/email_api.py",
+      "sha256": "71aaa23b983409c9b7d25cf24a2eb80eae7911ac9b19d8de3485f245aadf8df2"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/finances.py",
+      "sha256": "6ee8785c7af5731d94b8a3fa08d8bc2fb1b837c47c29570da54b3c939b279fc8"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/mail.py",
+      "sha256": "6a42a517013d4f138c7b05d995531c39df275850479f75eca562f72f91bdb0f6"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/schemas.py",
+      "sha256": "630654111703a6a63d51ca817486dde441db222d8f08f1f3e5ac9557d618a45f"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/security.py",
+      "sha256": "5a43d02ca1b0736202f97eac071fa8c1de7d7c50500678ac0b1521313c40ac73"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/service.py",
+      "sha256": "38acf0be94939f07aa05360c9ed9b6b53edaa1bd1c82c11db44b3ee263b62610"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/staff.py",
+      "sha256": "f8e11e6d1f6991766e771fdcb9ba8bb1ed169bc173688abbcf60ba250c4d2c0d"
+    },
+    {
+      "path": "backend/app/modules/scheduling/api/appointment_operations.py",
+      "sha256": "df67978cffb22240e57c493ed388d12e9debe4372ebacc3530be74ff03688f5f"
+    },
+    {
+      "path": "backend/app/modules/scheduling/api/appointments.py",
+      "sha256": "934b943c5723ee1b6f990a1d2b0c7e196ccc268a0605e1a23812d2fe5d4e7513"
+    },
+    {
+      "path": "backend/app/modules/scheduling/models/appointment_event.py",
+      "sha256": "c7594a296a3aabf3e9f0838b1fbc401031520bc85b4663e51a41c4bb4fd93a54"
+    },
+    {
+      "path": "backend/app/modules/scheduling/services/appointment_policy.py",
+      "sha256": "bd68089827508d42baa510d86b208e36b710d60388b5d04558bf630d1c31ce06"
+    },
+    {
+      "path": "backend/app/modules/scheduling/services/booking_creation.py",
+      "sha256": "851116ed461eedfeb1ae3aa54fccd1b331b9b2626b34bbee815b6266093cffae"
+    },
+    {
+      "path": "backend/main.py",
+      "sha256": "75902ea1071313fea66c7146f6979db6c814be2be85429e6a3d31214812f403b"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_customer_access.py",
+      "sha256": "11d3eb42bbd5a6d692baeb10187e2d13b0eb968bb717e232663d84b6175254da"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_portal_workflows.py",
+      "sha256": "395e943cfb468695f95116009aa398d168c997976dffca2ebb4973b9af954a29"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_route_policies.py",
+      "sha256": "5c7d4f016784731f0931e2c77c506e7693966b6a845652c0b713f7b0aad2d10e"
+    },
+    {
+      "path": "backend/scripts/seeds/seed_permissions.py",
+      "sha256": "e73a6ffbb846bcd01cef9733f60d722618aa358a5034576a41809378bca9be44"
+    },
+    {
+      "path": "backend/tests/unit/test_appointment_policy.py",
+      "sha256": "33dee974c02c43b97bd0004819548a6774a1388aab234924f9d783d987aa7ff5"
+    },
+    {
+      "path": "backend/tests/unit/test_customer_portal_security.py",
+      "sha256": "f010beb79184514db7253e0eb06ccef9911e8db364523c138045d881f76accd1"
+    },
+    {
+      "path": "backend/tests/unit/test_customer_self_service.py",
+      "sha256": "b0f63996e61c6e8d8294a1de62a2cb4e4f5ab36bcecf0e72bedebf80069ffa27"
+    },
+    {
+      "path": "docs/02-architecture.md",
+      "sha256": "36129955533fb68b90a1d4103ebdf2bfc30c64ef8fa826510223e3530512d0b9"
+    },
+    {
+      "path": "docs/03-database-design.md",
+      "sha256": "4fecedd49b0fdd378077bf81307045771e9e794515639e0ac67a0b1961e5e2e0"
+    },
+    {
+      "path": "docs/05-ui-ux-specification.md",
+      "sha256": "f98101ca76d99ddc4e75c14af395662de692651da793a76d4e09558dffb7a608"
+    },
+    {
+      "path": "docs/06-api-specification.md",
+      "sha256": "b9c8bf27196f3626bb4dc1b8f68190a38af527125e67f4b7acd07f405dc8b8da"
+    },
+    {
+      "path": "docs/07-rbac-permissions.md",
+      "sha256": "964777df122dc5ae06776a225f481d599c7dddcab50115112fd44eb393577a46"
+    },
+    {
+      "path": "docs/09-testing-strategy.md",
+      "sha256": "61f31bab3ce1703389820da5c7c0af3c623c725be4500e339aa506a2d27fc9b7"
+    },
+    {
+      "path": "docs/10-implementation-log.md",
+      "sha256": "4bddc544c8dc041407c51dab2343000297ef2ce9220b95380794ea78f9ca3cb3"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "e0618d883cb74db2caef6508d7f70390db67c5bcd68d79e73761c91ef4945c36"
+    },
+    {
+      "path": "docs/phase-9-rollout.md",
+      "sha256": "fe9bbbaee383e909e22729919052cb645f8d16afb23b9dcf0d81aaab4ad70e7e"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "d0b3e36f401a543b83c7beb79696f14c8a7feeec1f209a546436338f83bdbee3"
+    },
+    {
+      "path": "frontend/src/components/layout/navigation.ts",
+      "sha256": "02e9842b1385bf96590012d4648ca133008c71f57e8b979f187e7fcc0f2208da"
+    },
+    {
+      "path": "frontend/src/features/appointments/AppointmentsPage.tsx",
+      "sha256": "90700c8a6dcbe2aa76755d19a3dc212c66b5413f92410ce2dbe524eab0ff1eb0"
+    },
+    {
+      "path": "frontend/src/features/branchOperations/AppointmentSettingsSection.tsx",
+      "sha256": "ea73b91237b5dc2c5ed660da0c5b7a86231f391f80512318771de2e1127e6e80"
+    },
+    {
+      "path": "frontend/src/features/branchOperations/BranchOperationsPage.tsx",
+      "sha256": "a51c4b6adf3da8be4ebfc63410ee6fc86dc4c1c04411281a6e1d0d8b693d1b39"
+    },
+    {
+      "path": "frontend/src/features/clients/ClientsPage.tsx",
+      "sha256": "72079d271a061c30b3a9bc9df11842ec89e21eebcbb47fb652f16eaee69b0edd"
+    },
+    {
+      "path": "frontend/src/features/clients/CustomerWorkspace.tsx",
+      "sha256": "a9d2f9abd22d291463bcb2a8281e27586da48508656ceca2d37567fb32c2000b"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/CustomerAccessPanel.tsx",
+      "sha256": "a6f55266ea389ca069a5f4c4deaf09e8dc6467cb3a630eafa3174c1f09b8783f"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/CustomerPortal.tsx",
+      "sha256": "d9abefb958bf8ce7768d566e683ad2a4f865fec68c7d236d32a1e945804c9891"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/CustomerWorkspace.tsx",
+      "sha256": "5f3c34849005b00af249288397e9fb64cee49356270ad877f23bfecd30107684"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/api.ts",
+      "sha256": "4735decf36d5dc5f4764366954aaecbbb3c208c653e1d874e391ecfb078c0b20"
+    },
+    {
+      "path": "frontend/src/lib/api.ts",
+      "sha256": "c9d82ab001e60a6015719d3a6471b36aeda076a44ffd8f440470e35a3b0dca42"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha256": "866ac4a64575c271bc3d1d013e8ad87981504b3cf490cb866446aac4ed6c48f2"
+    },
+    {
+      "path": "organization-onboarding/initial-scripts/provision_organization_defaults.py",
+      "sha256": "412229ea292a19aa57be1c9a9467a704428a5af04480949b8ca14d326addc489"
+    },
+    {
+      "path": "project-planning/phase-9-customer-access-results.md",
+      "sha256": "db6ef8ee66f7c3975e97d8ebe1880fb1467315db1fc6451893caf3b7bd224b32"
+    },
+    {
+      "path": "project-planning/phase-9-execution-plan.md",
+      "sha256": "28c397bac0f9de983bdc2578fc0b27bc027355461d402e6a4c9a17f65922cc9b"
+    },
+    {
+      "path": "project-planning/phase-9-progress.md",
+      "sha256": "884f9c896594035b072813bb808603eef9b4c86181813acde02d024cafe4aa31"
+    },
+    {
+      "path": "project-planning/phase-9-results.md",
+      "sha256": "80d894dfb5432d02b278841ed3892d484b421d44b377697115c38792c03e15e3"
+    },
+    {
+      "path": "project-planning/roadmap.md",
+      "sha256": "ed9dec0f738bb27b132ba4b9eeca44b2c7018f02b5636bace3c04ebaeef4e43b"
+    },
+    {
+      "path": "scripts/phase9_customer_access_upgrade_fixture.py",
+      "sha256": "9f80c1fc1c348967fc05b9fe899a8ea2772c8046acdad46bed315c24077ea5af"
+    },
+    {
+      "path": "scripts/phase9_self_service_upgrade_fixture.py",
+      "sha256": "aace6bc25f6e426c551ed91fbaefcbe476e9913622d6cb5afd9f2b3b95635deb"
+    },
+    {
+      "path": "scripts/verify_phase2_browser.cjs",
+      "sha256": "05089c5aed0f2e11dd0af782917b83bd76af361ad7fd90c2df6eaf7e71a74d6f"
+    },
+    {
+      "path": "scripts/verify_phase9_customer_access.py",
+      "sha256": "0f0e982d59bf25bffa7a9cb683b3a2dcca93880a2670b8e1483f03c1164b647b"
+    },
+    {
+      "path": "scripts/verify_phase9_customer_browser.cjs",
+      "sha256": "b27ca2e655666101c3aa8631863594caaa2f962933b50af72e750c460e595284"
+    },
+    {
+      "path": "scripts/verify_phase9_policy_browser.cjs",
+      "sha256": "d6d2599318d45559656d1914b581a59b15f77bf500da152ec7352e737eb58e9a"
+    },
+    {
+      "path": "scripts/verify_phase9_self_service.py",
+      "sha256": "5e750d7c468e739b2ed7156e27fc66eb448710f511fc59187643e23d76d7f78e"
+    },
+    {
+      "path": "scripts/verify_phase9_self_service_browser.cjs",
+      "sha256": "b17da686a7b13da65d3fa6753b83c4b2ec54ff20145e627af8d4545244d06d25"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "project-planning/evidence/phase9-safe-tests.json",
+      "sha256": "bd29dad7cbadbb89925fc4414f74d512a8d55133115ca6b51b8021388ef5c4b3"
+    },
+    {
+      "path": "project-planning/evidence/phase9-self-service.json",
+      "sha256": "cae3a62de6225798e3d4e90894a96ce7b1ca0ea2594c06b42e2c59461cf9a310"
+    },
+    {
+      "path": "project-planning/evidence/phase9-self-service-api.json",
+      "sha256": "cdc5efeaa035ba856999d32b0283f3c4a7b07a3dc36754b7748a76eaf8b5a355"
+    },
+    {
+      "path": "project-planning/evidence/phase9-routes.json",
+      "sha256": "2bbfc4d5c9a36f7a44a6b51bc9594da1ea0424dd37580e8dafe604b56007e253"
+    },
+    {
+      "path": "project-planning/evidence/phase9-customer-browser.json",
+      "sha256": "3213a2d6b1866364e88c412042e09e991f544a16e851bcc2951eef9cff51ce2a"
+    },
+    {
+      "path": "project-planning/evidence/phase9-self-service-browser.json",
+      "sha256": "5caf83b9819b954b1c882e289a48edf7d6bfd94900ac64805e7418c9aa353891"
+    },
+    {
+      "path": "project-planning/evidence/phase9-policy-browser.json",
+      "sha256": "5e57bd0f64dedb4f21247eb494f3d89f3496304c1284cd963cdcaf4de3d92c5b"
+    },
+    {
+      "path": "project-planning/evidence/phase2-browser.json",
+      "sha256": "7684830e5079bed7509a1b2069960500ec5e91981b628e5e47a5e99ca4244075"
+    },
+    {
+      "path": "project-planning/evidence/phase3-browser.json",
+      "sha256": "bbf932d7db6ab12b5f5c02f369b7ea72b135f784d010a1f474430b64c7b0cf3f"
+    },
+    {
+      "path": "project-planning/evidence/phase5-browser.json",
+      "sha256": "bd9703ded3cab85b3805ed5864e7745aa56904c63a6bf3fb67292de2d6fccd65"
+    }
+  ],
+  "production_bundle": [
+    {
+      "path": "frontend/dist/assets/api-B-xtUOpx.js",
+      "sha256": "a18ca62097beb6ec8f47beb69a0a431578f82aa018b84b5273f0c6d6ad73a1f5"
+    },
+    {
+      "path": "frontend/dist/assets/App-nX3Ze9x3.js",
+      "sha256": "bf83e508ce7ea4648247d31b469bca57e584723ce8f2af9b521768c9f7daa184"
+    },
+    {
+      "path": "frontend/dist/assets/app-shell-DcNjfje4.css",
+      "sha256": "a3f4e43cf6de05d2de12075b5f4f3333a58905ebbbccce01b229e3120e6fe0c2"
+    },
+    {
+      "path": "frontend/dist/assets/AppointmentOperationsPage-DLTZTtSz.js",
+      "sha256": "58861123a1f730ad80b9c16f6b40eb5c2baa0d8e738fa2db3fb028fce2dbcde7"
+    },
+    {
+      "path": "frontend/dist/assets/AppointmentSettingsSection-BboQDQFt.js",
+      "sha256": "63b996de639bc98ae941310803a1671704dc4801b02631c698dfacef92a64a07"
+    },
+    {
+      "path": "frontend/dist/assets/AppointmentsPage-BChcbBPo.js",
+      "sha256": "d3941ec00f436da728efc0be214a7d9343d499e3e67105307bb19b384add3f26"
+    },
+    {
+      "path": "frontend/dist/assets/BenefitPlansPage-DRevGRuL.js",
+      "sha256": "13d8b9daea819abb0b56b8a380b2c18ccc712409946b6e23aa45d12f4989c6f9"
+    },
+    {
+      "path": "frontend/dist/assets/BillingPage-qus_o-HW.js",
+      "sha256": "5ab75f583e0323660e831f6da82cdebbbcfc3037136f65917e088d4dcb13c2a1"
+    },
+    {
+      "path": "frontend/dist/assets/BranchOperationsPage-DzNN8TC1.js",
+      "sha256": "014c6be9ee9c79d23364b7f16d5da42e80dc7d3d6035a6d939c5cdaacfd2a407"
+    },
+    {
+      "path": "frontend/dist/assets/CatalogPage-DRmeljpG.js",
+      "sha256": "15ec9da89c10ba1ab597abf0bcdd1bc36f1fc6168d8c0da1ddfaff6d4bbd7d74"
+    },
+    {
+      "path": "frontend/dist/assets/ClientsPage-wFZPRyZ3.js",
+      "sha256": "e1cea0b4e3af706cde1d0ea7af6b06e55166d39949bf7886c9410060a731363d"
+    },
+    {
+      "path": "frontend/dist/assets/ConfigurationPage-7-CmngFE.js",
+      "sha256": "aa546867ff4d8e495836f4ea2363fc4aefe2f4b9ec2528f2934dbb53dc84b449"
+    },
+    {
+      "path": "frontend/dist/assets/CustomerPortal-CEWdxF-i.js",
+      "sha256": "0e20e0c792ee1594ac8a37db38f878c72cd9f2aae9a2314994946fd69f57db35"
+    },
+    {
+      "path": "frontend/dist/assets/CustomerRelationshipsPage-DGIKe961.js",
+      "sha256": "47873f849c402d736bfcb264bf1bee5378d6975d05b430bb026f1dc1932f7de3"
+    },
+    {
+      "path": "frontend/dist/assets/customerUi-yfMkGcx7.js",
+      "sha256": "1ef0b5a4a4b71fe30805200398588eb14fc8206cb6620d483a29d95e37809cb4"
+    },
+    {
+      "path": "frontend/dist/assets/DailyOperationsPage-DUOM5uuu.js",
+      "sha256": "1d6192bd5e9e5bf823ca07db4514ec5628223e3f448fd51c134b39814fc939f2"
+    },
+    {
+      "path": "frontend/dist/assets/EmployeesPage-bj0-W0n_.js",
+      "sha256": "2599628ba6d84fd9b92e32320be1c4fdc09677d3fdbe9f8b1ac6c1315b31af15"
+    },
+    {
+      "path": "frontend/dist/assets/FinancialControls-ymFv-usP.js",
+      "sha256": "a3859a9e047c2efaac55afa6771db9e267cbfdbb887b510f7ad6cd2670da3fe0"
+    },
+    {
+      "path": "frontend/dist/assets/index-Cv_4kgXv.js",
+      "sha256": "c4f97455206cc9ff4cff98eedf2b0f956897d0ca36df9917c605d9d10975a701"
+    },
+    {
+      "path": "frontend/dist/assets/index-HLrWdkPd.css",
+      "sha256": "010f86a9ff2ebd75f78662b7878f911d6667683da1d269b58a5d2320ac73dc42"
+    },
+    {
+      "path": "frontend/dist/assets/InventoryPage-Bfh8swNP.js",
+      "sha256": "63ee8d4fad3ec2c68484b8de08bf0d388c36d7f7ed2539f3e5885e215bc9dbfb"
+    },
+    {
+      "path": "frontend/dist/assets/LeadsPage-Z5a3eZhX.js",
+      "sha256": "44264c761abd47536ae92a51eb5c64384d20f5163aaa3c560b013d3ac21a1da3"
+    },
+    {
+      "path": "frontend/dist/assets/LoginPage-CrnMdqGc.js",
+      "sha256": "5b176280ee944316d5579a42491965c53cb830047db7120372d887333667534e"
+    },
+    {
+      "path": "frontend/dist/assets/MembershipPolicySettings-D2RKDon5.js",
+      "sha256": "98102b722d143b1806af6b676c6eac2087f5ad705a65b94f72f387e54e9342ec"
+    },
+    {
+      "path": "frontend/dist/assets/OrganizationPage-DU2anzyK.js",
+      "sha256": "5a817cbcefe0f1f044f4df884040ece96e3a8a79b3ab78c665b69e08307e224a"
+    },
+    {
+      "path": "frontend/dist/assets/RolesPermissionsPage-Bb5zBzgf.js",
+      "sha256": "decaef23effdc4be2dc8e9a304132ae2ecce8d3995483cd6c727dec0ed7584a5"
+    },
+    {
+      "path": "frontend/dist/assets/SalesRevenuePage-ByliWe4H.js",
+      "sha256": "ee0e6e4195356e0e92b48aa367910de6b2e605af2c776cc4a83a7cacf0d45b9e"
+    },
+    {
+      "path": "frontend/dist/assets/useDurableCommand-BIzNVMVY.js",
+      "sha256": "f7658cf0fce3b27f8dcf2868e384c32637b2befe25083c51ff3bbc0f04118d2f"
+    },
+    {
+      "path": "frontend/dist/assets/useFinancialCommand-CMkDGB3P.js",
+      "sha256": "7e4aa6e1584221be0d8d111e79b1a38af8f132032e172fcd561296fdbac45c2c"
+    },
+    {
+      "path": "frontend/dist/assets/UsersPage-CWPZJUIO.js",
+      "sha256": "965053e5057753cb41b65e6b1d0b09712a1cef0989e6bc528962a0f3ed06efff"
+    },
+    {
+      "path": "frontend/dist/favicon.svg",
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "frontend/dist/icons.svg",
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "sha256": "dc7cb6692898fab2016faa5e8e065152f811119570c9d32f59bb2d6c5587dc39"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-13T13:54:40.698245+00:00",
+  "status": "pass",
+  "scope": "phase1_current_safe_baseline_only",
+  "backend_tests_passed": 67,
+  "backend_warnings": 3,
+  "backend_test_seconds": 18.29,
+  "frontend_typecheck_build": "pass",
+  "frontend_modules": 44,
+  "python_syntax": "pass",
+  "frontend_encoding": "pass",
+  "git_diff_whitespace": "pass",
+  "postgresql_report": "phase1-authorization.json",
+  "postgresql_cases_passed": 67,
+  "phase1_complete": false,
+  "database_migration_created": false,
+  "source_sha256": {
+    "backend/app/modules/authorization/services/authorization_service.py": "f6ae0fc1db6ad51cfe5c397bd08eeff199e9852935f66e5bcf9788cf82278375",
+    "backend/app/modules/authorization/services/administration_policy.py": "334eefb5c22159fdbfb021647e3c918086331ee0db781c03a27f0b1ff02df54d",
+    "backend/app/modules/authorization/services/role_assignment_service.py": "afe7aa12eca6172c7475691dce5bbee38820c11530c35654d5a546720f490fea",
+    "backend/app/modules/authorization/api/role_assignments.py": "2f26fc4b43031a9fbdc1720ac70a9403d4f20b59ef241c607b58333c6d1992a8",
+    "backend/app/modules/employee/api/configuration.py": "3c24d007bba084dc7e962b93420acd5a8f448b820474e47032eeeae3738ddd1f",
+    "backend/app/modules/identity/api/users.py": "335221805a29aaf0ce14e61f4b821feb3695ad661f3a2e73d2a5a086e97baf82",
+    "backend/app/core/dependencies.py": "90134f2a953b98a8c9332dc6d84929fafb5de9a4a3cb46b603a8654cefc0c91b",
+    "frontend/src/App.tsx": "a08ece72f69cff0001ed34d75ddf7b3bff6b37fa0535ecc8918e16eaadc05953",
+    "frontend/src/features/users/UsersPage.tsx": "d321b14097d6ce1da9de4a0b235d6732e47e2b0b442877bc1cfbe96aeb182a68",
+    "frontend/src/features/authorization/RolesPermissionsPage.tsx": "778577a3e87b116d8c11a56f6d9ee1eac2dd5c8eab6b678f3b1d48ba6fca28c3",
+    "frontend/src/components/layout/AppShell.tsx": "7ac987d7f4dbd1afd3c287bcf84cf23f8619e2cecf9b40f20bae56985db40f53",
+    "frontend/src/components/layout/navigation.ts": "06d4b03823361173c29a4e93cca60d8e051c6051424cdbd7ef7306a5ac967102"
+  }
+}

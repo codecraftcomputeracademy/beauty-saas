@@ -162,7 +162,7 @@ class EffectiveAvailabilityService:
                 authorization_ok = False
             else:
                 authorization_ok = await self.authorization_checker(
-                    organization_id, user_id, f"CAPABILITY_USE:{key}", branch_id
+                    organization_id, user_id, key, branch_id
                 )
 
         gates = {

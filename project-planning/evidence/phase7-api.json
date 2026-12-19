@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "cases_passed": 26,
+  "cases": [
+    "onboarding atomically creates employee employment and restricted login",
+    "literal full-name search: Practitioner 50%_",
+    "literal full-name search: 50%_",
+    "directory search reaches beyond first hundred employees",
+    "review requirements tenant boundaries HR scope and sensitive sections enforced",
+    "simultaneous profile edits cannot overwrite one another",
+    "write response revision matches persisted profile",
+    "future exit rejected without disabling current employee",
+    "concurrent reporting changes cannot create a cycle",
+    "overlapping branch shifts rejected",
+    "service reassignment preserves closed assignment history",
+    "schedule branch service and leave changes cannot invalidate booked work",
+    "date-specific leave outside reserved work saves and removes with review",
+    "compensation remains unavailable before capability commissioning",
+    "compensation revision closes prior period and rejects overlap",
+    "employee initial password must be changed",
+    "urgent offboarding retains open booked work for reassignment",
+    "offboarding closes operational assignments",
+    "offboarding disables account and revokes sessions",
+    "rehire creates a separate account and employment period",
+    "rehire preserves disabled prior login without inherited roles",
+    "rehire needs fresh service and branch setup and retains both employment records",
+    "booking and workforce schedule edits serialize without invalid reservations: [(409, '{\"detail\":\"The selected employee is not available at this time. Choose another employee or time.\"}'), (200, 'committed')]",
+    "persisted roster and reservation agree after concurrent booking",
+    "workforce mutations retain actor and request correlation",
+    "audit payloads exclude passwords and salary values"
+  ],
+  "fixtures": "Owned disposable database only"
+}

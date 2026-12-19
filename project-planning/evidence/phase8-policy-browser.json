@@ -1,0 +1,18 @@
+{
+  "status": "pass",
+  "cases_passed": 11,
+  "cases": [
+    "read-only organization policy page loads without write controls or forbidden calls",
+    "organization save sends complete values reviewed revisions and reason",
+    "organization delegates override authority separately for each setting",
+    "stale save preserves draft and requires explicit reload",
+    "reviewed reload discards stale changes and loads current terms",
+    "policy history retains saved reasons and revisions",
+    "branch administrator sees inherited locked settings and no organization navigation",
+    "branch sends only permitted overrides with the reviewed organization revision",
+    "clearing an override restores organization inheritance",
+    "failed read cannot expose an empty writable replacement form",
+    "mobile categorized settings fit the viewport without horizontal page overflow"
+  ],
+  "scope": "Phase 8A policies only; synthetic HTTP and production frontend bundle"
+}

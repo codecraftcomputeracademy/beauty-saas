@@ -1,0 +1,18 @@
+{
+  "scope": "phase9_safe_backend",
+  "recorded_on": "2026-12-11",
+  "status": "pass",
+  "tests": 345,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "command": "backend/.venv/Scripts/python.exe -m pytest -q -o faulthandler_timeout=60 --junitxml=../.test-tmp/phase9-safe-tests.xml",
+  "live_database_used": false,
+  "database_policy": "Safe suite blocks database connections through backend/conftest.py",
+  "source_report": {
+    "path": ".test-tmp/phase9-safe-tests.xml",
+    "sha256": "aade12cef166307cba2b7b71bf051ce2e4d07fb082bf675b93759483c4fa92f9"
+  },
+  "suite_timestamp": "2026-12-11T12:15:06.416794+05:30",
+  "warnings": "Two existing dependency deprecation warnings"
+}

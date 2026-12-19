@@ -1,4 +1,6 @@
 from datetime import date
+from sqlalchemy import func, select
+from app.modules.identity.models.security_session import UserSession
 import logging
 from uuid import UUID
 
@@ -7,6 +9,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.configuration.services.workflow_availability import require_workflow_enabled
 from app.core.auth_context import CurrentUserContext
 from app.core.security import decode_access_token
 from app.database import AsyncSessionLocal
@@ -59,7 +62,9 @@ async def get_current_user_context(
 
     try:
         user_id = UUID(subject)
-    except (TypeError, ValueError):
+        tenant_id = UUID(payload["org"])
+        session_id = UUID(payload["jti"])
+    except (TypeError, ValueError, AttributeError):
         raise authentication_error
 
     hostname = request.url.hostname
@@ -73,7 +78,7 @@ async def get_current_user_context(
         hostname
     )
 
-    if organization is None:
+    if organization is None or organization.id != tenant_id:
         raise authentication_error
 
     if organization.status != "ACTIVE":
@@ -95,7 +100,14 @@ async def get_current_user_context(
     if user.status != "ACTIVE":
         raise authentication_error
 
-    if user.force_password_change and request.url.path != "/users/me/password":
+    valid_session = await session.scalar(select(UserSession.id).where(
+        UserSession.id == session_id, UserSession.user_id == user.id,
+        UserSession.organization_id == organization.id, UserSession.expires_at > func.now(),
+    ))
+    if valid_session is None:
+        raise authentication_error
+
+    if user.force_password_change and request.url.path not in ("/users/me/password", "/auth/logout"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Password change required",
@@ -104,6 +116,7 @@ async def get_current_user_context(
     return CurrentUserContext(
         user_id=user.id,
         organization_id=organization.id,
+        session_id=session_id,
     )
 
 
@@ -112,6 +125,7 @@ def require_permission(
     branch_id: UUID | None = None,
 ):
     async def dependency(
+        request: Request,
         current_user: CurrentUserContext = Depends(
             get_current_user_context
         ),
@@ -133,12 +147,15 @@ def require_permission(
                 "organization_id": str(current_user.organization_id),
                 "branch_id": str(branch_id) if branch_id else None,
                 "scope": "branch" if branch_id else "organization",
+                "request_id": getattr(request.state, "request_id", None),
+                "route": getattr(request.scope.get("route"), "path", "unmatched"),
             })
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Permission denied",
             )
 
+        await require_workflow_enabled(session, current_user.organization_id, permission_code, branch_id)
         return True
 
     return dependency
@@ -159,8 +176,9 @@ def require_organization_permission(permission_code: str):
                 "user_id": str(current_user.user_id),
                 "organization_id": str(current_user.organization_id),
                 "branch_id": None,
-                "scope": "organization_or_all_active_branches",
-                "path": request.url.path,
+                "scope": "shared_customer",
+                "route": getattr(request.scope.get("route"), "path", "unmatched"),
+                "request_id": getattr(request.state, "request_id", None),
             })
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied")
         return True

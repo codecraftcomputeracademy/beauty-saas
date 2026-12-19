@@ -1,0 +1,10 @@
+*** Begin Patch
+*** Update File: backend/main.py
+@@
+ from app.modules.configuration.api.governance import router as configuration_governance_router
++from app.modules.configuration.services.capability_governance import configure_capability_governance
++
++# Register capability-specific callbacks for each request-scoped DB session.
++# Place this immediately after app = FastAPI(...).
++configure_capability_governance(app)
+*** End Patch

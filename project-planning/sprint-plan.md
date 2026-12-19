@@ -1,3 +1,5 @@
+> **Roadmap superseded — 12 November 2026:** Phase/release numbering below is historical feature-first planning. Follow the [maturity-first Phase 0–10 roadmap](roadmap.md) for current execution order and gates. Existing domain requirements and ownership remain reference material; they do not authorize feature expansion.
+
 # Sprint Plan
 
 **Planning unit:** two weeks. Sprint estimates are placeholders until refinement and capacity planning. Roadmap phase estimates are ranges; one phase may use multiple sprints. Avoid packing all phase scope into fixed sprint promises before discovery.

@@ -1,5 +1,5 @@
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
+from datetime import datetime, timezone
+from uuid import UUID
 
 import jwt
 from argon2 import PasswordHasher
@@ -32,30 +32,17 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(user_id: UUID) -> str:
+def create_access_token(user_id: UUID, organization_id: UUID, session_id: UUID, expires_at: datetime) -> str:
     now = datetime.now(timezone.utc)
-
-    expires_at = now + timedelta(
-        minutes=settings.jwt_access_token_expire_minutes
-    )
-
-    payload = {
-        "sub": str(user_id),
-        "iat": now,
-        "exp": expires_at,
-        "jti": str(uuid4()),
-    }
-
-    return jwt.encode(
-        payload,
-        settings.jwt_secret_key,
-        algorithm=JWT_ALGORITHM,
-    )
+    return jwt.encode({
+        "sub": str(user_id), "org": str(organization_id), "jti": str(session_id),
+        "iat": now, "nbf": now, "exp": expires_at, "iss": "beauty-identity", "aud": "beauty-api",
+    }, settings.jwt_secret_key, algorithm=JWT_ALGORITHM)
 
 
 def decode_access_token(token: str) -> dict:
     return jwt.decode(
-        token,
-        settings.jwt_secret_key,
-        algorithms=[JWT_ALGORITHM],
+        token, settings.jwt_secret_key, algorithms=[JWT_ALGORITHM],
+        issuer="beauty-identity", audience="beauty-api",
+        options={"require": ["sub", "org", "jti", "iat", "nbf", "exp", "iss", "aud"]},
     )

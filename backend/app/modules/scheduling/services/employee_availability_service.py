@@ -4,6 +4,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.employee.models.employee import Employee
+from app.modules.employee.models.employee_employment import EmployeeEmployment
 from app.modules.employee.models.employee_branch_assignment import (
     EmployeeBranchAssignment,
 )
@@ -48,7 +50,17 @@ class EmployeeAvailabilityService:
 
         assignment_result = await self.session.execute(
             select(EmployeeBranchAssignment.id)
+            .join(Employee, Employee.id == EmployeeBranchAssignment.employee_id)
             .where(
+                Employee.organization_id == organization_id,
+                Employee.status == "ACTIVE",
+                Employee.id.in_(select(EmployeeEmployment.employee_id).where(
+                    EmployeeEmployment.organization_id == organization_id,
+                    EmployeeEmployment.status == "ACTIVE",
+                    EmployeeEmployment.started_on <= requested_date,
+                    EmployeeEmployment.ended_on.is_(None) | (EmployeeEmployment.ended_on >= requested_date))),
+
+                EmployeeBranchAssignment.status == "ACTIVE",
                 EmployeeBranchAssignment.organization_id
                 == organization_id,
                 EmployeeBranchAssignment.employee_id
@@ -102,20 +114,6 @@ class EmployeeAvailabilityService:
                 return False
 
         # ---------------------------------------------------------
-        # 4. WORK exceptions explicitly add availability
-        # ---------------------------------------------------------
-
-        for exception in exceptions:
-            if (
-                exception.exception_type.value == "WORK"
-                and exception.starts_at is not None
-                and exception.ends_at is not None
-                and exception.starts_at <= requested_start
-                and exception.ends_at >= requested_end
-            ):
-                return True
-
-        # ---------------------------------------------------------
         # 5. OFF interval exceptions remove availability
         # ---------------------------------------------------------
 
@@ -128,6 +126,20 @@ class EmployeeAvailabilityService:
                 and exception.ends_at > requested_start
             ):
                 return False
+
+        # ---------------------------------------------------------
+        # 4. WORK exceptions explicitly add availability
+        # ---------------------------------------------------------
+
+        for exception in exceptions:
+            if (
+                exception.exception_type.value == "WORK"
+                and exception.starts_at is not None
+                and exception.ends_at is not None
+                and exception.starts_at <= requested_start
+                and exception.ends_at >= requested_end
+            ):
+                return True
 
         # ---------------------------------------------------------
         # 6. Check recurring employee work schedule
@@ -160,6 +172,8 @@ class EmployeeAvailabilityService:
             if (
                 schedule.starts_at <= requested_start
                 and schedule.ends_at >= requested_end
+                and not (schedule.break_starts_at and schedule.break_ends_at
+                         and schedule.break_starts_at < requested_end and schedule.break_ends_at > requested_start)
             ):
                 return True
 

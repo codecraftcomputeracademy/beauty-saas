@@ -1,0 +1,221 @@
+{
+  "phase": 5,
+  "date": "2026-11-24",
+  "status": "engineering_acceptance_complete",
+  "live_database_modified": false,
+  "safe_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "145",
+    "time": "27.431",
+    "timestamp": "2026-11-24T15:19:24.647799+05:30",
+    "hostname": "CCDP-2"
+  },
+  "frontend_build": {
+    "status": "pass",
+    "modules": 51
+  },
+  "customer_browser": {
+    "status": "pass",
+    "cases_passed": 10,
+    "cases": [
+      "customer list uses server count and pagination",
+      "formatted phone search is sent to server",
+      "stale edit preserves draft and offers explicit reload",
+      "unknown preferences require contact purpose channel and evidence",
+      "refused merge keeps both identities and requires renewed confirmation",
+      "customer history rebooks through existing appointment workflow",
+      "lead conversion links reviewed customer and cannot be fabricated through status",
+      "read-only user can view customer and preferences without mutation controls",
+      "relationship reader does not require customer mutation or lookup permissions",
+      "mobile workspace fits viewport and Escape closes modal"
+    ],
+    "console_errors": [],
+    "live_database_used": false
+  },
+  "billing_browser_regression": {
+    "status": "pass",
+    "browser": "158.0.8127.88",
+    "scope": "phase3_financial_recovery_and_controls",
+    "api": "synthetic",
+    "cases_passed": 10,
+    "cases": [
+      "Cashier cannot edit prices, discounts or tax controls",
+      "Lost committed invoice response survives reload and recovers original receipt without a new POST",
+      "Lost balance collection response recovers the original payment",
+      "Uncommitted uncertain request retries the identical payload and key",
+      "Definitive validation rejection preserves editable bill",
+      "View-only history loads with no collection action",
+      "Lost credit response recovers one immutable correction and refreshes invoice history",
+      "Manager counts tender and closes the day from Payments & Balances",
+      "Manager sets branch tax and credit-sale policy within Branch Settings",
+      "New bill inherits branch tax without override permission and renders at mobile width"
+    ]
+  },
+  "dashboard_browser_regression": {
+    "status": "pass",
+    "browser": "158.0.8127.88",
+    "cases_passed": 12,
+    "cases": [
+      "branch-scoped exact counts and currency precision render",
+      "direct check-in reuses existing endpoint and refreshes status",
+      "partial failure retains labelled last-good visits while finance succeeds",
+      "branch switch discards delayed old response and hides unauthorized actions and finance",
+      "new appointment opens existing modal with chosen branch and date",
+      "visit opens beyond recent-list cap with branch-specific actions",
+      "older outstanding invoice opens by identity at selected branch",
+      "mobile navigation closes with Escape and restores focus; table scrolling stays contained",
+      "read-only receptionist has operational data without billing or mutation controls",
+      "initial failure shows unavailable data instead of zero activity",
+      "cashier sees finance independently of appointment permission",
+      "permission refresh clears revoked financial information"
+    ],
+    "scope": "Synthetic HTTP; production bundle; no live data"
+  },
+  "expected_head": "7da4c8eb325f",
+  "expected_tables": 85,
+  "source_sha256": {
+    "backend/app/modules/customer/api/customers.py": "cdb919b2687bd905288a3766b5d0398e1faa7e8c0df907457d7050517662ed08",
+    "backend/app/modules/customer/api/leads.py": "62eb32528baa53e47963ad7bf8d0ab08d4b1f0a892069b17c2660df5d7096d14",
+    "backend/app/modules/customer/api/relationships.py": "a6bba35c322eabb69e8be8bb02eafceedc47c08e7d48b37f8abdbeb4c11b7765",
+    "backend/app/modules/customer/api/lifecycle.py": "fd6efa2a91c9a71ec1f79498a7bf6acdfb777931e71d476a646f181b9d526a99",
+    "backend/app/modules/customer/models/customer.py": "6769aca2e85a1ea1179d02a01c7641c78ecca63132bf0857564f18a5d5d25e92",
+    "backend/app/modules/customer/models/lead.py": "16c53916d10bcac737d3f1dde2f03954e08bb805300b98cfca597b339611804a",
+    "backend/app/modules/customer/models/customer_consent_event.py": "48fc37c98d66e32074e82eae5400114e5ae074e9477b6798d4fe4908da3f8dce",
+    "backend/app/modules/customer/services/contact_service.py": "6145b123fefb881d2fa57197526456f184de1115d6216058e2dc3f12659964bd",
+    "backend/app/modules/customer/services/customer_search.py": "73d38a94fe76e635389bbab2471b31e5669c864524bbf0d0b0bafa535b6e450f",
+    "backend/app/modules/customer/services/lifecycle.py": "9ec1015a742ff29c5de0dfa0977b300f63a15c0abfde3029fb000387eba9a93c",
+    "backend/app/modules/scheduling/api/appointment_operations.py": "dc308ef8220ad8056cd09c0a4715de163a349abadf64a8ed34a66a8648cdd979",
+    "backend/app/modules/scheduling/api/appointments.py": "d18f57e3c6b61593f969a0332508b320f78174009fb3fa9ca46575d91e69b8f1",
+    "backend/app/modules/billing/api/invoices.py": "4da0867ac5d4f0d421ac273b5a74bdaf607b236d5500f67064b81c486fc31edd",
+    "backend/app/model_registry.py": "1dfab04656452d56d05aaaa4866fc2777ad0f9643b61b19596675c78c3fa4632",
+    "backend/main.py": "f5bce53ff35213cf7ddc933122a162f03b70f8af9bd3831cace6feb3bc4cc1eb",
+    "backend/app/modules/authorization/permission_catalog.py": "ca5565c94886c648663e8071912eb54d1528b7c5a68d0f4dff7f415ee89f3a23",
+    "backend/scripts/seeds/seed_permissions.py": "b95e9a2d91a5bb7fc69632f64f9b1e6e566c03ec24cccf67b543ae9650ae48c1",
+    "backend/app/migrations/versions/7da4c8eb325f_customer_lifecycle.py": "9413e9fdc4ccbadc2a4aa934f058ca1fbc216fdb802ca6574ae52675e71d5470",
+    "organization-onboarding/initial-scripts/provision_organization_defaults.py": "fb84da915975c52ad1b0e7afdaa9a284c9bf5e0197639320acfb057a6665426d",
+    "frontend/src/features/clients/ClientsPage.tsx": "1da1741697fc3909b5637d45edcb35bde56e78dabd6c8fdac0c65cb0af152ac9",
+    "frontend/src/features/clients/LeadsPage.tsx": "2b7a57d382c5b6bb210708b67b312a9e87f88a5094c194e2654d026f527edd19",
+    "frontend/src/features/clients/CustomerRelationshipsPage.tsx": "ade10de1c04cf52db0bd9c41c3f00842a8ee9a572a5f8b9779b3cbd8ca075c97",
+    "frontend/src/features/clients/CustomerWorkspace.tsx": "0626398f3bff8db3b83d78db2cd22537ce76c939984dd862ef0ae737565df5a3",
+    "frontend/src/features/clients/customerUi.tsx": "2b1f44b0a30b4da3431bb555155ac9d22d436192e385a2f60531be7a14572f73",
+    "frontend/src/features/appointments/AppointmentsPage.tsx": "2b384fb46b4f8591d5e47615837c5c22c6c110cf5c7eca151759085ed50b2db0",
+    "frontend/src/features/dashboard/DailyOperationsPage.tsx": "f0dfe2a3ca8af36019396096c373b349a4f5fb7fc529b687cacc27ddd33a950d",
+    "frontend/src/App.tsx": "19fbdef7fd678c90cb23faf0e412bcea37d3e07f41feec40b76dbf129f99ea9e",
+    "frontend/src/lib/api.ts": "a44aa2c30f394a5e35c4eb471e0fa7f61c2e577fcb455dccddb6068f2ac6dc6d",
+    "backend/tests/unit/test_customer_lifecycle.py": "d0e50768ef179841d0d664a2737a48bdedcd7da3a7517d73ad4e876510e5c4e9",
+    "backend/scripts/diagnostics/check_customer_lifecycle.py": "f764d75ff6e5783529312d88c56986f390461bf39625d323980d4fb3a51e64ca",
+    "scripts/verify_phase5_customer_lifecycle.py": "893a05eb396c5703b439d758079ae9f6a5d442737c7a17f0a3c10f3b3fb0ddd6",
+    "scripts/verify_phase5_browser.cjs": "58656a97832160d6c137c0ce013907176f4f084ef03472be9a55d614f502f11f",
+    "backend/scripts/diagnostics/check_route_policies.py": "bec0158e5663abc3be0d9f0d4f92c56f2e207e3a4e425a1f37f5aa1999abeee2"
+  },
+  "remaining_gates": [
+    "Live migration and matching API/frontend rollout",
+    "Role-based salon staff acceptance",
+    "Representative peak-hour load evidence"
+  ],
+  "database": {
+    "scope": "phase5_customer_lifecycle",
+    "live_database_used": false,
+    "rehearsal": {
+      "status": "pass",
+      "container": "beauty-phase0-d3fe7f1c6e414d83b11cdb949b7bb202",
+      "checks": {
+        "migrate_empty_database": "pass",
+        "migrated_schema": {
+          "database_heads": [
+            "7da4c8eb325f"
+          ],
+          "differences": [],
+          "source_heads": [
+            "7da4c8eb325f"
+          ],
+          "registered_tables": 85,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "additional_checks": {
+          "status": "pass",
+          "cases_passed": 41,
+          "cases": [
+            "normalized customer search: Amit Sharma",
+            "normalized customer search: 98765-43210",
+            "normalized customer search: GUEST@example.COM",
+            "normalized customer search: 50%_",
+            "server pagination reaches records after 500",
+            "tenant boundary and view-only customer writes enforced",
+            "shared family contact requires explicit separate-person confirmation",
+            "simultaneous same-contact creation yields one customer",
+            "stale concurrent profile edit cannot overwrite",
+            "legacy contact has no implied consent",
+            "consent retry returns same recorded event",
+            "shared phone does not share another person's consent",
+            "contact removal and reuse cannot revive consent",
+            "preference changes require customer update authority",
+            "ordinary status cannot fabricate conversion and lead-only user cannot create customer",
+            "simultaneous identical lead conversions create one customer",
+            "converted linkage cannot be silently replaced or reopened",
+            "existing-customer conversion preserves profile",
+            "legacy orphan conversion remains visible for review",
+            "legacy orphan can be explicitly linked; lost lead must be reopened",
+            "relationship search and pagination include both customer names",
+            "customer change history reads correlated lifecycle events",
+            "concurrent consent decisions require fresh review",
+            "copied missing contact does not inherit source consent",
+            "inactive customer cannot receive a fresh consent grant",
+            "duplicate resolution retains source and is replayable",
+            "merge preserves retained contact",
+            "retained customer discoverable by duplicate name and contact",
+            "alias contacts prevent accidental recreation and merged source cannot reactivate",
+            "customer workspace hides ungranted finance and lead history",
+            "customer history is independently branch-scoped",
+            "invoice history preserves branch currencies and exact total",
+            "historical merge refuses to move visits or balances",
+            "booking and merge serialize without orphaning a visit",
+            "consent records are append-only in PostgreSQL",
+            "lead linkage rejects foreign tenant at database",
+            "alternate writers cannot reference merged customer",
+            "concurrent contact creation stores one normalized point",
+            "no consent copied between people",
+            "mutations have actor and request correlation",
+            "original invoice identity preserved"
+          ],
+          "fixtures": "Synthetic tenants committed only inside owned disposable database",
+          "existing_data_upgrade": {
+            "status": "pass",
+            "owner_only_merge_permission": true,
+            "shared_assignments_preserved": 2,
+            "legacy_contacts_and_lead_links_preserved": true,
+            "orphan_conversion_retained_for_review": true,
+            "fabricated_consent": 0,
+            "upgrade_rerun": "pass"
+          }
+        },
+        "restored_schema": {
+          "database_heads": [
+            "7da4c8eb325f"
+          ],
+          "differences": [],
+          "source_heads": [
+            "7da4c8eb325f"
+          ],
+          "registered_tables": 85,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "backup_restore_marker_and_head": "pass"
+      },
+      "cleanup": "stopped_owned_container"
+    },
+    "status": "pass"
+  },
+  "database_report_sha256": "90eca35c3411e934e558686809c624fdab46b9bb4ac1117200cb559c2e8f2d7f",
+  "readiness": {
+    "before": 64,
+    "after": 67,
+    "uncertainty": 10,
+    "basis": "Verified identity concurrency, conversion authority, scoped history, immutable consent, retained merges and compatible legacy upgrade; live UAT/load remain pending."
+  }
+}

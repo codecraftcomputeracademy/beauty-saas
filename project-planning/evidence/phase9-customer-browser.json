@@ -1,0 +1,23 @@
+{
+  "scope": "phase9A_customer_access_browser",
+  "status": "pass",
+  "cases_passed": 12,
+  "cases": [
+    "private invitation is removed from history and customer entry never requests staff access",
+    "duplicate family login preserves invitation for a unique username and shows recovery code privately",
+    "customer session stays in memory and reload does not restore credentials",
+    "remote recovery retains pending proof across approval denial and rotates code after completion",
+    "unavailable email delivery cannot appear as a verified recovery address",
+    "customer account layout fits a mobile viewport without horizontal overflow",
+    "self password change shows replacement recovery code and clears active customer session",
+    "staff issues a private invitation from the existing customer workspace with a reviewed version",
+    "staff approval requires reauthentication and never returns the customer private reset proof",
+    "in-person recovery cannot be issued without explicit identity verification",
+    "staff access status changes retain a separate reviewed restoration action",
+    "ordinary customer profile permissions do not reveal account administration"
+  ],
+  "environment": "Production bundle with synthetic HTTP; no live salon data",
+  "screenshots": [
+    "C:\\SK\\Projects\\beauty-saas\\beauty-saas\\.test-tmp\\phase9-customer-mobile.png"
+  ]
+}

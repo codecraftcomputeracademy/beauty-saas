@@ -1,8 +1,9 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.modules.authorization.models.permission import Permission
 from app.modules.authorization.models.role import Role
@@ -13,242 +14,133 @@ from app.modules.organization.models.branch import Branch
 
 
 PROTECTED_ROLE_CODE = "ORGANIZATION_ADMINISTRATOR"
+SHARED_CUSTOMER_PERMISSIONS = frozenset({
+    "CUSTOMER_VIEW", "CUSTOMER_CREATE", "CUSTOMER_UPDATE", "CUSTOMER_DELETE",
+    "CUSTOMER_RELATIONSHIP_VIEW", "CUSTOMER_RELATIONSHIP_MANAGE",
+})
 
 
 def grants_shared_customer_scope(
     organization_wide: bool, active_branch_ids: set[UUID], granted_branch_ids: set[UUID],
 ) -> bool:
-    """Customer records are shared by the tenant; an active branch grant enables this module."""
+    """Compatibility helper for the tenant-shared customer master only."""
     return organization_wide or bool(active_branch_ids.intersection(granted_branch_ids))
+
+
+def active_assignment_query(organization_id: UUID, user_id: UUID, *columns, now=None):
+    """Common principal, role, validity and branch rules for every grant reader.
+
+    Authentication validates organization status/expiry before authorization.
+    Validity bounds are inclusive, preserving the existing permission contract.
+    Permission joins are added by callers so empty roles can appear in previews.
+    """
+    now = now if now is not None else datetime.now(timezone.utc)
+    return (
+        select(*columns).select_from(User)
+        .join(RoleAssignment, RoleAssignment.user_id == User.id)
+        .join(Role, Role.id == RoleAssignment.role_id)
+        .outerjoin(Branch, and_(
+            Branch.id == RoleAssignment.branch_id,
+            Branch.organization_id == organization_id,
+        ))
+        .where(
+            User.id == user_id,
+            User.organization_id == organization_id,
+            User.status == "ACTIVE",
+            RoleAssignment.organization_id == organization_id,
+            RoleAssignment.status == "ACTIVE",
+            or_(RoleAssignment.valid_from.is_(None), RoleAssignment.valid_from <= now),
+            or_(RoleAssignment.valid_until.is_(None), RoleAssignment.valid_until >= now),
+            Role.status == "ACTIVE",
+            or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
+            or_(RoleAssignment.branch_id.is_(None), Branch.status == "ACTIVE"),
+        )
+    )
+
+
+def active_permission_query(organization_id: UUID, user_id: UUID, *columns, now=None):
+    return (
+        active_assignment_query(organization_id, user_id, *columns, now=now)
+        .join(RolePermission, RolePermission.role_id == Role.id)
+        .join(Permission, Permission.id == RolePermission.permission_id)
+        .where(Permission.status == "ACTIVE")
+    )
+
+
+def access_manifest(scopes) -> dict:
+    """Retain direct scope boundaries; a navigation union is never an API grant."""
+    organization_grants: set[str] = set()
+    branch_grants: dict[str, set[str]] = {}
+    navigation: set[str] = set()
+    for code, branch_id in scopes:
+        navigation.add(code)
+        if branch_id is None:
+            organization_grants.add(code)
+        else:
+            branch_grants.setdefault(str(branch_id), set()).add(code)
+    return {
+        "permission_codes": sorted(navigation),
+        # Legacy field meant tenant-shared navigation, not organization authority.
+        "organization_permission_codes": sorted(navigation),
+        "organization_grants": sorted(organization_grants),
+        "branch_grants": {key: sorted(value) for key, value in sorted(branch_grants.items())},
+        "shared_customer_permission_codes": sorted(navigation & SHARED_CUSTOMER_PERMISSIONS),
+    }
 
 
 class AuthorizationService:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def list_effective_permission_codes(
-        self,
-        organization_id: UUID,
-        user_id: UUID,
-    ) -> list[str]:
-        """Return permissions available to an active user in this tenant.
+    async def get_access_manifest(self, organization_id: UUID, user_id: UUID) -> dict:
+        rows = (await self.session.execute(active_permission_query(
+            organization_id, user_id, Permission.code, RoleAssignment.branch_id,
+        ).distinct())).all()
+        return access_manifest(rows)
 
-        Organization-wide assignments remain effective even when the tenant has
-        no active branches. Branch-scoped assignments count only for active
-        branches in the same tenant. The result is intended for navigation and
-        other access summaries; protected operations must still authorize at
-        their requested branch scope.
-        """
-        now = datetime.now(timezone.utc)
-        query = (
-            select(Permission.code)
-            .distinct()
-            .select_from(User)
-            .join(RoleAssignment, RoleAssignment.user_id == User.id)
-            .join(Role, Role.id == RoleAssignment.role_id)
-            .join(RolePermission, RolePermission.role_id == Role.id)
-            .join(Permission, Permission.id == RolePermission.permission_id)
-            .where(
-                User.id == user_id,
-                User.organization_id == organization_id,
-                User.status == "ACTIVE",
-                RoleAssignment.organization_id == organization_id,
-                RoleAssignment.status == "ACTIVE",
-                or_(
-                    RoleAssignment.valid_from.is_(None),
-                    RoleAssignment.valid_from <= now,
-                ),
-                or_(
-                    RoleAssignment.valid_until.is_(None),
-                    RoleAssignment.valid_until >= now,
-                ),
-                Role.status == "ACTIVE",
-                Permission.status == "ACTIVE",
-                or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
-                or_(
-                    RoleAssignment.branch_id.is_(None),
-                    RoleAssignment.branch_id.in_(
-                        select(Branch.id).where(
-                            Branch.organization_id == organization_id,
-                            Branch.status == "ACTIVE",
-                        )
-                    ),
-                ),
-            )
-            .order_by(Permission.code)
-        )
-        result = await self.session.execute(query)
-        return list(result.scalars().all())
+    async def list_effective_permission_codes(self, organization_id: UUID, user_id: UUID) -> list[str]:
+        """Navigation union only; protected operations must check their actual scope."""
+        return (await self.get_access_manifest(organization_id, user_id))["permission_codes"]
 
     async def has_permission(
-        self,
-        organization_id: UUID,
-        user_id: UUID,
-        permission_code: str,
+        self, organization_id: UUID, user_id: UUID, permission_code: str,
         branch_id: UUID | None = None,
     ) -> bool:
-        permission_code = permission_code.strip().upper()
-
-        if not permission_code:
+        code = permission_code.strip().upper()
+        if not code:
             return False
-
-        # 1. User must belong to the requested organization.
-        user_result = await self.session.execute(
-            select(User.id).where(
-                User.id == user_id,
-                User.organization_id == organization_id,
-                User.status == "ACTIVE",
-            )
-        )
-
-        if user_result.scalar_one_or_none() is None:
-            return False
-
-        # 2. If a branch is supplied, it must belong to the organization.
-        if branch_id is not None:
-            branch_result = await self.session.execute(
-                select(Branch.id).where(
-                    Branch.id == branch_id,
-                    Branch.organization_id == organization_id,
-                )
-            )
-
-            if branch_result.scalar_one_or_none() is None:
-                return False
-
-        # 3. Permission must exist and be active.
-        permission_result = await self.session.execute(
-            select(Permission.id).where(
-                Permission.code == permission_code,
-                Permission.status == "ACTIVE",
-            )
-        )
-
-        permission_id = permission_result.scalar_one_or_none()
-
-        if permission_id is None:
-            return False
-
-        # 4. Find an applicable active role assignment.
-        #
-        # An organization-wide assignment (branch_id IS NULL)
-        # applies to all branches in that organization.
-        #
-        # A branch-specific assignment applies only to that branch.
-        now = datetime.now(timezone.utc)
-
-        assignment_query = (
-            select(RoleAssignment.id)
-            .join(
-                Role,
-                Role.id == RoleAssignment.role_id,
-            )
-            .join(
-                RolePermission,
-                RolePermission.role_id == Role.id,
-            )
-            .where(
-                RoleAssignment.organization_id == organization_id,
-                RoleAssignment.user_id == user_id,
-                RoleAssignment.status == "ACTIVE",
-                (
-                    RoleAssignment.valid_from.is_(None)
-                    | (RoleAssignment.valid_from <= now)
-                ),
-                (
-                    RoleAssignment.valid_until.is_(None)
-                    | (RoleAssignment.valid_until >= now)
-                ),
-                Role.status == "ACTIVE",
-                RolePermission.permission_id == permission_id,
-
-                # Tenant safety:
-                # system roles are global definitions,
-                # custom roles must belong to this organization.
-                or_(
-                    Role.organization_id.is_(None),
-                    Role.organization_id == organization_id,
-                ),
-            )
-        )
-
+        query = active_permission_query(organization_id, user_id, RoleAssignment.id).where(Permission.code == code)
         if branch_id is None:
-            assignment_query = assignment_query.where(
-                RoleAssignment.branch_id.is_(None)
-            )
+            query = query.where(RoleAssignment.branch_id.is_(None))
         else:
-            assignment_query = assignment_query.where(
-                (
-                    RoleAssignment.branch_id.is_(None)
-                )
-                | (
-                    RoleAssignment.branch_id == branch_id
-                )
+            # Even an organization grant cannot operate at an inactive/foreign branch.
+            requested_branch = aliased(Branch)
+            branch_exists = select(requested_branch.id).where(
+                requested_branch.id == branch_id,
+                requested_branch.organization_id == organization_id,
+                requested_branch.status == "ACTIVE",
+            ).exists()
+            query = query.where(
+                branch_exists,
+                or_(RoleAssignment.branch_id.is_(None), RoleAssignment.branch_id == branch_id),
             )
+        return (await self.session.execute(query.limit(1))).scalar_one_or_none() is not None
 
-        result = await self.session.execute(
-            assignment_query.limit(1)
-        )
+    async def has_organization_permission(self, organization_id: UUID, user_id: UUID, permission_code: str) -> bool:
+        """Legacy name: active-branch grants extend only to shared customer actions.
 
-        return result.scalar_one_or_none() is not None
-
-    async def has_organization_permission(
-        self, organization_id: UUID, user_id: UUID, permission_code: str,
-    ) -> bool:
-        """Authorize the shared customer master using org scope or an active branch grant.
-
-        Customer records are shared across the tenant and have no branch
-        ownership. A permission granted for any active branch enables this
-        shared module, matching the Receptionist workflow across salon visits.
+        Other codes require actual organization scope. This exception cannot be
+        reused to promote a branch administrative grant into tenant authority.
         """
-        if await self.has_permission(organization_id, user_id, permission_code):
-            return True
-        branches = (await self.session.execute(select(Branch.id).where(
-            Branch.organization_id == organization_id, Branch.status == "ACTIVE",
-        ))).scalars().all()
-        if not branches:
-            return False
-        for branch_id in branches:
-            if await self.has_permission(organization_id, user_id, permission_code, branch_id):
-                return True
-        return False
+        code = permission_code.strip().upper()
+        if code not in SHARED_CUSTOMER_PERMISSIONS:
+            return await self.has_permission(organization_id, user_id, code)
+        query = active_permission_query(organization_id, user_id, RoleAssignment.id).where(Permission.code == code)
+        return (await self.session.execute(query.limit(1))).scalar_one_or_none() is not None
 
-    async def list_organization_permission_codes(
-        self, organization_id: UUID, user_id: UUID,
-    ) -> list[str]:
-        now = datetime.now(timezone.utc)
-        active_branch_ids = set((await self.session.execute(select(Branch.id).where(
-            Branch.organization_id == organization_id, Branch.status == "ACTIVE",
-        ))).scalars().all())
-        scopes = (await self.session.execute(
-            select(Permission.code, RoleAssignment.branch_id)
-            .select_from(User)
-            .join(RoleAssignment, RoleAssignment.user_id == User.id)
-            .join(Role, Role.id == RoleAssignment.role_id)
-            .join(RolePermission, RolePermission.role_id == Role.id)
-            .join(Permission, Permission.id == RolePermission.permission_id)
-            .where(
-                User.id == user_id, User.organization_id == organization_id, User.status == "ACTIVE",
-                RoleAssignment.organization_id == organization_id, RoleAssignment.status == "ACTIVE",
-                or_(RoleAssignment.valid_from.is_(None), RoleAssignment.valid_from <= now),
-                or_(RoleAssignment.valid_until.is_(None), RoleAssignment.valid_until >= now),
-                Role.status == "ACTIVE", Permission.status == "ACTIVE",
-                or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
-                or_(RoleAssignment.branch_id.is_(None), RoleAssignment.branch_id.in_(active_branch_ids))
-                if active_branch_ids else RoleAssignment.branch_id.is_(None),
-            ).distinct()
-        )).all()
-        code_scopes: dict[str, set[UUID | None]] = {}
-        for code, branch_id in scopes:
-            code_scopes.setdefault(code, set()).add(branch_id)
-        return sorted(
-            code for code, granted_branches in code_scopes.items()
-            if grants_shared_customer_scope(
-                None in granted_branches,
-                active_branch_ids,
-                {branch_id for branch_id in granted_branches if branch_id is not None},
-            )
-        )
+    async def list_organization_permission_codes(self, organization_id: UUID, user_id: UUID) -> list[str]:
+        """Legacy navigation union. New callers should use explicit manifest scopes."""
+        return (await self.get_access_manifest(organization_id, user_id))["organization_permission_codes"]
 
     async def can_assign_role(
         self,
@@ -289,6 +181,13 @@ class AuthorizationService:
         )
 
         if target_result.scalar_one_or_none() is None:
+            return False
+
+        from app.modules.organization.models.organization import Organization
+        owner_id = (await self.session.execute(select(Organization.administrator_user_id).where(
+            Organization.id == organization_id,
+        ))).scalar_one_or_none()
+        if target_user_id == owner_id:
             return False
 
         # ---------------------------------------------------------
@@ -342,9 +241,15 @@ class AuthorizationService:
         #     Actor may have organization-wide ROLE_ASSIGN
         #     or ROLE_ASSIGN for that specific branch.
         # ---------------------------------------------------------
-        return await self.has_permission(
+        if not await self.has_permission(
             organization_id=organization_id,
             user_id=actor_user_id,
             permission_code="ROLE_ASSIGN",
             branch_id=branch_id,
+        ):
+            return False
+        from app.modules.authorization.services.administration_policy import has_delegation_ceiling, role_permission_codes
+        return await has_delegation_ceiling(
+            self.session, organization_id, actor_user_id,
+            await role_permission_codes(self.session, role_id), branch_id,
         )

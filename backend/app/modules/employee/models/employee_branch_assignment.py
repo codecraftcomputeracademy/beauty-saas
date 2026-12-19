@@ -8,6 +8,8 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     String,
     Index,
+    CheckConstraint,
+    text,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -20,6 +22,9 @@ class EmployeeBranchAssignment(Base):
     __tablename__ = "employee_branch_assignments"
 
     __table_args__ = (
+        CheckConstraint("to_date IS NULL OR to_date >= from_date", name="ck_employee_branch_dates"),
+        Index("uq_employee_branch_current", "organization_id", "employee_id", "branch_id", unique=True, postgresql_where=text("status = 'ACTIVE' AND to_date IS NULL")),
+
         ForeignKeyConstraint(
             ["employee_id", "organization_id"],
             ["employees.id", "employees.organization_id"],

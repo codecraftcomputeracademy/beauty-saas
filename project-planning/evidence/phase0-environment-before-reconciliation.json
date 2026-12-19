@@ -1,0 +1,301 @@
+{
+  "live_database_policy": "read_only_schema_inspection",
+  "live_schema": {
+    "database_heads": [
+      "f28a1d6c9b40"
+    ],
+    "differences": [
+      {
+        "change": "add_table",
+        "objects": [
+          "service_resource_requirements"
+        ]
+      },
+      {
+        "change": "add_index",
+        "objects": [
+          "ix_service_resource_requirements_organization_id",
+          "service_resource_requirements"
+        ]
+      },
+      {
+        "change": "add_index",
+        "objects": [
+          "ix_service_resource_requirements_resource_id",
+          "service_resource_requirements"
+        ]
+      },
+      {
+        "change": "add_index",
+        "objects": [
+          "ix_service_resource_requirements_service_id",
+          "service_resource_requirements"
+        ]
+      },
+      {
+        "change": "remove_index",
+        "objects": [
+          "ix_customer_leads_status",
+          "customer_leads"
+        ]
+      },
+      {
+        "change": "remove_fk",
+        "objects": [
+          "fk_employee_employments_employee_org",
+          "employee_employments"
+        ]
+      },
+      {
+        "change": "add_fk",
+        "objects": [
+          "fk_employee_employments_employee_org",
+          "employee_employments"
+        ]
+      },
+      {
+        "change": "remove_fk",
+        "objects": [
+          "fk_employee_user_links_employee_org",
+          "employee_user_links"
+        ]
+      },
+      {
+        "change": "remove_fk",
+        "objects": [
+          "fk_employee_user_links_user_org",
+          "employee_user_links"
+        ]
+      },
+      {
+        "change": "remove_fk",
+        "objects": [
+          "fk_employee_user_links_created_by_org",
+          "employee_user_links"
+        ]
+      },
+      {
+        "change": "add_fk",
+        "objects": [
+          "fk_employee_user_links_user_org",
+          "employee_user_links"
+        ]
+      },
+      {
+        "change": "add_fk",
+        "objects": [
+          "fk_employee_user_links_employee_org",
+          "employee_user_links"
+        ]
+      }
+    ],
+    "source_heads": [
+      "f28a1d6c9b40"
+    ],
+    "registered_tables": 78,
+    "status": "drift",
+    "exit_code": 2
+  },
+  "disposable_rehearsal": {
+    "status": "drift",
+    "container": "beauty-phase0-1cfe770897484d30b25079503c11da8f",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [
+          {
+            "change": "add_table",
+            "objects": [
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_organization_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_resource_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_service_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "remove_index",
+            "objects": [
+              "ix_customer_leads_status",
+              "customer_leads"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_employments_employee_org",
+              "employee_employments"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_employments_employee_org",
+              "employee_employments"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_created_by_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_user_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_employee_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_user_links_employee_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_user_links_user_org",
+              "employee_user_links"
+            ]
+          }
+        ],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 78,
+        "status": "drift",
+        "exit_code": 2
+      },
+      "restored_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [
+          {
+            "change": "add_table",
+            "objects": [
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_organization_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_resource_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "add_index",
+            "objects": [
+              "ix_service_resource_requirements_service_id",
+              "service_resource_requirements"
+            ]
+          },
+          {
+            "change": "remove_index",
+            "objects": [
+              "ix_customer_leads_status",
+              "customer_leads"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_employments_employee_org",
+              "employee_employments"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_employments_employee_org",
+              "employee_employments"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_employee_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_created_by_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "remove_fk",
+            "objects": [
+              "fk_employee_user_links_user_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_user_links_employee_org",
+              "employee_user_links"
+            ]
+          },
+          {
+            "change": "add_fk",
+            "objects": [
+              "fk_employee_user_links_user_org",
+              "employee_user_links"
+            ]
+          }
+        ],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 78,
+        "status": "drift",
+        "exit_code": 2
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pending"
+}

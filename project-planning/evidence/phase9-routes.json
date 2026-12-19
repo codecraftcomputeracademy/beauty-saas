@@ -1,0 +1,3334 @@
+{
+  "status": "pass",
+  "operations": 295,
+  "issues": [],
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.identity.api.authentication.login"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "access": "own session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.identity.api.authentication.logout"
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.list_users"
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.create_user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/access",
+      "access": "own session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.identity.api.users.my_navigation_access"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.get_user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/{user_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.update_user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/{user_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_STATUS_MANAGE"
+      ],
+      "guards": [
+        "has_permission",
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.set_user_status"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{user_id}/password-reset",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_PASSWORD_RESET"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.reset_user_password"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/me/password",
+      "access": "own session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.identity.api.users.change_my_password"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/external-profile",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.get_external_profile"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/{user_id}/external-profile",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.identity.api.users.save_external_profile"
+    },
+    {
+      "method": "GET",
+      "path": "/role-assignments/roles",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN",
+        "ROLE_VIEW"
+      ],
+      "guards": [],
+      "handler": "app.modules.authorization.api.role_assignments.list_assignable_roles"
+    },
+    {
+      "method": "GET",
+      "path": "/role-assignments/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.authorization.api.role_assignments.list_role_branch_references"
+    },
+    {
+      "method": "GET",
+      "path": "/role-assignments/users/{user_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.authorization.api.role_assignments.list_user_role_assignments"
+    },
+    {
+      "method": "GET",
+      "path": "/role-assignments/users/{user_id}/effective-access",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.authorization.api.role_assignments.get_user_effective_access"
+    },
+    {
+      "method": "POST",
+      "path": "/role-assignments",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.authorization.api.role_assignments.assign_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/role-assignments/{assignment_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.authorization.api.role_assignments.update_role_assignment"
+    },
+    {
+      "method": "PUT",
+      "path": "/role-assignments/{assignment_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.authorization.api.role_assignments.replace_role_assignment"
+    },
+    {
+      "method": "POST",
+      "path": "/service-prices",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_PRICE_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.service_prices.create_price"
+    },
+    {
+      "method": "GET",
+      "path": "/services/{service_id}/price",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_PRICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.service_prices.get_applicable_price"
+    },
+    {
+      "method": "GET",
+      "path": "/services/{service_id}/price-history",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_PRICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.service_prices.get_price_history"
+    },
+    {
+      "method": "PATCH",
+      "path": "/service-prices/{price_id}/end",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_PRICE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.service_prices.end_price"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/profile",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.organization.api.profile.get_organization_profile"
+    },
+    {
+      "method": "PATCH",
+      "path": "/organization/profile",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.organization.api.profile.update_organization_profile"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/registrations",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.registrations"
+    },
+    {
+      "method": "POST",
+      "path": "/organization/registrations",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.add_registration"
+    },
+    {
+      "method": "PUT",
+      "path": "/organization/registrations/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.update_registration"
+    },
+    {
+      "method": "DELETE",
+      "path": "/organization/registrations/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.del_registration"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/contacts",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.contacts"
+    },
+    {
+      "method": "POST",
+      "path": "/organization/contacts",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.add_contact"
+    },
+    {
+      "method": "PUT",
+      "path": "/organization/contacts/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.update_contact"
+    },
+    {
+      "method": "DELETE",
+      "path": "/organization/contacts/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.del_contact"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/addresses",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.addresses"
+    },
+    {
+      "method": "POST",
+      "path": "/organization/addresses",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.add_address"
+    },
+    {
+      "method": "PUT",
+      "path": "/organization/addresses/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.update_address"
+    },
+    {
+      "method": "DELETE",
+      "path": "/organization/addresses/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.del_address"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/banking",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.banking"
+    },
+    {
+      "method": "POST",
+      "path": "/organization/banking",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.add_bank"
+    },
+    {
+      "method": "PUT",
+      "path": "/organization/banking/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.update_bank"
+    },
+    {
+      "method": "DELETE",
+      "path": "/organization/banking/{record_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.del_bank"
+    },
+    {
+      "method": "GET",
+      "path": "/organization/branding/logo",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.get_logo"
+    },
+    {
+      "method": "POST",
+      "path": "/organization/branding/logo",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.upload_logo"
+    },
+    {
+      "method": "DELETE",
+      "path": "/organization/branding/logo",
+      "access": "authenticated",
+      "permission_references": [
+        "ORGANIZATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.organization.api.records.delete_logo"
+    },
+    {
+      "method": "GET",
+      "path": "/customers",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.list_customers"
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_CREATE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.create_customer"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/matches",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.matching_contacts"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.get_customer"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customers/{customer_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_UPDATE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.update_customer"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customers/{customer_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_UPDATE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.customers.set_customer_status"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}/workspace",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_VIEW",
+        "CUSTOMER_VIEW",
+        "LEAD_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "has_permission"
+      ],
+      "handler": "app.modules.customer.api.lifecycle.workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}/history",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_VIEW",
+        "CUSTOMER_VIEW",
+        "LEAD_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "has_permission"
+      ],
+      "handler": "app.modules.customer.api.lifecycle.history"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}/consents",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.api.lifecycle.consents"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/{customer_id}/consents",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_UPDATE",
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.lifecycle.record_consent"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/{customer_id}/merge",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_MERGE",
+        "CUSTOMER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.lifecycle.merge_customer"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/context",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.context"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/activate",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.activate"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/invitation/preview",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.preview_invitation"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/login",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.login"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/logout",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.logout"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/me",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.me"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery/request",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.request_recovery"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery/complete",
+      "access": "public",
+      "permission_references": [
+        "EMAIL_RESET"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.complete_recovery"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/password",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.change_password"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery-code",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.api.rotate_code"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}/portal-account",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.access"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/{customer_id}/portal-account/invitation",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_ACCESS_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.invite"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/{customer_id}/portal-account/recovery",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_ACCESS_RECOVER"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.recovery_requests"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/{customer_id}/portal-account/recovery/{challenge_id}/approve",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_ACCESS_RECOVER"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.approve"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/{customer_id}/portal-account/recovery-in-person",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_ACCESS_RECOVER"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.in_person"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customers/{customer_id}/portal-account/status",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_ACCESS_RECOVER"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.staff.status"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery-email",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.email_api.request_email"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery-email/verify",
+      "access": "own customer session",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.email_api.verify_email"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/recovery/email",
+      "access": "public",
+      "permission_references": [
+        "EMAIL_RESET"
+      ],
+      "guards": [],
+      "handler": "app.modules.customer.portal.email_api.request_email_reset"
+    },
+    {
+      "method": "GET",
+      "path": "/customer-relationships/types",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.list_types"
+    },
+    {
+      "method": "POST",
+      "path": "/customer-relationships/types",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_MANAGE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.create_type"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customer-relationships/types/{type_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_MANAGE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.update_type"
+    },
+    {
+      "method": "GET",
+      "path": "/customer-relationships",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_VIEW"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.list_relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/customer-relationships",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_MANAGE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.create_relationship"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customer-relationships/{relationship_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_RELATIONSHIP_MANAGE"
+      ],
+      "guards": [
+        "require_organization_permission"
+      ],
+      "handler": "app.modules.customer.api.relationships.set_relationship_status"
+    },
+    {
+      "method": "GET",
+      "path": "/leads",
+      "access": "authenticated",
+      "permission_references": [
+        "LEAD_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.leads.list_leads"
+    },
+    {
+      "method": "POST",
+      "path": "/leads",
+      "access": "authenticated",
+      "permission_references": [
+        "LEAD_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.leads.create_lead"
+    },
+    {
+      "method": "PATCH",
+      "path": "/leads/{lead_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "LEAD_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.leads.update_lead"
+    },
+    {
+      "method": "PATCH",
+      "path": "/leads/{lead_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "LEAD_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.leads.update_lead_status"
+    },
+    {
+      "method": "POST",
+      "path": "/leads/{lead_id}/convert",
+      "access": "authenticated",
+      "permission_references": [
+        "CUSTOMER_CREATE",
+        "CUSTOMER_VIEW",
+        "LEAD_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.customer.api.leads.convert_lead"
+    },
+    {
+      "method": "GET",
+      "path": "/appointments",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.list_appointments"
+    },
+    {
+      "method": "POST",
+      "path": "/appointments",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.create_appointment"
+    },
+    {
+      "method": "PATCH",
+      "path": "/appointments/{appointment_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.edit_appointment"
+    },
+    {
+      "method": "PUT",
+      "path": "/appointments/{appointment_id}/services/{service_id}/employees",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.assign_service_employees"
+    },
+    {
+      "method": "PUT",
+      "path": "/appointments/{appointment_id}/services/{service_id}/resources",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.assign_service_resources"
+    },
+    {
+      "method": "PATCH",
+      "path": "/appointments/{appointment_id}/services/{service_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.update_service_status"
+    },
+    {
+      "method": "PATCH",
+      "path": "/appointments/{appointment_id}/close",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.close_appointment"
+    },
+    {
+      "method": "PATCH",
+      "path": "/appointments/{appointment_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointments.update_appointment_status"
+    },
+    {
+      "method": "GET",
+      "path": "/appointments/context",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE",
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "has_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.appointment_context"
+    },
+    {
+      "method": "GET",
+      "path": "/appointment-staff",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.appointment_staff"
+    },
+    {
+      "method": "GET",
+      "path": "/appointment-resources",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.appointment_resources"
+    },
+    {
+      "method": "GET",
+      "path": "/appointment-services",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.appointment_services"
+    },
+    {
+      "method": "GET",
+      "path": "/appointments/customer-search",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.search_appointment_customers"
+    },
+    {
+      "method": "GET",
+      "path": "/appointment-settings",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.get_appointment_settings"
+    },
+    {
+      "method": "PUT",
+      "path": "/appointment-settings",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_POLICY_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "has_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.save_appointment_settings"
+    },
+    {
+      "method": "GET",
+      "path": "/walk-ins",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.list_walk_ins"
+    },
+    {
+      "method": "POST",
+      "path": "/walk-ins",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.create_walk_in"
+    },
+    {
+      "method": "PATCH",
+      "path": "/walk-ins/{entry_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.update_walk_in"
+    },
+    {
+      "method": "POST",
+      "path": "/walk-ins/{entry_id}/convert",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_UPDATE"
+      ],
+      "guards": [
+        "require_any_branch_permission"
+      ],
+      "handler": "app.modules.scheduling.api.appointment_operations.convert_walk_in"
+    },
+    {
+      "method": "GET",
+      "path": "/branch-operations/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_POLICY_MANAGE",
+        "BRANCH_SCHEDULE_VIEW",
+        "RESOURCE_MANAGE",
+        "RESOURCE_VIEW"
+      ],
+      "guards": [
+        "has_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.list_accessible_branches"
+    },
+    {
+      "method": "GET",
+      "path": "/branch-operations/branches/{branch_id}/business-hours",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_VIEW"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.get_business_hours"
+    },
+    {
+      "method": "PUT",
+      "path": "/branch-operations/branches/{branch_id}/business-hours",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.save_business_hours"
+    },
+    {
+      "method": "GET",
+      "path": "/branch-operations/branches/{branch_id}/holidays",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_VIEW"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.list_holidays"
+    },
+    {
+      "method": "POST",
+      "path": "/branch-operations/branches/{branch_id}/holidays",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.create_holiday"
+    },
+    {
+      "method": "PUT",
+      "path": "/branch-operations/branches/{branch_id}/holidays/{holiday_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.update_holiday"
+    },
+    {
+      "method": "PATCH",
+      "path": "/branch-operations/branches/{branch_id}/holidays/{holiday_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_SCHEDULE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.set_holiday_status"
+    },
+    {
+      "method": "GET",
+      "path": "/branch-operations/branches/{branch_id}/resources",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "_ensure_resource_view"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.list_branch_resources"
+    },
+    {
+      "method": "POST",
+      "path": "/branch-operations/branches/{branch_id}/resources",
+      "access": "authenticated",
+      "permission_references": [
+        "RESOURCE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.create_branch_resource"
+    },
+    {
+      "method": "PATCH",
+      "path": "/branch-operations/branches/{branch_id}/resources/{resource_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "RESOURCE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.update_branch_resource"
+    },
+    {
+      "method": "GET",
+      "path": "/branch-operations/branches/{branch_id}/resources/{resource_id}/weekly-schedule",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "_ensure_resource_view"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.get_resource_weekly_schedule"
+    },
+    {
+      "method": "PUT",
+      "path": "/branch-operations/branches/{branch_id}/resources/{resource_id}/weekly-schedule",
+      "access": "authenticated",
+      "permission_references": [
+        "RESOURCE_MANAGE"
+      ],
+      "guards": [
+        "_ensure_permission"
+      ],
+      "handler": "app.modules.scheduling.api.branch_operations.save_resource_weekly_schedule"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/context",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CREATE",
+        "BILLING_VIEW",
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.billing_context"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/customers/{customer_id}/account-summary",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.customer_account_summary"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/customers/{customer_id}/deposits/receipts",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.receive_customer_deposit"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/customers/{customer_id}/deposits/adjustment",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_DEPOSIT_CORRECT"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.adjust_customer_deposit"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/appointments/{appointment_id}/checkout-context",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.appointment_checkout_context"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/invoices",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.list_invoices"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/invoices",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_CREATE",
+        "BILLING_DISCOUNT",
+        "BILLING_PRICE_OVERRIDE",
+        "BILLING_TAX_OVERRIDE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "has_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.create_invoice"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/invoices/{invoice_id}/payments",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.add_invoice_payment"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/invoices/{invoice_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.get_invoice"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/commands/{idempotency_key}",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CLOSE",
+        "BILLING_CREATE",
+        "BILLING_DEPOSIT_CORRECT",
+        "BILLING_POLICY_MANAGE",
+        "BILLING_REFUND",
+        "MEMBERSHIP_CANCEL",
+        "MEMBERSHIP_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "has_permission"
+      ],
+      "handler": "app.modules.billing.api.invoices.financial_command_status"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/invoices/{invoice_id}/credits",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_CANCEL"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.credit_invoice"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/invoices/{invoice_id}/restore-benefits",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_CANCEL"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.restore_benefits"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/invoices/{invoice_id}/payments/{payment_id}/reverse",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.billing.api.financial_controls.reverse_payment"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/deposit-receipts/{receipt_id}/refunds",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_REFUND"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.refund_deposit"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/branches/{branch_id}/settings",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_POLICY_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.get_billing_settings"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/branches/{branch_id}/settings",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_POLICY_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.save_billing_settings"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/branches/{branch_id}/reconciliation",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.preview_reconciliation"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/branches/{branch_id}/close/{business_date}",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CLOSE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.close_business_day"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/closes/{close_id}/reopen",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CLOSE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.billing.api.financial_controls.reopen_business_day"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/sales-revenue",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.analytics.api.sales.sales_revenue_report"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/appointment-operations",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.analytics.api.appointments.appointment_operations_report"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/context",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_CREATE",
+        "BILLING_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids"
+      ],
+      "handler": "app.modules.analytics.api.dashboard.dashboard_context"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/operations",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW"
+      ],
+      "guards": [],
+      "handler": "app.modules.analytics.api.dashboard.dashboard_operations"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/finance",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_VIEW"
+      ],
+      "guards": [],
+      "handler": "app.modules.analytics.api.dashboard.dashboard_finance"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW",
+        "PRODUCT_PRICE_MANAGE",
+        "PURCHASE_ORDER_CANCEL",
+        "PURCHASE_ORDER_CREATE",
+        "PURCHASE_ORDER_UPDATE",
+        "PURCHASE_ORDER_VIEW",
+        "SUPPLIER_RETURN_CREATE",
+        "SUPPLIER_RETURN_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_inventory_branches"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/categories",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_categories"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/categories",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.create_category"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/products",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_products"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/products",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.create_product"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/branch-prices",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_PRICE_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_branch_product_prices"
+    },
+    {
+      "method": "PUT",
+      "path": "/inventory/branch-prices/{product_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "PRODUCT_PRICE_MANAGE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.set_branch_product_price"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_stock"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/alerts/low-stock",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_low_stock_alerts"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock/movements",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_movements"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/stock/adjustments",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.adjust_stock"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/transfers",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_transfers"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/transfers",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.transfer_stock"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock/counts",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.list_stock_counts"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/stock/counts",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.record_stock_count"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/stock/count-sessions",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.record_stock_count_session"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/commands/{idempotency_key}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.inventory_command_status"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock/reconciliation",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.stock_reconciliation"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/lookups",
+      "access": "authenticated",
+      "permission_references": [
+        "INVENTORY_VIEW",
+        "PURCHASE_ORDER_CREATE",
+        "PURCHASE_ORDER_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission",
+        "has_permission"
+      ],
+      "handler": "app.modules.inventory.api.inventory.inventory_lookups"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/suppliers",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.list_suppliers"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/suppliers",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.create_supplier"
+    },
+    {
+      "method": "PATCH",
+      "path": "/inventory/suppliers/{supplier_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.update_supplier"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/purchase-orders",
+      "access": "authenticated",
+      "permission_references": [
+        "PURCHASE_ORDER_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.list_purchase_orders"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/purchase-orders",
+      "access": "authenticated",
+      "permission_references": [
+        "PURCHASE_ORDER_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.create_purchase_order"
+    },
+    {
+      "method": "PATCH",
+      "path": "/inventory/purchase-orders/{purchase_order_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "PURCHASE_ORDER_UPDATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.update_purchase_order"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/purchase-orders/{purchase_order_id}/cancel",
+      "access": "authenticated",
+      "permission_references": [
+        "PURCHASE_ORDER_CANCEL"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.cancel_purchase_order"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/purchase-orders/{purchase_order_id}/receipts",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.receive_purchase_order"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/purchase-orders/{purchase_order_id}/receipts",
+      "access": "authenticated",
+      "permission_references": [
+        "PURCHASE_ORDER_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.purchase_order_receipts"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/purchase-orders/{purchase_order_id}/returns",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_RETURN_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.list_supplier_returns"
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/purchase-orders/{purchase_order_id}/returns",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_RETURN_CREATE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.create_supplier_return"
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/supplier-returns",
+      "access": "authenticated",
+      "permission_references": [
+        "SUPPLIER_RETURN_VIEW"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.inventory.api.procurement.list_branch_supplier_returns"
+    },
+    {
+      "method": "GET",
+      "path": "/services",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.services.list_services"
+    },
+    {
+      "method": "POST",
+      "path": "/services",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.services.create_service"
+    },
+    {
+      "method": "GET",
+      "path": "/services/{service_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.services.get_service"
+    },
+    {
+      "method": "PATCH",
+      "path": "/services/{service_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.services.update_service"
+    },
+    {
+      "method": "PATCH",
+      "path": "/services/{service_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.catalog.api.services.set_service_status"
+    },
+    {
+      "method": "POST",
+      "path": "/employees",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_CREATE",
+        "USER_CREATE"
+      ],
+      "guards": [
+        "has_permission",
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.create_employee"
+    },
+    {
+      "method": "GET",
+      "path": "/employees",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.list_employees"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/directory",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.employee_directory"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.get_employee"
+    },
+    {
+      "method": "PATCH",
+      "path": "/employees/{employee_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.update_employee"
+    },
+    {
+      "method": "DELETE",
+      "path": "/employees/{employee_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_DELETE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.delete_employee"
+    },
+    {
+      "method": "POST",
+      "path": "/employees/{employee_id}/rehire",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE",
+        "USER_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.employees.rehire_employee"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/picture",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.pictures.upload_employee_picture"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/picture",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.pictures.get_employee_picture"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/workspace",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_COMPENSATION_VIEW",
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_workspace_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/users",
+      "access": "authenticated",
+      "permission_references": [
+        "USER_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_user_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/roles",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_role_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/user-account",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.get_employee_user_account"
+    },
+    {
+      "method": "POST",
+      "path": "/employees/{employee_id}/user-account",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE",
+        "USER_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.set_employee_user_account"
+    },
+    {
+      "method": "POST",
+      "path": "/employees/{employee_id}/role-assignments",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.assign_employee_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/employees/{employee_id}/role-assignments/{assignment_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.update_employee_role_assignment"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_branch_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/services",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_service_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/skills",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_skill_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/lookups/designations",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_designation_options"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_branches"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.replace_employee_branches"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/schedules",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_schedules"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/schedules",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.replace_employee_schedules"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/schedule-exceptions",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_schedule_exceptions"
+    },
+    {
+      "method": "POST",
+      "path": "/employees/{employee_id}/schedule-exceptions",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.create_employee_schedule_exception"
+    },
+    {
+      "method": "DELETE",
+      "path": "/employees/{employee_id}/schedule-exceptions/{exception_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.delete_employee_schedule_exception"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/skills",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_skills"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/skills",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.replace_employee_skills"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/designation",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.get_employee_designation"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/designation",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.set_employee_designation"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/services",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_services"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/services",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.replace_employee_services"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/compensation",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_COMPENSATION_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.get_employee_compensation"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/compensation",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_COMPENSATION_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.set_employee_compensation"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/emergency-contact",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.get_emergency_contact"
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/{employee_id}/emergency-contact",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.set_emergency_contact"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/documents",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_DOCUMENT_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.list_employee_documents"
+    },
+    {
+      "method": "POST",
+      "path": "/employees/{employee_id}/documents",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_DOCUMENT_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.upload_employee_document"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/documents/{document_id}/download",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_DOCUMENT_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.download_employee_document"
+    },
+    {
+      "method": "DELETE",
+      "path": "/employees/{employee_id}/documents/{document_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_DOCUMENT_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.delete_employee_document"
+    },
+    {
+      "method": "GET",
+      "path": "/employees/{employee_id}/history",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.management.employee_history"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_branches"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_branch"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/branches/{branch_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.set_branch_status"
+    },
+    {
+      "method": "PUT",
+      "path": "/configuration/branches/{branch_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.update_branch"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/branches/{branch_id}/admin",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.get_branch_admin"
+    },
+    {
+      "method": "PUT",
+      "path": "/configuration/branches/{branch_id}/admin",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_ASSIGN"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.assign_branch_admin"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/designations",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_designations"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/designations",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_designation"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/designations/{item_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.set_designation_status"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/skills",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_skills"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/skills",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_skill"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/skills/{item_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "EMPLOYEE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.set_skill_status"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/service-categories",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_service_categories"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/service-categories",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_service_category"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/service-audiences",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_service_audiences"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/service-categories/{category_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.set_service_category_status"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/services",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_CREATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_service"
+    },
+    {
+      "method": "PUT",
+      "path": "/configuration/branches/{branch_id}/services",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_UPDATE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.replace_branch_services"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/branches/{branch_id}/services",
+      "access": "authenticated",
+      "permission_references": [
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_branch_services"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/roles",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_roles"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/roles",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_MANAGE"
+      ],
+      "guards": [
+        "has_permission",
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.create_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/roles/{role_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.update_role"
+    },
+    {
+      "method": "PATCH",
+      "path": "/configuration/roles/{role_id}/status",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.set_role_status"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/permissions",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.list_permissions"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/permissions/register",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.register_permission"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/roles/{role_id}/permissions",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_VIEW"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.get_role_permissions"
+    },
+    {
+      "method": "PUT",
+      "path": "/configuration/roles/{role_id}/permissions",
+      "access": "authenticated",
+      "permission_references": [
+        "ROLE_PERMISSION_MANAGE"
+      ],
+      "guards": [
+        "require_permission"
+      ],
+      "handler": "app.modules.employee.api.configuration.replace_role_permissions"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/capabilities",
+      "access": "authenticated",
+      "permission_references": [
+        "CONFIGURATION_VIEW"
+      ],
+      "guards": [
+        "_allowed"
+      ],
+      "handler": "app.modules.configuration.api.governance.list_capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/capabilities/configuration",
+      "access": "authenticated",
+      "permission_references": [
+        "CONFIGURATION_VIEW"
+      ],
+      "guards": [
+        "_allowed"
+      ],
+      "handler": "app.modules.configuration.api.governance.list_capability_configuration"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/capabilities/{capability_key}/availability",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "CONFIGURATION_VIEW",
+        "CUSTOMER_VIEW",
+        "EMPLOYEE_COMPENSATION_VIEW",
+        "EMPLOYEE_VIEW",
+        "INVENTORY_VIEW",
+        "PRODUCT_VIEW",
+        "SERVICE_VIEW"
+      ],
+      "guards": [
+        "_allowed",
+        "has_permission"
+      ],
+      "handler": "app.modules.configuration.api.governance.capability_availability"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/changes/preview",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_CONFIGURATION_MANAGE",
+        "CONFIGURATION_MANAGE"
+      ],
+      "guards": [],
+      "handler": "app.modules.configuration.api.governance.preview_change"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/changes",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.configuration.api.governance.submit_change"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/changes",
+      "access": "authenticated",
+      "permission_references": [
+        "CONFIGURATION_VIEW"
+      ],
+      "guards": [
+        "_allowed"
+      ],
+      "handler": "app.modules.configuration.api.governance.list_changes"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/changes/{request_id}",
+      "access": "authenticated",
+      "permission_references": [
+        "BRANCH_CONFIGURATION_VIEW",
+        "CONFIGURATION_VIEW"
+      ],
+      "guards": [
+        "_allowed"
+      ],
+      "handler": "app.modules.configuration.api.governance.get_change"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/changes/{request_id}/review",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.configuration.api.governance.review_change"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/changes/{request_id}/apply",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.configuration.api.governance.apply_change"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/changes/{request_id}/cancel",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.configuration.api.governance.cancel_change"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/history",
+      "access": "authenticated",
+      "permission_references": [
+        "CONFIGURATION_AUDIT_VIEW"
+      ],
+      "guards": [
+        "_allowed"
+      ],
+      "handler": "app.modules.configuration.api.governance.configuration_history"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.core.health.health_check"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "access": "public",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.core.health.readiness_check"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/policies/context",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "accessible_branch_ids",
+        "has_permission"
+      ],
+      "handler": "app.modules.membership.api.policies.policy_context"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/policies",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "has_permission"
+      ],
+      "handler": "app.modules.membership.api.policies.read_policy"
+    },
+    {
+      "method": "PUT",
+      "path": "/memberships/policies",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.policies.save_policy"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/policies/history",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.policies.policy_history"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/plans/context",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_VIEW"
+      ],
+      "guards": [
+        "accessible_branch_ids",
+        "has_permission"
+      ],
+      "handler": "app.modules.membership.api.plans.plan_context"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/plans/lookups",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.plans.plan_lookups"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/plans",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [
+        "has_permission"
+      ],
+      "handler": "app.modules.membership.api.plans.list_plans"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/plans",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.plans.create_plan"
+    },
+    {
+      "method": "PUT",
+      "path": "/memberships/plans/{plan_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.plans.publish_plan"
+    },
+    {
+      "method": "PUT",
+      "path": "/memberships/plans/{plan_id}/status",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.plans.plan_status"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/plans/{plan_id}/versions",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.plans.plan_versions"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/quote",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.purchase_quote"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/accounts/context",
+      "access": "authenticated",
+      "permission_references": [
+        "BILLING_CREATE",
+        "MEMBERSHIP_CANCEL",
+        "MEMBERSHIP_MANAGE",
+        "MEMBERSHIP_VIEW"
+      ],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.account_context"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/accounts",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.customer_accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/accounts/{account_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.get_account"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/{account_id}/pause",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.pause_account"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/{account_id}/resume",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.resume_account"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/{account_id}/branches",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_MANAGE"
+      ],
+      "guards": [
+        "has_permission"
+      ],
+      "handler": "app.modules.membership.api.accounts.override_branches"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/accounts/{account_id}/history",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.accounts.account_history"
+    },
+    {
+      "method": "GET",
+      "path": "/memberships/accounts/{account_id}/cancellation-quote",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.membership.api.corrections.cancellation_preview"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/{account_id}/cancel",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_CANCEL"
+      ],
+      "guards": [],
+      "handler": "app.modules.membership.api.corrections.cancel_account"
+    },
+    {
+      "method": "POST",
+      "path": "/memberships/accounts/{account_id}/reverse-payment",
+      "access": "authenticated",
+      "permission_references": [
+        "MEMBERSHIP_CANCEL"
+      ],
+      "guards": [],
+      "handler": "app.modules.membership.api.corrections.correct_purchase_payment"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/benefit-preview",
+      "access": "authenticated",
+      "permission_references": [
+        "APPOINTMENT_VIEW",
+        "BILLING_CREATE",
+        "BILLING_DISCOUNT",
+        "BILLING_PRICE_OVERRIDE",
+        "BILLING_TAX_OVERRIDE"
+      ],
+      "guards": [
+        "ensure_branch_permission"
+      ],
+      "handler": "app.modules.membership.api.billing_preview.benefit_preview"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/branches",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.branches"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/services",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.services"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/appointments",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.appointments"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/appointments",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.book"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/appointments/{appointment_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.appointment"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/availability",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.availability"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/commands/{operation_key}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.command_result"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/appointments/{appointment_id}/reschedule",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.reschedule"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/appointments/{appointment_id}/cancel",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.appointments.cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/invoices",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.finances.invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/invoices/{invoice_id}",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.finances.invoice"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/balances",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.finances.balances"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/deposits",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.finances.deposits"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/benefits",
+      "access": "authenticated",
+      "permission_references": [],
+      "guards": [],
+      "handler": "app.modules.customer.portal.finances.benefits"
+    }
+  ]
+}

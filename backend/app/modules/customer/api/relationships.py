@@ -2,7 +2,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import select, func, or_, and_
+from sqlalchemy.orm import aliased
+from app.modules.customer.services.customer_search import literal_pattern
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -67,20 +69,27 @@ async def update_type(type_id: UUID, request: RelationshipTypeInput, current: Cu
 
 
 @router.get("", dependencies=[Depends(require_organization_permission("CUSTOMER_RELATIONSHIP_VIEW"))])
-async def list_relationships(q: str | None = Query(default=None, max_length=200), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
-    statement = select(CustomerRelationship, Customer, CustomerRelationshipType).join(Customer, (Customer.id == CustomerRelationship.customer_id) & (Customer.organization_id == CustomerRelationship.organization_id)).join(CustomerRelationshipType, (CustomerRelationshipType.id == CustomerRelationship.relationship_type_id) & (CustomerRelationshipType.organization_id == CustomerRelationship.organization_id)).where(CustomerRelationship.organization_id == current.organization_id)
-    rows = (await session.execute(statement.order_by(CustomerRelationship.created_at.desc()))).all()
-    output = []
-    for rel, customer, rel_type in rows:
-        related = (await session.execute(select(Customer).where(Customer.id == rel.related_customer_id, Customer.organization_id == current.organization_id))).scalar_one_or_none()
-        if related is None:
-            continue
-        source_name = customer.display_name or f"{customer.first_name} {customer.last_name or ''}".strip()
-        related_name = related.display_name or f"{related.first_name} {related.last_name or ''}".strip()
-        if q and q.casefold() not in f"{source_name} {related_name} {rel_type.name}".casefold():
-            continue
-        output.append({"id": str(rel.id), "customer_id": str(customer.id), "customer_name": source_name, "related_customer_id": str(related.id), "related_customer_name": related_name, "relationship_type_id": str(rel_type.id), "relationship_type_name": rel_type.name, "status": rel.status})
-    return output
+async def list_relationships(q: str | None = Query(default=None, max_length=200),
+    include_total: bool = False, offset: int = Query(0,ge=0), limit: int = Query(100,ge=1,le=500),
+    current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    related = aliased(Customer)
+    source_name = func.coalesce(func.nullif(Customer.display_name, ""),func.concat(Customer.first_name," ",func.coalesce(Customer.last_name,"")))
+    related_name = func.coalesce(func.nullif(related.display_name, ""),func.concat(related.first_name," ",func.coalesce(related.last_name,"")))
+    statement = select(CustomerRelationship.id,CustomerRelationship.customer_id,CustomerRelationship.related_customer_id,
+        CustomerRelationship.relationship_type_id,CustomerRelationship.status,source_name.label("customer_name"),
+        related_name.label("related_customer_name"),CustomerRelationshipType.name.label("relationship_type_name")
+    ).join(Customer,and_(Customer.id==CustomerRelationship.customer_id,Customer.organization_id==CustomerRelationship.organization_id)
+    ).join(related,and_(related.id==CustomerRelationship.related_customer_id,related.organization_id==CustomerRelationship.organization_id)
+    ).join(CustomerRelationshipType,and_(CustomerRelationshipType.id==CustomerRelationship.relationship_type_id,
+        CustomerRelationshipType.organization_id==CustomerRelationship.organization_id)
+    ).where(CustomerRelationship.organization_id==current.organization_id)
+    if q and q.strip():
+        pattern=literal_pattern(q.strip())
+        statement=statement.where(or_(source_name.ilike(pattern,escape="\\"),
+            related_name.ilike(pattern,escape="\\"),CustomerRelationshipType.name.ilike(pattern,escape="\\")))
+    total=await session.scalar(select(func.count()).select_from(statement.subquery())) if include_total else None
+    items=[dict(row) for row in (await session.execute(statement.order_by(CustomerRelationship.created_at.desc(),CustomerRelationship.id).offset(offset).limit(limit))).mappings()]
+    return {"items":items,"total":total,"offset":offset,"limit":limit} if include_total else items
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_organization_permission("CUSTOMER_RELATIONSHIP_MANAGE"))])
@@ -88,7 +97,7 @@ async def create_relationship(request: RelationshipInput, current: CurrentUserCo
     if request.customer_id == request.related_customer_id:
         raise HTTPException(status_code=422, detail="A customer cannot be related to themselves")
     customer_ids = {request.customer_id, request.related_customer_id}
-    valid_customers = (await session.execute(select(Customer.id).where(Customer.organization_id == current.organization_id, Customer.id.in_(customer_ids)))).scalars().all()
+    valid_customers = (await session.execute(select(Customer.id).where(Customer.organization_id == current.organization_id, Customer.id.in_(customer_ids), Customer.status == "ACTIVE", Customer.merged_into_customer_id.is_(None)).order_by(Customer.id).with_for_update(read=True, key_share=True))).scalars().all()
     if len(set(valid_customers)) != 2:
         raise HTTPException(status_code=404, detail="One or both customers were not found in this organization")
     rel_type = (await session.execute(select(CustomerRelationshipType).where(CustomerRelationshipType.id == request.relationship_type_id, CustomerRelationshipType.organization_id == current.organization_id, CustomerRelationshipType.status.is_(True)))).scalar_one_or_none()

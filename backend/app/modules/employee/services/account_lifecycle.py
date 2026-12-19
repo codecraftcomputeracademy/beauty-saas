@@ -1,3 +1,4 @@
+from app.modules.employee.services.workforce_integrity import validate_period, validate_manager, end_operational_assignments, organization_today
 from datetime import date, datetime, timezone
 from uuid import UUID
 
@@ -26,6 +27,7 @@ async def create_employee_login(session: AsyncSession, organization_id: UUID, em
 
 
 async def deactivate_employee_login(session: AsyncSession, organization_id: UUID, employee: Employee, reason: str) -> None:
+    await end_operational_assignments(session, organization_id, employee.id)
     user_id = employee.user_id
     if user_id is None:
         return
@@ -48,8 +50,14 @@ async def start_employment(session: AsyncSession, organization_id: UUID, employe
         raise HTTPException(status_code=409, detail="Only an inactive employee can be rehired")
     if employee.user_id is not None:
         await deactivate_employee_login(session, organization_id, employee, "New employment period")
-    started_on = employment_values.pop("joined_on", None) or date.today()
+    started_on = employment_values.pop("joined_on", None) or await organization_today(session, organization_id)
     employment_values.pop("exit_date", None)
+    validate_period(started_on, probation_end_date=employment_values.get("probation_end_date"),
+                    confirmation_date=employment_values.get("confirmation_date"), today=await organization_today(session, organization_id))
+    if any(item.ended_on is None or item.ended_on > started_on for item in employee.employment_records):
+        raise ValueError("Rehire joining date must follow every previous employment exit date")
+    await validate_manager(session, organization_id, employee.id, employment_values.get("reporting_manager_id"))
+    await end_operational_assignments(session, organization_id, employee.id)
     from app.modules.employee.models.employee_employment import EmployeeEmployment
     employment = EmployeeEmployment(organization_id=organization_id, employee_id=employee.id, started_on=started_on, status="ACTIVE", **employment_values)
     session.add(employment)

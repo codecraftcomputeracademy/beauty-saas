@@ -1,16 +1,5 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+"""Compatibility import for older scripts; configuration lives in core.config."""
 
+from app.core.config import Settings, settings
 
-class Settings(BaseSettings):
-    postgres_db: str
-    postgres_user: str
-    postgres_password: str
-
-    model_config = SettingsConfigDict(
-        env_file="../.env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
-
-
-settings = Settings()
+__all__ = ["Settings", "settings"]

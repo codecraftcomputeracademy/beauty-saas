@@ -2,7 +2,7 @@
 
 **Status:** Proposed baseline; reconcile schemas and generated OpenAPI before freezing.  
 **Owner:** Commerce Product/Backend Lead. **Approvers:** Finance/Accounting SME, Product Owner, Principal Architect, QA.  
-**Scope:** service checkout, retail product checkout, invoices, payment recording, refund/tender rules, memberships/packages and inventory/procurement ledgers. Current slices cover service and retail billing, product/adjustment stock foundations, atomic branch transfers, audited cycle counts and basic purchasing/receiving; valuation, memberships and refund/tax policy remain future work.
+**Scope:** service checkout, retail product checkout, invoices, payment recording, refund/tender rules, memberships/packages and inventory/procurement ledgers. Current slices cover service and retail billing, product/adjustment stock foundations, atomic branch transfers, audited cycle counts and basic purchasing/receiving; valuation and memberships remain future work. Phase 3 governs implemented tax, credits/refunds and daily closing; Phase 6 stabilizes stock/procurement.
 
 ## Current product and stock foundation
 
@@ -42,7 +42,7 @@ Purchase orders are created as `ORDERED`, then move to `PARTIALLY_RECEIVED` or `
 
 Retail products require a branch-specific selling price. POS invoices snapshot the selected price, quantity, and product name. Stock is locked in product-id order and cannot go below zero. Invoice request fingerprints make idempotent retries return the original invoice and reject reuse with a different payload. The cashier must have both `BILLING_CREATE` and `PRODUCT_SELL` scoped to that branch. Whole-number unit quantities are supported; fractional retail units are deferred.
 
-This slice does not yet cover transfer dispatch/receipt, multi-product count sessions, lots/expiry, unit conversions, valuation/COGS, service consumption, customer refunds or reconciliation. Retail checkout decrements quantity only; it does not calculate tax, discounts, COGS or accounting entries. Tax-compliant production checkout still requires jurisdiction policy and finance sign-off.
+Transfer dispatch/receipt, lots/expiry, unit conversion, valuation/COGS and service consumption remain deferred. Multi-product count sessions, discounts, post-discount tax, credits/refunds and stock reconciliation are implemented in existing workflows. Jurisdiction-specific production tax policy and finance sign-off remain separate gates.
 
 ## Service billing ownership
 
@@ -85,3 +85,21 @@ Group F may read invoices and payments for sales/settlement metrics. KPI definit
 - Invoice lines preserve service description and price snapshots after catalog edits.
 - Payment method, amount, reference, actor and timestamp are retained for audit/reconciliation.
 - Tax, discount, refund, provider capture, inventory, membership and appointment integration remain disabled or explicitly out of scope until their own policies and gates are approved.
+
+## Phase 6 contract update — 27 November 2026
+This section supersedes earlier count/closure/retry descriptions. Counts require an expected revision for each reviewed balance; stale activity rejects the entire session. New stock writes and purchase creation bind a durable key to full intent and retain original responses atomically. GET /inventory/commands/{key} rechecks action authority, including both transfer branches.
+
+Supplier/order edits require expected_updated_at. POST /inventory/purchase-orders/{id}/cancel requires a key, reviewed version and reason; it cancels an unreceived order or closes a partially received remainder as CLOSED, preserving quantities and eligible returns. GET on the receipts subresource exposes original deliveries. Order list line/return reads are batched.
+
+GET /inventory/branches includes per-branch permission_codes; /inventory/lookups supplies minimal operational product/supplier fields under existing inventory/purchasing authority. /inventory/stock supplies revision; /inventory/stock/reconciliation compares balances and movement sums in one snapshot. Products and bounded stock histories support deterministic offset/limit paging.
+
+Migration 8eb5d9fc4360 adds the command journal, stock revision, close reason/status, evidence protection and ledger index. It refuses legacy ledger/projection drift, preserves existing rows and grants no new authority. See [rollout and legacy review](../phase-6-rollout.md). Supplier billing remains deferred.
+
+
+## Phase 8A — 29 November 2026
+
+The approved Phase 8 policy direction supersedes prior single-selling-branch proposals: plans select eligible same-currency branches; admins may authorize individual exceptions. Selling branch owns collection attribution; serving branch owns delivered value attribution. Organization policies control activation, refund modes/fees, stacking and pauses; each branch override must be permitted. Original purchase terms persist; renewals are manual. Membership percentages cover all services. 8A implements policy governance only; sale/redemption/refund integration remains pending and is not an endpoint commitment.
+
+## Phase 8 implemented contract — 7 December 2026
+
+Purchase/redemption/correction integration is implemented and has passed its engineering acceptance; this supersedes the earlier pending-integration note. Dedicated original purchase invoices freeze reviewed terms. Existing service invoices retain prepaid coverage and append source-linked usage without new collection. Cancellation reduces original debt first, returns only eligible original tender and retains consumed value. Full service corrections restore only the original benefit evidence once. Scope, financial permissions, lifecycle revisions and durable keys remain mandatory. Customer history is not reassigned or fabricated. See ../phase-8-rollout.md.

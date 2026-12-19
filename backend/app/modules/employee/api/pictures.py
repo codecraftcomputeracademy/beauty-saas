@@ -1,3 +1,4 @@
+from app.modules.employee.services.workforce_integrity import review_employee_write, audit_workforce, lock_hierarchy, review_headers
 
 import logging
 from uuid import UUID
@@ -37,7 +38,7 @@ MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
 @router.put(
     "/{employee_id}/picture",
-    dependencies=[Depends(require_permission("EMPLOYEE_UPDATE"))],
+    dependencies=[Depends(require_permission("EMPLOYEE_UPDATE")), Depends(review_employee_write)],
     status_code=status.HTTP_200_OK,
 )
 

@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "cases_passed": 14,
+  "cases": [
+    "read-only employee workspace excludes privileged requests and prevents writes",
+    "employment branch and open-work history are visible together",
+    "employee search and pagination use server records beyond the first page",
+    "uncommissioned compensation does not block the employee workspace",
+    "stale edit retains draft and requires an explicit reload",
+    "section saves carry the latest successful revision without silently refreshing review",
+    "a full week of shifts shares one aligned header and scrolls within the grid on mobile",
+    "shift removal, defaults, day, hours and optional breaks preserve the reviewed save payload",
+    "employee services share one aligned header with horizontal scrolling contained on mobile",
+    "service changes preserve row identity, default branch, optional skill level and reviewed save",
+    "reporting-manager search reaches employees outside the directory page",
+    "failed details load cannot replace existing assignments with empty state",
+    "rehire creates a new account and keeps temporary passwords out of browser storage",
+    "mobile employee workspace contains scrolling without page overflow"
+  ],
+  "scope": "Synthetic browser fixtures; actual database checks are separate"
+}

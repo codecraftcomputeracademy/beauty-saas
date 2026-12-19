@@ -1,0 +1,80 @@
+{
+  "scope": "phase7_workforce",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-05864961ddf94a60869252b3c4188edc",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "9fc6ea0d5471"
+        ],
+        "differences": [],
+        "source_heads": [
+          "9fc6ea0d5471"
+        ],
+        "registered_tables": 86,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases_passed": 26,
+        "cases": [
+          "onboarding atomically creates employee employment and restricted login",
+          "literal full-name search: Practitioner 50%_",
+          "literal full-name search: 50%_",
+          "directory search reaches beyond first hundred employees",
+          "review requirements tenant boundaries HR scope and sensitive sections enforced",
+          "simultaneous profile edits cannot overwrite one another",
+          "write response revision matches persisted profile",
+          "future exit rejected without disabling current employee",
+          "concurrent reporting changes cannot create a cycle",
+          "overlapping branch shifts rejected",
+          "service reassignment preserves closed assignment history",
+          "schedule branch service and leave changes cannot invalidate booked work",
+          "date-specific leave outside reserved work saves and removes with review",
+          "compensation remains unavailable before capability commissioning",
+          "compensation revision closes prior period and rejects overlap",
+          "employee initial password must be changed",
+          "urgent offboarding retains open booked work for reassignment",
+          "offboarding closes operational assignments",
+          "offboarding disables account and revokes sessions",
+          "rehire creates a separate account and employment period",
+          "rehire preserves disabled prior login without inherited roles",
+          "rehire needs fresh service and branch setup and retains both employment records",
+          "booking and workforce schedule edits serialize without invalid reservations: [(409, '{\"detail\":\"The selected employee is not available at this time. Choose another employee or time.\"}'), (200, 'committed')]",
+          "persisted roster and reservation agree after concurrent booking",
+          "workforce mutations retain actor and request correlation",
+          "audit payloads exclude passwords and salary values"
+        ],
+        "fixtures": "Owned disposable database only",
+        "existing_data_upgrade": {
+          "status": "pass",
+          "duplicate_assignments_refused_without_mutation": true,
+          "employment_and_branch_history_preserved": true,
+          "owner_document_permissions": 2,
+          "new_delegate_permissions": 0,
+          "shared_assignments_preserved": 2,
+          "upgrade_rerun": "pass"
+        }
+      },
+      "restored_schema": {
+        "database_heads": [
+          "9fc6ea0d5471"
+        ],
+        "differences": [],
+        "source_heads": [
+          "9fc6ea0d5471"
+        ],
+        "registered_tables": 86,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

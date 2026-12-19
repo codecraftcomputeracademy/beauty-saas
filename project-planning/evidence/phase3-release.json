@@ -1,0 +1,46 @@
+{
+  "scope": "phase3_financial_integrity",
+  "recorded_at": "2026-11-20T10:25:38.063347+00:00",
+  "phase_status": "engineering_acceptance_complete",
+  "local_checks": "pass",
+  "postgresql": "pass",
+  "live_database_used": false,
+  "migration": "6c93f7da214e",
+  "registered_tables": 84,
+  "backend_tests": 120,
+  "backend_warnings": 2,
+  "browser_journeys": 10,
+  "browser_api": "synthetic",
+  "production_build": "pass",
+  "schema_comparison": "pass_at_6c93f7da214e_on_latest_host_attempt",
+  "pending": [
+    "staging/live deployment of migration and matching API/frontend",
+    "salon staff acceptance and peak-hour measurements"
+  ],
+  "evidence_sha256": {
+    ".test-tmp/phase3-tests.xml": "1013fec558fe360546a9ab9a87ce71df55bf6ae987be03a9ba8a430e86108e7c",
+    "project-planning/evidence/phase3-browser.json": "923bd4fbebd9121e392342f9b7f7870840d9e9a81b187dd57634625c4419ed97",
+    "project-planning/evidence/phase3-financial.json": "26bfcaff5c0d7da7b94a927e210013410b499f849881d21aa28775215f478a64"
+  },
+  "postgresql_cases": 69,
+  "source_sha256": {
+    "backend/app/modules/billing/api/invoices.py": "89d69a356eb210bfc19300d28a813abc0b7f443c0dc38d11efe933a7bd87e54b",
+    "backend/app/modules/billing/api/financial_controls.py": "a4a33742b68de1814ddd9cf65ad6c3931605b71fa3ad42e07a8c4f602edaa8cc",
+    "backend/app/modules/billing/models/invoice.py": "692fac38d86be0d3a2a697d4ec232ef10def6c85765ed0fc9f617292460e523c",
+    "backend/app/modules/billing/models/financial_controls.py": "9e0377d709c23af0403b02ed82f95a3963b117cda09116f5b92f92ad638d4abd",
+    "backend/app/modules/billing/services/business_day.py": "4183b5eced59c6b9dbd9dd62e061abd262bdd2a08321cbfa42f4a394d3f5f827",
+    "backend/app/modules/billing/services/credit_calculations.py": "942145a33b1cbca5e0b0aa93311123947890d06d8b94dc46c8632602d3cf83d9",
+    "backend/app/modules/billing/services/reconciliation.py": "83dd598fa67701459524f88b7bcb68d71327b7bb13ca821977ab7287e44041c4",
+    "backend/app/modules/analytics/api/sales.py": "321b9025b15c48cce5b05bdbc9674046c456af53bd249830cd0a554c20d19f59",
+    "backend/app/migrations/versions/6c93f7da214e_financial_corrections_close.py": "619f28ff28e2a399ff2f4aa03f835046edece7c38f89dfd67ae974c7a5d9f294",
+    "backend/scripts/diagnostics/check_financial_integrity.py": "23ff6788897d1dbd387166a46c1dd4476e9e8e954424d8abb0450b68fcddbc30",
+    "backend/scripts/diagnostics/check_financial_controls.py": "ece2e6c64d5b3654347fe83412298d425c2698ea3529af23adc3e1e3d800c477",
+    "scripts/verify_phase3_financial_integrity.py": "33881c94837d4d8aa142c7b27c1ac8bc856bfcd4e54079afdf73cea4cc8756bd",
+    "scripts/verify_phase3_browser.cjs": "bd0fb206b4ecd3709b9a5064cc34476bbc46808329a5afc12bb6f17e5cfd6781",
+    "frontend/src/features/billing/BillingPage.tsx": "c917dd6e475f1083bc4042900aca43109e46aeadaddaba3fc468f77486f2b360",
+    "frontend/src/features/billing/FinancialControls.tsx": "4117b891a73fd6b643a0d4e63ee25d282ae965c74074040d76d6d098e2929e39",
+    "frontend/src/features/billing/useFinancialCommand.ts": "afa5e685da4a231187d687922f0f370a3d8bc7c90bb176874ebeca939d0005d6",
+    "frontend/src/features/branchOperations/BillingSettingsSection.tsx": "ccab2e573cb76e66211769ea447e424695d6d5a6d61d5bc67c41eb23bf6d101e",
+    "frontend/src/features/reports/SalesRevenuePage.tsx": "eca9629728f22758a62873879ba6c1205a250dfe7948fa4b0430fdb1933a2d54"
+  }
+}

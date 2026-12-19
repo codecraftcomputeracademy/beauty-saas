@@ -1,6 +1,5 @@
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://test-beauty.localhost:8000'
+import { API_BASE_URL } from './apiOrigin'
 
 type ApiError = {
   detail?: string | { msg?: string }[]
@@ -19,15 +18,17 @@ export class ApiRequestError extends Error {
 }
 
 type ApiOptions = Omit<RequestInit, 'body'> & {
+  baseUrl?: string
   body?: unknown
   token?: string
+  onEmployeeRevision?: (revision: string) => void
 }
 
 export async function apiRequest<T>(
   path: string,
   options: ApiOptions = {},
 ): Promise<T> {
-  const { token, body, headers, ...requestOptions } = options
+  const { token, body, headers, baseUrl = API_BASE_URL, onEmployeeRevision, ...requestOptions } = options
 
   const requestHeaders = new Headers(headers)
   requestHeaders.set('Accept', 'application/json')
@@ -46,7 +47,7 @@ export async function apiRequest<T>(
   }
 
   const response = await fetch(
-    `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`,
+    `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`,
     {
       ...requestOptions,
       headers: requestHeaders,
@@ -75,6 +76,9 @@ export async function apiRequest<T>(
 
     throw new ApiRequestError(response.status, message, data)
   }
+
+  const employeeRevision = response.headers.get("X-Employee-Revision")
+  if (employeeRevision) onEmployeeRevision?.(employeeRevision)
 
   if (response.status === 204) {
     return undefined as T
@@ -199,18 +203,17 @@ export function createEmployee(token: string, employee: EmployeeCreate) {
 export function updateEmployee(
   token: string,
   employeeId: string,
-  employee: EmployeeUpdate,
-) {
+  employee: EmployeeUpdate, review?: EmployeeReview) {
   return apiRequest<Employee>(`/employees/${employeeId}`, {
-    method: 'PATCH',
+    ...employeeReviewOptions(review), method: 'PATCH',
     token,
     body: employee,
   })
 }
 
-export function deleteEmployee(token: string, employeeId: string) {
+export function deleteEmployee(token: string, employeeId: string, review?: EmployeeReview) {
   return apiRequest<void>(`/employees/${employeeId}`, {
-    method: 'DELETE',
+    ...employeeReviewOptions(review), method: 'DELETE',
     token,
   })
 }
@@ -252,24 +255,24 @@ export function getEmployeeServices(token: string) { return apiRequest<EmployeeS
 export function getEmployeeSkills(token: string) { return apiRequest<EmployeeSkillOption[]>('/employees/lookups/skills', { token }) }
 export function getEmployeeDesignations(token: string) { return apiRequest<EmployeeDesignationOption[]>('/employees/lookups/designations', { token }) }
 export function getEmployeeBranchAssignments(token: string, id: string) { return apiRequest<EmployeeBranchAssignment[]>(`/employees/${id}/branches`, { token }) }
-export function saveEmployeeBranchAssignments(token: string, id: string, ids: string[]) { return apiRequest<EmployeeBranchAssignment[]>(`/employees/${id}/branches`, { method: 'PUT', token, body: { ids } }) }
+export function saveEmployeeBranchAssignments(token: string, id: string, ids: string[], review?: EmployeeReview) { return apiRequest<EmployeeBranchAssignment[]>(`/employees/${id}/branches`, { ...employeeReviewOptions(review), method: 'PUT', token, body: { ids } }) }
 export function getEmployeeSchedules(token: string, id: string) { return apiRequest<EmployeeSchedule[]>(`/employees/${id}/schedules`, { token }) }
-export function saveEmployeeSchedules(token: string, id: string, schedules: EmployeeSchedule[]) { return apiRequest<EmployeeSchedule[]>(`/employees/${id}/schedules`, { method: 'PUT', token, body: schedules }) }
+export function saveEmployeeSchedules(token: string, id: string, schedules: EmployeeSchedule[], review?: EmployeeReview) { return apiRequest<EmployeeSchedule[]>(`/employees/${id}/schedules`, { ...employeeReviewOptions(review), method: 'PUT', token, body: schedules }) }
 export function getEmployeeSkillAssignments(token: string, id: string) { return apiRequest<EmployeeSkillAssignment[]>(`/employees/${id}/skills`, { token }) }
-export function saveEmployeeSkillAssignments(token: string, id: string, ids: string[]) { return apiRequest<EmployeeSkillAssignment[]>(`/employees/${id}/skills`, { method: 'PUT', token, body: { ids } }) }
+export function saveEmployeeSkillAssignments(token: string, id: string, ids: string[], review?: EmployeeReview) { return apiRequest<EmployeeSkillAssignment[]>(`/employees/${id}/skills`, { ...employeeReviewOptions(review), method: 'PUT', token, body: { ids } }) }
 export function getEmployeeDesignation(token: string, id: string) { return apiRequest<EmployeeDesignationAssignment | null>(`/employees/${id}/designation`, { token }) }
-export function saveEmployeeDesignation(token: string, id: string, designation_id: string | null) { return apiRequest<EmployeeDesignationAssignment | null>(`/employees/${id}/designation`, { method: 'PUT', token, body: { designation_id } }) }
+export function saveEmployeeDesignation(token: string, id: string, designation_id: string | null, review?: EmployeeReview) { return apiRequest<EmployeeDesignationAssignment | null>(`/employees/${id}/designation`, { ...employeeReviewOptions(review), method: 'PUT', token, body: { designation_id } }) }
 export function getEmployeeServiceAssignments(token: string, id: string) { return apiRequest<EmployeeServiceAssignment[]>(`/employees/${id}/services`, { token }) }
-export function saveEmployeeServiceAssignments(token: string, id: string, assignments: { branch_id: string; service_id: string; skill_level?: string | null }[]) { return apiRequest<EmployeeServiceAssignment[]>(`/employees/${id}/services`, { method: 'PUT', token, body: assignments }) }
+export function saveEmployeeServiceAssignments(token: string, id: string, assignments: { branch_id: string; service_id: string; skill_level?: string | null }[], review?: EmployeeReview) { return apiRequest<EmployeeServiceAssignment[]>(`/employees/${id}/services`, { ...employeeReviewOptions(review), method: 'PUT', token, body: assignments }) }
 export function getEmployeeCompensation(token: string, id: string) { return apiRequest<EmployeeCompensation[]>(`/employees/${id}/compensation`, { token }) }
-export function saveEmployeeCompensation(token: string, id: string, compensation: Omit<EmployeeCompensation, 'id'>) { return apiRequest<EmployeeCompensation>(`/employees/${id}/compensation`, { method: 'PUT', token, body: compensation }) }
+export function saveEmployeeCompensation(token: string, id: string, compensation: Omit<EmployeeCompensation, 'id'>, review?: EmployeeReview) { return apiRequest<EmployeeCompensation>(`/employees/${id}/compensation`, { ...employeeReviewOptions(review), method: 'PUT', token, body: compensation }) }
 export function getEmployeeEmergencyContact(token: string, id: string) { return apiRequest<EmployeeEmergencyContact | null>(`/employees/${id}/emergency-contact`, { token }) }
-export function saveEmployeeEmergencyContact(token: string, id: string, contact: EmployeeEmergencyContact) { return apiRequest<EmployeeEmergencyContact>(`/employees/${id}/emergency-contact`, { method: 'PUT', token, body: contact }) }
+export function saveEmployeeEmergencyContact(token: string, id: string, contact: EmployeeEmergencyContact, review?: EmployeeReview) { return apiRequest<EmployeeEmergencyContact>(`/employees/${id}/emergency-contact`, { ...employeeReviewOptions(review), method: 'PUT', token, body: contact }) }
 export function getEmployeeDocuments(token: string, id: string) { return apiRequest<EmployeeDocument[]>(`/employees/${id}/documents`, { token }) }
-export function uploadEmployeeDocument(token: string, id: string, file: File, document_type: string, expires_on?: string) { const body = new FormData(); body.append('file', file); body.append('document_type', document_type); if (expires_on) body.append('expires_on', expires_on); return apiRequest<EmployeeDocument>(`/employees/${id}/documents`, { method: 'POST', token, body }) }
+export function uploadEmployeeDocument(token: string, id: string, file: File, document_type: string, expires_on?: string, review?: EmployeeReview) { const body = new FormData(); body.append('file', file); body.append('document_type', document_type); if (expires_on) body.append('expires_on', expires_on); return apiRequest<EmployeeDocument>(`/employees/${id}/documents`, { ...employeeReviewOptions(review), method: 'POST', token, body }) }
 export function downloadEmployeeDocument(token: string, id: string, documentId: string) { return apiRequest<Blob>(`/employees/${id}/documents/${documentId}/download`, { token }) }
-export function deleteEmployeeDocument(token: string, id: string, documentId: string) { return apiRequest<void>(`/employees/${id}/documents/${documentId}`, { method: 'DELETE', token }) }
-export function uploadEmployeePicture(token: string, id: string, file: File) { const body = new FormData(); body.append('picture', file); return apiRequest<{ employee_id: string; picture_file_key: string; message: string }>(`/employees/${id}/picture`, { method: 'PUT', token, body }) }
+export function deleteEmployeeDocument(token: string, id: string, documentId: string, review?: EmployeeReview) { return apiRequest<void>(`/employees/${id}/documents/${documentId}`, { ...employeeReviewOptions(review), method: 'DELETE', token }) }
+export function uploadEmployeePicture(token: string, id: string, file: File, review?: EmployeeReview) { const body = new FormData(); body.append('picture', file); return apiRequest<{ employee_id: string; picture_file_key: string; message: string }>(`/employees/${id}/picture`, { ...employeeReviewOptions(review), method: 'PUT', token, body }) }
 export function getEmployeePicture(token: string, id: string) { return apiRequest<Blob>(`/employees/${id}/picture`, { token }) }
 
 export type EmployeeUserOption = { id: string; username: string }
@@ -279,16 +282,16 @@ export type EmployeeUserAccount = { user_id: string | null; username: string | n
 export function getEmployeeUserOptions(token: string) { return apiRequest<EmployeeUserOption[]>('/employees/lookups/users', { token }) }
 export function getEmployeeRoleOptions(token: string) { return apiRequest<EmployeeRoleOption[]>('/employees/lookups/roles', { token }) }
 export function getEmployeeUserAccount(token: string, id: string) { return apiRequest<EmployeeUserAccount>(`/employees/${id}/user-account`, { token }) }
-export function saveEmployeeUserAccount(token: string, id: string, credentials: { username: string; temporary_password: string }) { return apiRequest<EmployeeUserAccount>(`/employees/${id}/user-account`, { method: 'POST', token, body: credentials }) }
-export function rehireEmployee(token: string, id: string, employment: { username: string; temporary_password: string; joined_on?: string | null; employment_type?: string | null; department?: string | null; reporting_manager_id?: string | null; probation_end_date?: string | null; confirmation_date?: string | null }) { return apiRequest<Employee>(`/employees/${id}/rehire`, { method: 'POST', token, body: employment }) }
-export function assignEmployeeRole(token: string, id: string, role_id: string, branch_id: string | null) { return apiRequest<{ id: string; role_id: string; branch_id: string | null; status: string }>(`/employees/${id}/role-assignments`, { method: 'POST', token, body: { role_id, branch_id } }) }
+export function saveEmployeeUserAccount(token: string, id: string, credentials: { username: string; temporary_password: string }, review?: EmployeeReview) { return apiRequest<EmployeeUserAccount>(`/employees/${id}/user-account`, { ...employeeReviewOptions(review), method: 'POST', token, body: credentials }) }
+export function rehireEmployee(token: string, id: string, employment: { username: string; temporary_password: string; joined_on?: string | null; employment_type?: string | null; department?: string | null; reporting_manager_id?: string | null; probation_end_date?: string | null; confirmation_date?: string | null }, review?: EmployeeReview) { return apiRequest<Employee>(`/employees/${id}/rehire`, { ...employeeReviewOptions(review), method: 'POST', token, body: employment }) }
+export function assignEmployeeRole(token: string, id: string, role_id: string, branch_id: string | null, review?: EmployeeReview) { return apiRequest<{ id: string; role_id: string; branch_id: string | null; status: string }>(`/employees/${id}/role-assignments`, { ...employeeReviewOptions(review), method: 'POST', token, body: { role_id, branch_id } }) }
 
-export function setEmployeeRoleAssignmentStatus(token: string, id: string, assignmentId: string, status: 'ACTIVE' | 'INACTIVE') { return apiRequest<{ id: string; role_id: string; branch_id: string | null; status: string }>(`/employees/${id}/role-assignments/${assignmentId}`, { method: 'PATCH', token, body: { status } }) }
+export function setEmployeeRoleAssignmentStatus(token: string, id: string, assignmentId: string, status: 'ACTIVE' | 'INACTIVE', review?: EmployeeReview) { return apiRequest<{ id: string; role_id: string; branch_id: string | null; status: string }>(`/employees/${id}/role-assignments/${assignmentId}`, { ...employeeReviewOptions(review), method: 'PATCH', token, body: { status } }) }
 
 export type EmployeeScheduleException = { id: string; branch_id: string; exception_date: string; exception_type: 'OFF' | 'WORK'; starts_at: string | null; ends_at: string | null; reason: string | null }
 export function getEmployeeScheduleExceptions(token: string, id: string) { return apiRequest<EmployeeScheduleException[]>(`/employees/${id}/schedule-exceptions`, { token }) }
-export function createEmployeeScheduleException(token: string, id: string, exception: Omit<EmployeeScheduleException, 'id'>) { return apiRequest<EmployeeScheduleException>(`/employees/${id}/schedule-exceptions`, { method: 'POST', token, body: exception }) }
-export function deleteEmployeeScheduleException(token: string, id: string, exceptionId: string) { return apiRequest<void>(`/employees/${id}/schedule-exceptions/${exceptionId}`, { method: 'DELETE', token }) }
+export function createEmployeeScheduleException(token: string, id: string, exception: Omit<EmployeeScheduleException, 'id'>, review?: EmployeeReview) { return apiRequest<EmployeeScheduleException>(`/employees/${id}/schedule-exceptions`, { ...employeeReviewOptions(review), method: 'POST', token, body: exception }) }
+export function deleteEmployeeScheduleException(token: string, id: string, exceptionId: string, review?: EmployeeReview) { return apiRequest<void>(`/employees/${id}/schedule-exceptions/${exceptionId}`, { ...employeeReviewOptions(review), method: 'DELETE', token }) }
 
 
 // Capability configuration governance (batched catalogue + governed changes).
@@ -317,7 +320,7 @@ export type ConfigCatalogItem = { id: string; code: string; name: string; descri
 export type ConfigCategory = ConfigCatalogItem & { parent_category_id?: string | null }
 export type ConfigServiceAudience = { id: string; code: string; name: string; description?: string | null; status: string }
 export type ConfigService = { id: string; category_id: string; service_audience_id: string; branch_id?: string | null; code: string; name: string; description?: string | null; duration_minutes: number; status: string }
-export type ConfigRole = { id: string; code: string; name: string; description?: string | null; status: string; role_type?: string }
+export type ConfigRole = { id: string; code: string; name: string; description?: string | null; status: string; role_type?: string; can_assign?: boolean }
 export type ConfigPermission = { id: string | null; code: string; name: string; description?: string | null; module: string; registered: boolean }
 export type ConfigBranchService = { id: string; service_id: string; service_name: string; service_code: string; price: string; duration_minutes: number | null }
 export type ConfigBranchInput = Omit<ConfigBranch, 'id' | 'status'>
@@ -343,6 +346,7 @@ export const setConfigCategoryStatus = (token: string, id: string, status: strin
 export const setConfigServiceStatus = (token: string, id: string, status: string) => apiRequest<ConfigService>(`/services/${id}/status`, { method: 'PATCH', token, body: { status } })
 export const listConfigServices = (token: string, branchId?: string) => apiRequest<ConfigService[]>(`/services${branchId ? `?branch_id=${encodeURIComponent(branchId)}` : ''}`, { token })
 export const createConfigService = (token: string, body: { category_id: string; service_audience_id?: string; branch_id?: string | null; code: string; name: string; description?: string | null; duration_minutes: number }) => apiRequest<ConfigService>('/configuration/services', { method: 'POST', token, body })
+export const listBranchAdminRoleOptions = (token: string) => apiRequest<ConfigRole[]>("/role-assignments/roles", { token })
 export const listConfigRoles = (token: string) => apiRequest<ConfigRole[]>('/configuration/roles', { token })
 export const createConfigRole = (token: string, body: ConfigCatalogInput) => apiRequest<ConfigRole>('/configuration/roles', { method: 'POST', token, body })
 export const updateConfigRole = (token: string, id: string, body: { name: string; description?: string | null }) => apiRequest<ConfigRole>(`/configuration/roles/${id}`, { method: 'PATCH', token, body })
@@ -400,16 +404,17 @@ export type Customer = {
   id: string; customer_code: string; first_name: string; last_name: string | null;
   display_name: string | null; phone: string | null; email: string | null;
   date_of_birth: string | null; gender: string | null; notes: string | null;
-  status: 'ACTIVE' | 'INACTIVE'; created_at: string; updated_at: string;
+  status: 'ACTIVE' | 'INACTIVE'; created_at: string; updated_at: string; merged_into_customer_id?: string | null;
 }
 export type CustomerInput = {
+  expected_updated_at?: string; allow_shared_contact?: boolean;
   customer_code: string; first_name: string; last_name?: string | null; display_name?: string | null;
   phone?: string | null; email?: string | null; date_of_birth?: string | null; gender?: string | null; notes?: string | null;
 }
 export const getCustomers = (token: string) => apiRequest<Customer[]>('/customers?offset=0&limit=500', { token })
 export const createCustomer = (token: string, body: CustomerInput) => apiRequest<Customer>('/customers', { method: 'POST', token, body })
 export const updateCustomer = (token: string, id: string, body: CustomerInput) => apiRequest<Customer>(`/customers/${id}`, { method: 'PATCH', token, body })
-export const setCustomerStatus = (token: string, id: string, status: 'ACTIVE' | 'INACTIVE') => apiRequest<Customer>(`/customers/${id}/status`, { method: 'PATCH', token, body: { status } })
+export const setCustomerStatus = (token: string, id: string, status: 'ACTIVE' | 'INACTIVE', expected_updated_at: string) => apiRequest<Customer>(`/customers/${id}/status`, { method: 'PATCH', token, body: { status, expected_updated_at } })
 
 export type AppointmentServiceStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'SKIPPED'
 export type AppointmentServiceLine = {
@@ -427,6 +432,7 @@ export type Appointment = {
 }
 export type AppointmentServiceInput = { branch_service_id: string; employee_ids?: string[]; resource_ids?: string[] }
 export type AppointmentResource = { id: string; code: string; name: string; resource_type: string }
+export type AppointmentStaff = { id: string; first_name: string; last_name: string | null; display_name: string | null; status: string }
 export type AppointmentCreateInput = { branch_id: string; customer_id: string; scheduled_start: string; services: AppointmentServiceInput[]; notes?: string | null; booking_source?: string }
 export type AppointmentContext = { default_branch_id: string | null; branch_selection_required: boolean; can_manage_organization_settings: boolean; branches: { id: string; name: string; timezone?: string }[] }
 export type WalkIn = { id: string; branch_id: string; branch_name: string; customer_id: string; customer_name: string; queue_number: number; status: 'WAITING' | 'ASSIGNED' | 'IN_SERVICE' | 'CONVERTED' | 'COMPLETED' | 'CANCELLED'; priority: number; arrived_at: string; notes: string | null; appointment_id: string | null; appointment: Appointment | null }
@@ -439,6 +445,7 @@ export const updateAppointmentServiceStatus = (token: string, appointmentId: str
 export const assignAppointmentServiceEmployees = (token: string, appointmentId: string, serviceId: string, employee_ids: string[]) => apiRequest<Appointment>(`/appointments/${appointmentId}/services/${serviceId}/employees`, { method: 'PUT', token, body: { employee_ids } })
 export const assignAppointmentServiceResources = (token: string, appointmentId: string, serviceId: string, resource_ids: string[]) => apiRequest<Appointment>(`/appointments/${appointmentId}/services/${serviceId}/resources`, { method: 'PUT', token, body: { resource_ids } })
 export const getAppointmentResources = (token: string, branchId: string) => apiRequest<AppointmentResource[]>(`/appointment-resources?branch_id=${encodeURIComponent(branchId)}`, { token })
+export const getAppointmentStaff = (token: string, branchId: string, date?: string) => apiRequest<AppointmentStaff[]>(`/appointment-staff?branch_id=${encodeURIComponent(branchId)}${date ? `&on_date=${encodeURIComponent(date)}` : ""}`, { token })
 export type AppointmentBranchService = { id: string; service_name: string; service_audience: string; price: string; duration_minutes: number | null }
 export const getAppointmentServices = (token: string, branchId: string) => apiRequest<AppointmentBranchService[]>(`/appointment-services?branch_id=${encodeURIComponent(branchId)}`, { token })
 export const closeAppointment = (token: string, id: string) => apiRequest<Appointment>(`/appointments/${id}/close`, { method: 'PATCH', token })
@@ -450,3 +457,21 @@ export const updateWalkIn = (token: string, id: string, status: WalkIn['status']
 export const convertWalkIn = (token: string, id: string, scheduled_start: string) => apiRequest<unknown>(`/walk-ins/${id}/convert`, { method: 'POST', token, body: { scheduled_start } })
 export const getAppointmentSettings = (token: string, branchId?: string) => apiRequest<AppointmentSettingsResponse>(`/appointment-settings${branchId ? `?branch_id=${encodeURIComponent(branchId)}` : ''}`, { token })
 export const saveAppointmentSettings = (token: string, settings: Record<string, unknown>, branchId?: string) => apiRequest<AppointmentSettingsResponse>('/appointment-settings', { method: 'PUT', token, body: { branch_id: branchId || null, settings } })
+
+export type EmployeeReview = { revision: string; onUpdated?: (revision: string) => void }
+function employeeReviewOptions(review?: EmployeeReview) {
+  return { headers: review ? { "If-Match": review.revision } : undefined, onEmployeeRevision: review?.onUpdated }
+}
+export const getEmployee = (token: string, id: string) => apiRequest<Employee>('/employees/' + id, { token })
+export type WorkforceHistory = {
+  updated_at: string; open_work_total: number;
+  employment_records: {id: string; started_on: string; ended_on: string | null; status: string; department: string | null; employment_type: string | null}[];
+  branch_history: {id: string; branch_name: string; from_date: string; to_date: string | null; status: string}[];
+  open_work: {appointment_id: string; branch_name: string; branch_timezone: string; scheduled_start: string; status: string}[];
+  events: {id: string; action: string; created_at: string; section: string; request_id: string}[];
+}
+export const getWorkforceHistory = (token: string, id: string) => apiRequest<WorkforceHistory>('/employees/' + id + '/history', { token })
+export const getEmployeeDirectory = (token: string, search: string, offset: number, status: string) =>
+  apiRequest<{items: Employee[]; total: number}>('/employees/directory?' + new URLSearchParams({search, offset: String(offset), limit: '25', ...(status ? {status} : {})}), {token})
+
+export const getEmployeeWorkspaceOptions = (token: string) => apiRequest<{compensation_available: boolean}>('/employees/lookups/workspace', {token})

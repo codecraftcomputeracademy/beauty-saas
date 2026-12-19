@@ -11,8 +11,9 @@ from app.models.base import Base
 class EmployeeUserLink(Base):
     __tablename__ = "employee_user_links"
     __table_args__ = (
-        ForeignKeyConstraint(["employee_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_employee_user_links_employee_org"),
-        ForeignKeyConstraint(["user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_employee_user_links_user_org"),
+        ForeignKeyConstraint(["employee_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_employee_user_links_employee_org", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_employee_user_links_user_org", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["created_by_user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_employee_user_links_created_by_org"),
         Index("uq_employee_user_links_current_employee", "organization_id", "employee_id", unique=True, postgresql_where=text("ended_at IS NULL")),
         Index("uq_employee_user_links_current_user", "organization_id", "user_id", unique=True, postgresql_where=text("ended_at IS NULL")),
     )

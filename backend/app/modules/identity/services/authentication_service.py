@@ -1,4 +1,10 @@
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
+from secrets import token_urlsafe
+from app.core.config import settings
+from app.core.security import hash_password
+from app.modules.identity.models.security_session import UserSession
+from app.modules.authorization.services.administration_policy import audit_access_change
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,6 +14,9 @@ from app.modules.identity.schemas.authentication import AuthenticationResult
 from app.modules.organization.services.organization_service import (
     OrganizationService,
 )
+
+
+_dummy_hash = hash_password(token_urlsafe(32))
 
 
 class AuthenticationError(Exception):
@@ -30,33 +39,21 @@ class AuthenticationService:
             hostname
         )
 
-        if organization is None:
-            raise AuthenticationError("Authentication failed")
-
-        if organization.status != "ACTIVE":
-            raise AuthenticationError("Authentication failed")
-
-        if organization.validity_until < date.today():
-            raise AuthenticationError("Authentication failed")
-
-        user = await self.user_repository.get_by_username(
-            organization_id=organization.id,
-            username=username,
-        )
-
-        if user is None:
-            raise AuthenticationError("Authentication failed")
-
-        if user.status != "ACTIVE":
-            raise AuthenticationError("Authentication failed")
-
-        if not verify_password(password, user.password_hash):
+        user = None
+        if organization and organization.status == "ACTIVE" and organization.validity_until >= date.today():
+            user = await self.user_repository.get_by_username(organization.id, username, lock=True)
+        candidate_hash = user.password_hash if user and user.status == "ACTIVE" else _dummy_hash
+        if not verify_password(password, candidate_hash) or user is None or user.status != "ACTIVE":
             raise AuthenticationError("Authentication failed")
 
         await self.user_repository.update_last_login_at(user)
 
-        access_token = create_access_token(user.id)
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_access_token_expire_minutes)
+        session_id = uuid4()
+        self.session.add(UserSession(id=session_id, user_id=user.id, organization_id=organization.id, expires_at=expires_at))
+        access_token = create_access_token(user.id, organization.id, session_id, expires_at)
 
+        audit_access_change(self.session, organization.id, user.id, "SESSION_STARTED", user.id)
         await self.session.commit()
 
         return AuthenticationResult(

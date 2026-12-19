@@ -50,7 +50,7 @@
 .sign-out-button:hover { color: white; background: #ffffff12; }
 .sign-out-button span:first-child { font-size: 17px; }
 .app-main-column { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-.app-topbar { min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 34px; background: #fff; border-bottom: 1px solid var(--shell-border); }
+.app-topbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 34px; background: #fff; border-bottom: 1px solid var(--shell-border); }
 .topbar-heading { min-width: 0; }
 .breadcrumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #9299aa; font-size: 10px; }
 .breadcrumbs span:first-child { color: #6e59c6; font-weight: 700; }
@@ -84,8 +84,8 @@
 }
 @media (max-width: 760px) {
   .app-shell { display: block; }
-  .app-sidebar, .app-sidebar--collapsed { position: fixed; inset: 0 auto 0 0; width: min(300px, 88vw); height: 100dvh; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 15px 0 40px #11112d25; }
-  .app-sidebar--mobile-open { transform: translateX(0); }
+  .app-sidebar, .app-sidebar--collapsed { position: fixed; inset: 0 auto 0 0; width: min(300px, 88vw); height: 100dvh; visibility: hidden; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 15px 0 40px #11112d25; }
+  .app-sidebar--mobile-open { visibility: visible; transform: translateX(0); }
   .app-sidebar--collapsed .sidebar-brand { justify-content: flex-start; flex-wrap: nowrap; }
   .app-sidebar--collapsed .brand-copy, .app-sidebar--collapsed .sidebar-section-label { display: flex; }
   .app-sidebar--collapsed .nav-group-toggle { justify-content: flex-start; padding-inline: 10px; }
@@ -94,7 +94,7 @@
   .app-sidebar--collapsed .sidebar-footer-note { display: flex; }
   .app-sidebar--collapsed .sign-out-button { justify-content: flex-start; padding-inline: 11px; }
   .mobile-nav-backdrop { display: block; position: fixed; z-index: 25; inset: 0; width: 100%; border: 0; background: #0f1024a8; }
-  .app-topbar { min-height: 104px; padding: 18px 16px; align-items: flex-start; }
+  .app-topbar { min-height: 72px; padding: 14px 16px; align-items: flex-start; }
   .topbar-heading { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
   .mobile-menu-button { display: block; grid-row: 1 / span 3; }
   .breadcrumbs { margin-bottom: 4px; }

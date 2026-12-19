@@ -2,7 +2,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +15,9 @@ from app.modules.inventory.models import (
     Product, PurchaseOrder, PurchaseOrderLine, Supplier, SupplierReturn, SupplierReturnLine,
 )
 from app.modules.organization.models.branch import Branch
-from app.modules.scheduling.api.appointment_permissions import accessible_branch_ids, ensure_branch_permission
+from app.modules.authorization.branch_permissions import accessible_branch_ids, ensure_branch_permission
+
+from app.modules.inventory.services.commands import begin_command, finish_command, checked_quantity, check_version, audit
 
 router = APIRouter(prefix="/inventory", tags=["Inventory Procurement"])
 
@@ -30,6 +32,7 @@ class SupplierInput(BaseModel):
 
 
 class SupplierUpdate(BaseModel):
+    expected_updated_at: AwareDatetime
     model_config = ConfigDict(str_strip_whitespace=True)
     supplier_code: str | None = Field(default=None, min_length=1, max_length=50)
     name: str | None = Field(default=None, min_length=1, max_length=180)
@@ -40,8 +43,11 @@ class SupplierUpdate(BaseModel):
 
     @model_validator(mode="after")
     def require_changes(self):
-        if not self.model_fields_set:
+        if not self.model_fields_set - {"expected_updated_at"}:
             raise ValueError("Provide at least one supplier field to update")
+        for key in ("supplier_code", "name", "status"):
+            if key in self.model_fields_set and getattr(self, key) is None:
+                raise ValueError(f"{key} cannot be null")
         return self
 
 
@@ -51,6 +57,7 @@ class PurchaseOrderLineInput(BaseModel):
 
 
 class PurchaseOrderInput(BaseModel):
+    idempotency_key: UUID
     model_config = ConfigDict(str_strip_whitespace=True)
     branch_id: UUID
     supplier_id: UUID
@@ -66,6 +73,7 @@ class PurchaseOrderInput(BaseModel):
 
 
 class PurchaseOrderUpdate(BaseModel):
+    expected_updated_at: AwareDatetime
     model_config = ConfigDict(str_strip_whitespace=True)
     supplier_id: UUID | None = None
     order_number: str | None = Field(default=None, min_length=1, max_length=50)
@@ -73,8 +81,11 @@ class PurchaseOrderUpdate(BaseModel):
 
     @model_validator(mode="after")
     def validate_update(self):
-        if not self.model_fields_set:
+        if not self.model_fields_set - {"expected_updated_at"}:
             raise ValueError("Provide at least one purchase order field to update")
+        for key in ("supplier_id", "order_number", "lines"):
+            if key in self.model_fields_set and getattr(self, key) is None:
+                raise ValueError(f"{key} cannot be null")
         if self.lines is not None and len({line.product_id for line in self.lines}) != len(self.lines):
             raise ValueError("Each product can appear only once on a purchase order")
         return self
@@ -119,30 +130,44 @@ class SupplierReturnInput(BaseModel):
         return self
 
 
+class OrderCloseInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    expected_updated_at: AwareDatetime
+    idempotency_key: UUID
+    reason: str = Field(min_length=1, max_length=250)
+
+
 def _supplier_out(row: Supplier) -> dict:
-    return {"id": str(row.id), "supplier_code": row.supplier_code, "name": row.name, "contact_name": row.contact_name, "email": row.email, "phone": row.phone, "status": row.status}
+    return {"id": str(row.id), "supplier_code": row.supplier_code, "name": row.name, "contact_name": row.contact_name, "email": row.email, "phone": row.phone, "status": row.status, "updated_at": row.updated_at.isoformat()}
+
+
+async def _purchase_orders_out(session: AsyncSession, orders: list[PurchaseOrder]) -> list[dict]:
+    if not orders:
+        return []
+    organization_id, ids = orders[0].organization_id, [order.id for order in orders]
+    rows = (await session.execute(select(PurchaseOrderLine, Product.name, Product.product_code, Product.unit_of_measure)
+        .join(Product, (Product.id == PurchaseOrderLine.product_id) & (Product.organization_id == PurchaseOrderLine.organization_id))
+        .where(PurchaseOrderLine.purchase_order_id.in_(ids), PurchaseOrderLine.organization_id == organization_id)
+        .order_by(Product.name, PurchaseOrderLine.id))).all()
+    returned = dict((await session.execute(select(SupplierReturnLine.purchase_order_line_id, func.sum(SupplierReturnLine.quantity))
+        .where(SupplierReturnLine.purchase_order_id.in_(ids), SupplierReturnLine.organization_id == organization_id)
+        .group_by(SupplierReturnLine.purchase_order_line_id))).all())
+    by_order = {}
+    for line, name, code, uom in rows:
+        by_order.setdefault(line.purchase_order_id, []).append({
+            "id":str(line.id), "product_id":str(line.product_id), "product_name":name, "product_code":code, "unit_of_measure":uom,
+            "ordered_quantity":str(line.ordered_quantity), "received_quantity":str(line.received_quantity),
+            "remaining_quantity":str(line.ordered_quantity-line.received_quantity),
+            "returnable_quantity":str(line.received_quantity-returned.get(line.id,Decimal("0"))),
+        })
+    return [{"id":str(order.id), "branch_id":str(order.branch_id), "supplier_id":str(order.supplier_id),
+        "supplier_name":order.supplier_name_snapshot, "order_number":order.order_number, "status":order.status,
+        "created_at":order.created_at.isoformat(), "updated_at":order.updated_at.isoformat(), "close_reason":order.close_reason,
+        "lines":by_order.get(order.id,[])} for order in orders]
 
 
 async def _purchase_order_out(session: AsyncSession, order: PurchaseOrder) -> dict:
-    rows = (await session.execute(
-        select(PurchaseOrderLine, Product.name, Product.product_code, Product.unit_of_measure)
-        .join(Product, (Product.id == PurchaseOrderLine.product_id) & (Product.organization_id == PurchaseOrderLine.organization_id))
-        .where(PurchaseOrderLine.purchase_order_id == order.id, PurchaseOrderLine.organization_id == order.organization_id)
-        .order_by(Product.name)
-    )).all()
-    returned_rows = (await session.execute(select(
-        SupplierReturnLine.purchase_order_line_id, func.sum(SupplierReturnLine.quantity),
-    ).where(
-        SupplierReturnLine.purchase_order_id == order.id,
-        SupplierReturnLine.organization_id == order.organization_id,
-    ).group_by(SupplierReturnLine.purchase_order_line_id))).all()
-    returned_by_line = {line_id: quantity for line_id, quantity in returned_rows}
-    return {
-        "id": str(order.id), "branch_id": str(order.branch_id), "supplier_id": str(order.supplier_id),
-        "supplier_name": order.supplier_name_snapshot, "order_number": order.order_number, "status": order.status,
-        "created_at": order.created_at.isoformat(),
-        "lines": [{"id": str(line.id), "product_id": str(line.product_id), "product_name": name, "product_code": code, "unit_of_measure": uom, "ordered_quantity": str(line.ordered_quantity), "received_quantity": str(line.received_quantity), "remaining_quantity": str(line.ordered_quantity - line.received_quantity), "returnable_quantity": str(line.received_quantity - returned_by_line.get(line.id, Decimal("0")))} for line, name, code, uom in rows],
-    }
+    return (await _purchase_orders_out(session,[order]))[0]
 
 
 @router.get("/suppliers", dependencies=[Depends(require_permission("SUPPLIER_VIEW"))])
@@ -159,6 +184,8 @@ async def create_supplier(request: SupplierInput, current: CurrentUserContext = 
     )
     session.add(row)
     try:
+        await session.flush()
+        audit(session, current, None, "SUPPLIER_CREATED", row.id)
         await session.commit()
         await session.refresh(row)
     except IntegrityError as exc:
@@ -174,13 +201,16 @@ async def update_supplier(supplier_id: UUID, request: SupplierUpdate, current: C
     ).with_for_update())).scalar_one_or_none()
     if row is None:
         raise HTTPException(status_code=404, detail="Supplier not found")
-    values = request.model_dump(exclude_unset=True)
+    check_version(row, request.expected_updated_at)
+    values = request.model_dump(exclude_unset=True, exclude={"expected_updated_at"})
     if "supplier_code" in values and values["supplier_code"] is not None:
         values["supplier_code"] = values["supplier_code"].upper()
     for key, value in values.items():
         if key in {"contact_name", "email", "phone"} and value == "":
             value = None
         setattr(row, key, value)
+    row.updated_at = func.clock_timestamp()
+    audit(session, current, None, "SUPPLIER_UPDATED", row.id)
     try:
         await session.commit()
         await session.refresh(row)
@@ -191,17 +221,20 @@ async def update_supplier(supplier_id: UUID, request: SupplierUpdate, current: C
 
 
 @router.get("/purchase-orders")
-async def list_purchase_orders(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_purchase_orders(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), offset: int = Query(default=0, ge=0), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "PURCHASE_ORDER_VIEW", branch_id)
     orders = (await session.execute(select(PurchaseOrder).where(
         PurchaseOrder.organization_id == current.organization_id, PurchaseOrder.branch_id == branch_id,
-    ).order_by(PurchaseOrder.created_at.desc()).limit(limit))).scalars().all()
-    return [await _purchase_order_out(session, order) for order in orders]
+    ).order_by(PurchaseOrder.created_at.desc(), PurchaseOrder.id).offset(offset).limit(limit))).scalars().all()
+    return await _purchase_orders_out(session, orders)
 
 
 @router.post("/purchase-orders", status_code=status.HTTP_201_CREATED)
 async def create_purchase_order(request: PurchaseOrderInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "PURCHASE_ORDER_CREATE", request.branch_id)
+    digest, replay = await begin_command(session, current, request.branch_id, request, "ORDER_CREATED", request.branch_id)
+    if replay is not None:
+        return replay
     branch = (await session.execute(select(Branch).where(
         Branch.id == request.branch_id, Branch.organization_id == current.organization_id, Branch.status == "ACTIVE",
     ))).scalar_one_or_none()
@@ -225,17 +258,19 @@ async def create_purchase_order(request: PurchaseOrderInput, current: CurrentUse
         created_by_user_id=current.user_id,
     )
     session.add(order)
+    await session.flush()
     session.add_all([PurchaseOrderLine(
         id=uuid4(), organization_id=current.organization_id, purchase_order_id=order.id,
         product_id=line.product_id, ordered_quantity=line.ordered_quantity, received_quantity=Decimal("0"),
     ) for line in request.lines])
     try:
-        await session.commit()
-        await session.refresh(order)
+        await session.flush()
+        result = await _purchase_order_out(session, order)
+        await finish_command(session, current, request.branch_id, request, "ORDER_CREATED", digest, result, order.id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="Purchase order number already exists") from exc
-    return await _purchase_order_out(session, order)
+    return result
 
 
 @router.patch("/purchase-orders/{purchase_order_id}")
@@ -246,6 +281,7 @@ async def update_purchase_order(purchase_order_id: UUID, request: PurchaseOrderU
     if order is None:
         raise HTTPException(status_code=404, detail="Purchase order not found")
     await ensure_branch_permission(session, current, "PURCHASE_ORDER_UPDATE", order.branch_id)
+    check_version(order, request.expected_updated_at)
     if order.status != "ORDERED":
         raise HTTPException(status_code=409, detail="Only an unreceived purchase order can be edited")
     existing_lines = (await session.execute(select(PurchaseOrderLine).where(
@@ -255,7 +291,7 @@ async def update_purchase_order(purchase_order_id: UUID, request: PurchaseOrderU
     if any(line.received_quantity > 0 for line in existing_lines):
         raise HTTPException(status_code=409, detail="A purchase order with received quantities cannot be edited")
 
-    values = request.model_dump(exclude_unset=True)
+    values = request.model_dump(exclude_unset=True, exclude={"expected_updated_at"})
     supplier_id = values.get("supplier_id", order.supplier_id)
     supplier = None
     if "supplier_id" in values and supplier_id != order.supplier_id:
@@ -285,6 +321,8 @@ async def update_purchase_order(purchase_order_id: UUID, request: PurchaseOrderU
         order.supplier_name_snapshot = supplier.name
     if values.get("order_number") is not None:
         order.order_number = values["order_number"].upper()
+    order.updated_at = func.clock_timestamp()
+    audit(session, current, order.branch_id, "ORDER_UPDATED", order.id)
     try:
         await session.commit()
         await session.refresh(order)
@@ -295,24 +333,24 @@ async def update_purchase_order(purchase_order_id: UUID, request: PurchaseOrderU
 
 
 @router.post("/purchase-orders/{purchase_order_id}/cancel")
-async def cancel_purchase_order(purchase_order_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
-    order = (await session.execute(select(PurchaseOrder).where(
-        PurchaseOrder.id == purchase_order_id, PurchaseOrder.organization_id == current.organization_id,
-    ).with_for_update())).scalar_one_or_none()
+async def cancel_purchase_order(purchase_order_id: UUID, request: OrderCloseInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    order = (await session.execute(select(PurchaseOrder).where(PurchaseOrder.id == purchase_order_id,
+        PurchaseOrder.organization_id == current.organization_id))).scalar_one_or_none()
     if order is None:
-        raise HTTPException(status_code=404, detail="Purchase order not found")
+        raise HTTPException(404, "Purchase order not found")
     await ensure_branch_permission(session, current, "PURCHASE_ORDER_CANCEL", order.branch_id)
-    if order.status == "CANCELLED":
-        return {"id": str(order.id), "status": order.status}
-    lines = (await session.execute(select(PurchaseOrderLine).where(
-        PurchaseOrderLine.purchase_order_id == order.id,
-        PurchaseOrderLine.organization_id == current.organization_id,
-    ))).scalars().all()
-    if order.status != "ORDERED" or any(line.received_quantity > 0 for line in lines):
-        raise HTTPException(status_code=409, detail="Only an unreceived purchase order can be cancelled")
-    order.status = "CANCELLED"
-    await session.commit()
-    return {"id": str(order.id), "status": order.status}
+    digest, replay = await begin_command(session, current, order.branch_id, request, "ORDER_CLOSED", order.id)
+    if replay is not None:
+        return replay
+    await session.refresh(order, with_for_update=True)
+    check_version(order, request.expected_updated_at)
+    if order.status not in {"ORDERED", "PARTIALLY_RECEIVED"}:
+        raise HTTPException(409, "Only an open purchase order can be closed.")
+    order.status = "CLOSED" if order.status == "PARTIALLY_RECEIVED" else "CANCELLED"
+    order.close_reason = request.reason
+    order.updated_at = func.clock_timestamp()
+    result = {"id": str(order.id), "status": order.status}
+    return await finish_command(session, current, order.branch_id, request, "ORDER_CLOSED", digest, result, order.id)
 
 
 @router.post("/purchase-orders/{purchase_order_id}/receipts", status_code=status.HTTP_201_CREATED)
@@ -323,9 +361,10 @@ async def receive_purchase_order(purchase_order_id: UUID, request: GoodsReceiptI
     if order is None:
         raise HTTPException(status_code=404, detail="Purchase order not found")
     await ensure_branch_permission(session, current, "PURCHASE_ORDER_RECEIVE", order.branch_id)
-    order = (await session.execute(select(PurchaseOrder).where(
-        PurchaseOrder.id == purchase_order_id, PurchaseOrder.organization_id == current.organization_id,
-    ).with_for_update())).scalar_one()
+    digest, replay = await begin_command(session, current, order.branch_id, request, "GOODS_RECEIVED", order.id)
+    if replay is not None:
+        return replay
+    await session.refresh(order, with_for_update=True)
     lock_key = request.idempotency_key.int & ((1 << 63) - 1)
     await session.execute(select(func.pg_advisory_xact_lock(lock_key)))
     existing = (await session.execute(select(GoodsReceipt).where(
@@ -345,7 +384,7 @@ async def receive_purchase_order(purchase_order_id: UUID, request: GoodsReceiptI
             raise HTTPException(status_code=409, detail="Idempotency key was already used for a different goods receipt")
         return {"id": str(replay_id), "idempotent_replay": True}
 
-    if order.status in {"RECEIVED", "CANCELLED"}:
+    if order.status in {"RECEIVED", "CANCELLED", "CLOSED"}:
         raise HTTPException(status_code=409, detail=f"Purchase order is {order.status.lower()}")
 
     line_ids = [line.purchase_order_line_id for line in request.lines]
@@ -368,6 +407,7 @@ async def receive_purchase_order(purchase_order_id: UUID, request: GoodsReceiptI
         idempotency_key=request.idempotency_key, received_by_user_id=current.user_id,
     )
     session.add(receipt)
+    await session.flush()
     balances: dict[UUID, BranchProductBalance] = {}
     product_lines = sorted((by_id[line_id] for line_id in requested), key=lambda line: line.product_id.hex)
     for line in product_lines:
@@ -385,6 +425,7 @@ async def receive_purchase_order(purchase_order_id: UUID, request: GoodsReceiptI
         line = by_id[line_id]
         balance = balances[line.product_id]
         after = balance.quantity_on_hand + quantity
+        checked_quantity(after)
         balance.quantity_on_hand = after
         line.received_quantity += quantity
         session.add(GoodsReceiptLine(
@@ -402,14 +443,16 @@ async def receive_purchase_order(purchase_order_id: UUID, request: GoodsReceiptI
     all_lines = (await session.execute(select(PurchaseOrderLine).where(
         PurchaseOrderLine.purchase_order_id == order.id, PurchaseOrderLine.organization_id == current.organization_id,
     ))).scalars().all()
+    order.updated_at = func.clock_timestamp()
     fully_received = all(line.received_quantity == line.ordered_quantity for line in all_lines)
     order.status = "RECEIVED" if fully_received else "PARTIALLY_RECEIVED"
+    result = {"id": str(receipt_id), "purchase_order_status": order.status, "idempotent_replay": False}
     try:
-        await session.commit()
+        await finish_command(session, current, order.branch_id, request, "GOODS_RECEIVED", digest, result, receipt_id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting receipt was recorded; refresh and retry") from exc
-    return {"id": str(receipt_id), "purchase_order_status": order.status, "idempotent_replay": False}
+    return result
 
 
 @router.get("/purchase-orders/{purchase_order_id}/returns")
@@ -442,7 +485,7 @@ async def list_supplier_returns(purchase_order_id: UUID, current: CurrentUserCon
 
 
 @router.get("/supplier-returns")
-async def list_branch_supplier_returns(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_branch_supplier_returns(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), offset: int = Query(default=0, ge=0), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "SUPPLIER_RETURN_VIEW", branch_id)
     rows = (await session.execute(select(
         SupplierReturn, PurchaseOrder.order_number, PurchaseOrder.supplier_name_snapshot,
@@ -452,7 +495,7 @@ async def list_branch_supplier_returns(branch_id: UUID, limit: int = Query(defau
     ).where(
         SupplierReturn.organization_id == current.organization_id,
         SupplierReturn.branch_id == branch_id,
-    ).order_by(SupplierReturn.returned_at.desc()).limit(limit))).all()
+    ).order_by(SupplierReturn.returned_at.desc(), SupplierReturn.id).offset(offset).limit(limit))).all()
     return_ids = [row.id for row, _, _ in rows]
     line_rows = []
     if return_ids:
@@ -487,10 +530,14 @@ async def list_branch_supplier_returns(branch_id: UUID, limit: int = Query(defau
 async def create_supplier_return(purchase_order_id: UUID, request: SupplierReturnInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     order = (await session.execute(select(PurchaseOrder).where(
         PurchaseOrder.id == purchase_order_id, PurchaseOrder.organization_id == current.organization_id,
-    ).with_for_update())).scalar_one_or_none()
+    ))).scalar_one_or_none()
     if order is None:
         raise HTTPException(status_code=404, detail="Purchase order not found")
     await ensure_branch_permission(session, current, "SUPPLIER_RETURN_CREATE", order.branch_id)
+    digest, replay = await begin_command(session, current, order.branch_id, request, "SUPPLIER_RETURNED", order.id)
+    if replay is not None:
+        return replay
+    await session.refresh(order, with_for_update=True)
 
     lock_key = request.idempotency_key.int & ((1 << 63) - 1)
     await session.execute(select(func.pg_advisory_xact_lock(lock_key)))
@@ -555,10 +602,12 @@ async def create_supplier_return(purchase_order_id: UUID, request: SupplierRetur
         idempotency_key=request.idempotency_key, returned_by_user_id=current.user_id,
     )
     session.add(supplier_return)
+    await session.flush()
     for line_id, quantity in requested.items():
         line = by_id[line_id]
         balance = balances[line.product_id]
         after = balance.quantity_on_hand - quantity
+        checked_quantity(after)
         balance.quantity_on_hand = after
         session.add(SupplierReturnLine(
             id=uuid4(), organization_id=current.organization_id, return_id=return_id,
@@ -570,9 +619,32 @@ async def create_supplier_return(purchase_order_id: UUID, request: SupplierRetur
             reason=f"Supplier return: {request.reason}"[:250], reference=f"SUPPLIER_RETURN:{return_id}",
             idempotency_key=uuid5(request.idempotency_key, f"supplier-return:{line.id}"), actor_user_id=current.user_id,
         ))
+    result = {"id": str(return_id), "idempotent_replay": False}
     try:
-        await session.commit()
+        await finish_command(session, current, order.branch_id, request, "SUPPLIER_RETURNED", digest, result, return_id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting supplier return was recorded; refresh and retry") from exc
-    return {"id": str(return_id), "idempotent_replay": False}
+    return result
+
+@router.get("/purchase-orders/{purchase_order_id}/receipts")
+async def purchase_order_receipts(purchase_order_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    order = await session.scalar(select(PurchaseOrder).where(
+        PurchaseOrder.id == purchase_order_id, PurchaseOrder.organization_id == current.organization_id))
+    if order is None:
+        raise HTTPException(404, "Purchase order not found")
+    await ensure_branch_permission(session, current, "PURCHASE_ORDER_VIEW", order.branch_id)
+    headers = (await session.scalars(select(GoodsReceipt).where(
+        GoodsReceipt.purchase_order_id == order.id, GoodsReceipt.organization_id == current.organization_id)
+        .order_by(GoodsReceipt.received_at, GoodsReceipt.id))).all()
+    lines = (await session.execute(select(GoodsReceiptLine.receipt_id, GoodsReceiptLine.purchase_order_line_id,
+        GoodsReceiptLine.quantity, Product.name).join(PurchaseOrderLine,
+            (PurchaseOrderLine.id == GoodsReceiptLine.purchase_order_line_id) &
+            (PurchaseOrderLine.organization_id == GoodsReceiptLine.organization_id))
+        .join(Product, (Product.id == PurchaseOrderLine.product_id) & (Product.organization_id == PurchaseOrderLine.organization_id))
+        .where(GoodsReceiptLine.organization_id == current.organization_id, GoodsReceiptLine.purchase_order_id == order.id))).all()
+    by_header = {}
+    for rid, lid, quantity, name in lines:
+        by_header.setdefault(rid, []).append({"purchase_order_line_id":str(lid),"product_name":name,"quantity":str(quantity)})
+    return [{"id":str(row.id),"receipt_number":row.receipt_number,"received_at":row.received_at.isoformat(),
+        "lines":by_header.get(row.id,[])} for row in headers]

@@ -1,0 +1,73 @@
+{
+  "scope": "phase4_dashboard",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-ba17dbd5e63c4ca594168e2eacd1024b",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "6c93f7da214e"
+        ],
+        "differences": [],
+        "source_heads": [
+          "6c93f7da214e"
+        ],
+        "registered_tables": 84,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases_passed": 28,
+        "cases": [
+          "branch day respects DST rather than fixed 24 hours",
+          "GET /dashboard/context status 200",
+          "context excludes unassigned and foreign branches",
+          "context retains distinct branch currencies",
+          "GET /dashboard/operations status 200",
+          "exact totals exceed list cap and exclude boundary drafts cancellations and no-shows",
+          "linked walk-in counted once as canonical visit",
+          "current queue includes earlier arrivals deduplicates links and excludes stale in-service entry",
+          "bounded work list has independent exact total",
+          "active service precedes unarrived bookings",
+          "unbillable completed visit is not offered checkout",
+          "GET /dashboard/finance status 200",
+          "own-currency sales subtract current-date credits of earlier sales",
+          "older outstanding debt includes credits",
+          "oldest debt drilldown retains invoice identity",
+          "GET /reports/sales-revenue status 200",
+          "dashboard finance matches governed report exactly",
+          "GET /appointments status 200",
+          "visit handoff works beyond list cap",
+          "GET /dashboard/operations status 403",
+          "GET /dashboard/finance status 403",
+          "GET /dashboard/operations status 403",
+          "GET /dashboard/finance status 403",
+          "GET /dashboard/operations status 200",
+          "GET /dashboard/finance status 403",
+          "GET /dashboard/finance status 200",
+          "GET /dashboard/operations status 403",
+          "GET /dashboard/finance status 422"
+        ],
+        "fixtures": "Synthetic tenants committed only inside owned disposable database"
+      },
+      "restored_schema": {
+        "database_heads": [
+          "6c93f7da214e"
+        ],
+        "differences": [],
+        "source_heads": [
+          "6c93f7da214e"
+        ],
+        "registered_tables": 84,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

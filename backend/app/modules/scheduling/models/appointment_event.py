@@ -3,6 +3,7 @@ from enum import Enum
 from uuid import uuid4
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     Enum as SQLEnum,
     ForeignKeyConstraint,
@@ -33,6 +34,9 @@ class AppointmentEvent(Base):
     __tablename__ = "appointment_events"
 
     __table_args__ = (
+        ForeignKeyConstraint(["created_by_customer_account_id", "organization_id"],
+            ["customer_portal_accounts.id", "customer_portal_accounts.organization_id"], name="fk_appointment_event_customer_actor"),
+        CheckConstraint("created_by_user_id IS NULL OR created_by_customer_account_id IS NULL", name="ck_appointment_event_actor"),
         ForeignKeyConstraint(
             ["appointment_id", "organization_id"],
             [
@@ -100,6 +104,8 @@ class AppointmentEvent(Base):
         Text,
         nullable=True,
     )
+
+    created_by_customer_account_id: Mapped[UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

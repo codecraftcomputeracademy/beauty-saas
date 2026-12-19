@@ -1,5 +1,10 @@
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import select, func
+from app.modules.authorization.services.administration_policy import audit_access_change, lock_access_management
+from app.modules.authorization.services.authorization_service import AuthorizationService
+from app.modules.authorization.models.role_assignment import RoleAssignment
+from app.modules.authorization.models.role_permission import RolePermission
+from app.modules.authorization.models.permission import Permission
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.identity.models.user import User
 
@@ -43,7 +48,7 @@ class UserManagementService:
         existing_user_result = await self.session.execute(
             select(User.id).where(
                 User.organization_id == organization_id,
-                User.username == username,
+                func.lower(User.username) == username.lower(),
             )
         )
 
@@ -66,18 +71,11 @@ class UserManagementService:
 
         return user
 
-    async def get_user(
-            self,
-            organization_id: UUID,
-            user_id: UUID,             ) -> User | None:
-                result = await self.session.execute(
-                select(User).where(
-                    User.id == user_id,
-                    User.organization_id == organization_id,
-                    )
-                )
-    
-                return result.scalar_one_or_none()
+    async def get_user(self, organization_id: UUID, user_id: UUID, *, lock=False) -> User | None:
+        query = select(User).where(User.id == user_id, User.organization_id == organization_id)
+        if lock:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        return await self.session.scalar(query)
 
     async def list_users(
         self,
@@ -114,7 +112,7 @@ class UserManagementService:
             existing_user_result = await self.session.execute(
                 select(User.id).where(
                     User.organization_id == organization_id,
-                    User.username == username,
+                    func.lower(User.username) == username.lower(),
                     User.id != user_id,
                 )
             )
@@ -247,7 +245,7 @@ class UserManagementService:
     ) -> User | None:
         user = await self.get_user(
             organization_id=organization_id,
-            user_id=user_id,
+            user_id=user_id, lock=True,
         )
 
         if user is None:
@@ -272,25 +270,40 @@ class UserManagementService:
 
         user.password_hash = hash_password(new_password)
         user.force_password_change = False
+        audit_access_change(self.session, organization_id, user_id, "PASSWORD_CHANGED", user_id)
 
         await self.session.flush()
 
         return user
 
-    async def reset_password(
-        self,
-        organization_id: UUID,
-        user_id: UUID,
-        temporary_password: str,
-        force_password_change: bool = True,
-    ) -> User | None:
-        if len(temporary_password) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        user = await self.get_user(organization_id, user_id)
-        if user is None:
+    async def reset_password(self, organization_id: UUID, user_id: UUID, temporary_password: str,
+                             *, actor_id: UUID, actor_password: str) -> User | None:
+        organization = await lock_access_management(self.session, organization_id)
+        if user_id in (organization.administrator_user_id, actor_id):
+            raise PermissionError("Use the account holder’s own password change or owner recovery")
+        actor = await self.get_user(organization_id, actor_id, lock=True)
+        if not actor or actor.status != "ACTIVE" or not verify_password(actor_password, actor.password_hash):
+            raise PermissionError("Administrator verification failed")
+        manifest = await AuthorizationService(self.session).get_access_manifest(organization_id, actor_id)
+        held = set(manifest["organization_grants"])
+        if "USER_PASSWORD_RESET" not in held:
+            raise PermissionError("Password reset permission required")
+        target = await self.get_user(organization_id, user_id, lock=True)
+        if target is None:
             return None
-        user.password_hash = hash_password(temporary_password)
-        user.force_password_change = force_password_change
+        # Include retained and future grants even while the target account is inactive.
+        target_codes = set(await self.session.scalars(
+            select(Permission.code).select_from(RoleAssignment)
+            .join(RolePermission, RolePermission.role_id == RoleAssignment.role_id)
+            .join(Permission, Permission.id == RolePermission.permission_id)
+            .where(RoleAssignment.organization_id == organization_id, RoleAssignment.user_id == user_id)
+        ))
+        if actor_id != organization.administrator_user_id and not target_codes < held:
+            raise PermissionError("You cannot reset an account with equal or greater authority")
+        if not 8 <= len(temporary_password) <= 128:
+            raise ValueError("Temporary password must contain 8 to 128 characters")
+        target.password_hash = hash_password(temporary_password)
+        target.force_password_change = True
+        audit_access_change(self.session, organization_id, actor_id, "PASSWORD_RESET", user_id)
         await self.session.flush()
-        return user
-
+        return target

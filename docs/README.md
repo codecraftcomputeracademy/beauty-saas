@@ -1,5 +1,7 @@
 # Product & Engineering Documentation Index
 
+**Current delivery authority:** [Maturity-first Phase 0–10 roadmap](../project-planning/roadmap.md). Earlier feature-first phase numbers are historical. Start with the [Phase 0 execution plan](../project-planning/phase-0-architecture-stabilization.md) and [operational runbook](phase-0-runbook.md).
+
 These documents are the governed source of truth for the Beauty & Wellness SaaS roadmap. Product decisions belong in requirements and decision records; implementation facts belong in architecture/schema/API and release notes. Link changes to phase, sprint, requirement and test evidence.
 
 | File | Purpose / accountable owner | Update trigger | Dependencies |
@@ -30,3 +32,26 @@ These documents are the governed source of truth for the Beauty & Wellness SaaS 
 ## Governance
 
 Review the index quarterly. Every document has an accountable owner; a reviewer does not silently overwrite another owner's policy. Proposed changes are marked with status and date, reviewed by affected domain owners, then merged with a decision-log entry when behavior, security, data or release commitments change.
+
+The [Phase 1 deployment and recovery guide](phase-1-rollout.md) covers the security migration, operator sign-off and protected owner recovery.
+
+- [Phase 5 customer lifecycle rollout](phase-5-rollout.md) — migration, operator checks, recovery and limits.
+
+
+## Phase 6 — 27 November 2026
+
+[Phase 6 inventory/procurement rollout](phase-6-rollout.md) covers reviewed counts, recovery, preflight, legacy-transfer review and operator acceptance.
+
+
+## Phase 7 — 27 November 2026
+
+[Phase 7 workforce rollout](phase-7-rollout.md) covers versions, lifecycle, private documents, legacy checks and operator acceptance.
+
+
+## Phase 8A — 29 November 2026
+
+[Phase 8 rollout](phase-8-rollout.md) covers the policy-governance increment and remaining membership workflow gates. [Phase 8 progress](../project-planning/phase-8-progress.md) separates local evidence from pending database and financial integration acceptance.
+
+- [Phase 9 rollout and customer access recovery](phase-9-rollout.md) — complete customer self-service engineering acceptance; public deployment remains gated. [Delivery, evidence and remaining risks](../project-planning/phase-9-results.md).
+
+- [Phase 10 portable operations](phase-10-operations.md) — tenant routing, runtime configuration, preflight, coordinated release, recovery and deployment gates. [Final delivery and evidence](../project-planning/phase-10-results.md).

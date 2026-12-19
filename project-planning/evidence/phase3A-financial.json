@@ -1,0 +1,80 @@
+{
+  "scope": "phase3A_financial_commands",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-f2775ace451f486da24b7b2a6b8afcaa",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "5b82e6cf103d"
+        ],
+        "differences": [],
+        "source_heads": [
+          "5b82e6cf103d"
+        ],
+        "registered_tables": 80,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases_passed": 27,
+        "cases": [
+          "service-only invoice requires an operation key",
+          "ordinary cashier cannot override prices discounts or tax",
+          "ordinary cashier cannot manufacture deposit credit",
+          "concurrent identical invoices return one original result",
+          "invoice key rejects changed intent",
+          "concurrent duplicate payment records 200 once",
+          "lost payment response can be recovered by key",
+          "distinct concurrent payments cannot overpay",
+          "replay preserves original result after later collection",
+          "payment key cannot be moved to another invoice",
+          "unassigned branch and unknown invoice remain inaccessible",
+          "view-only invoice workspace loads without create authority",
+          "deposit receipt retries retain tender currency and one credit",
+          "single deposit application persists invoice before its dependent ledger entry",
+          "deposit-backed invoice replay does not debit the wallet again",
+          "two desks cannot spend the same customer deposit",
+          "deposit application debits liability once",
+          "authorized corrections are idempotent",
+          "deposit correction cannot create a negative liability",
+          "noncash receipt requires a tender reference",
+          "appointment checkout preserves delivered quantity and agreed price",
+          "authorized discount and post-discount tax reconcile",
+          "issued invoice retains customer display snapshot",
+          "every committed financial intent has one correlated audit event",
+          "ledger sums match paid projections without overpayment",
+          "duplicate deposit receipt did not create a second value entry",
+          "deposit application is excluded from new invoice tender receipts"
+        ],
+        "fixtures": "Disposable tenant only",
+        "existing_data_upgrade": {
+          "status": "pass",
+          "owner_finance_permissions": 4,
+          "shared_assignments_preserved": 2,
+          "legacy_invoice_and_deposit_preserved": true,
+          "fabricated_receipts": 0,
+          "currency_change_rejected": true
+        }
+      },
+      "restored_schema": {
+        "database_heads": [
+          "5b82e6cf103d"
+        ],
+        "differences": [],
+        "source_heads": [
+          "5b82e6cf103d"
+        ],
+        "registered_tables": 80,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

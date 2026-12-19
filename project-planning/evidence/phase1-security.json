@@ -1,0 +1,159 @@
+{
+  "scope": "phase1_security_and_rbac",
+  "live_database_used": false,
+  "disposable_rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-25780b4b51664c6681099e5fa869bac8",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "3a71d4be920c"
+        ],
+        "differences": [],
+        "source_heads": [
+          "3a71d4be920c"
+        ],
+        "registered_tables": 79,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "owner_upgrade": {
+          "status": "pass",
+          "owner_security_permissions": 4,
+          "shared_role_assignments_preserved": 2,
+          "new_delegate_permissions": 0
+        },
+        "cases_passed": 97,
+        "authorization": {
+          "status": "pass",
+          "cases_passed": 71,
+          "cases": [
+            "assigned branch allowed",
+            "other branch denied",
+            "foreign branch denied",
+            "branch grant is not organization authority",
+            "unknown branch denied",
+            "normalized permission allowed",
+            "unknown permission denied",
+            "shared customer exception allowed",
+            "active role contribution matches API",
+            "foreign user excluded",
+            "foreign user preview empty",
+            "inactive user: API denied",
+            "inactive user: empty navigation",
+            "inactive user: empty role contribution",
+            "inactive role: API denied",
+            "inactive role: empty navigation",
+            "inactive role: empty role contribution",
+            "inactive assignment: API denied",
+            "inactive assignment: empty navigation",
+            "inactive assignment: empty role contribution",
+            "inactive assigned branch: API denied",
+            "inactive assigned branch: empty navigation",
+            "inactive assigned branch: empty role contribution",
+            "inactive permission: API denied",
+            "inactive permission: empty navigation",
+            "inactive permission: empty role contribution",
+            "future assignment: API denied",
+            "future assignment: empty navigation",
+            "future assignment: empty role contribution",
+            "expired assignment: API denied",
+            "expired assignment: empty navigation",
+            "expired assignment: empty role contribution",
+            "validity endpoints inclusive",
+            "after validity endpoint denied",
+            "foreign tenant role: API denied",
+            "foreign tenant role: empty navigation",
+            "foreign tenant role: empty role contribution",
+            "shared customer exception cannot elevate delegation",
+            "manifest preserves branch authority",
+            "organization grant allowed",
+            "organization grant applies to active own branch",
+            "organization grant cannot cross tenants",
+            "organization grant cannot operate at inactive branch",
+            "organization grant survives no active branches",
+            "manifest preserves organization authority",
+            "organization contribution matches manifest",
+            "global system role remains effective",
+            "cannot delegate unheld permission",
+            "branch delegate cannot grant org scope",
+            "cannot delegate system role",
+            "valid narrow delegation succeeds",
+            "duplicate delegation rejected",
+            "no-op mutation still checks actor",
+            "replacement cannot elevate permissions",
+            "replacement checks new branch",
+            "replacement checks old branch",
+            "system assignment cannot be replaced",
+            "authorized revoke retains history",
+            "authorized reactivation rechecks authority",
+            "branch delegate cannot edit tenant role definitions",
+            "assignment alone cannot compose a role",
+            "org delegate can compose within ceiling",
+            "role composition cannot self-elevate",
+            "cannot rewrite a role beyond current authority",
+            "role with dormant authority cannot be delegated",
+            "composition cannot retain dormant authority",
+            "composition permits removal of dormant authority",
+            "grant and status changes audited without denied writes",
+            "owner assignments protected",
+            "owner assignment cannot be replaced",
+            "owner effective role definition protected"
+          ],
+          "fixtures": "two tenants, three branches; rolled back"
+        },
+        "sessions_and_concurrency": {
+          "status": "pass",
+          "cases_passed": 26,
+          "cases": [
+            "shared budget permits exactly two concurrent requests",
+            "uncommissioned retail is unavailable",
+            "branch inherits enabled retail",
+            "branch retail disable takes effect",
+            "active named session usable",
+            "token rejected on another host",
+            "logout revokes exactly one session",
+            "designated owner protected",
+            "self-reset uses separate workflow",
+            "equal authority reset rejected",
+            "reset requires dedicated permission",
+            "failed reauthentication retains sessions",
+            "concurrent duplicate grant commits once",
+            "reset revokes prior credentials and sessions",
+            "old password rejected",
+            "temporary password restricts business access",
+            "self-change revokes forced session",
+            "sign-in with changed password",
+            "offboarding revokes existing session",
+            "rehire gets a separate account without inherited grants",
+            "old employment login remains disabled",
+            "rehire must change temporary password",
+            "re-enabled login does not revive a revoked session",
+            "HTTP audit events have actors and request correlation",
+            "operator recovery rejects account other than designated owner",
+            "operator owner recovery revokes sessions and requires password change"
+          ]
+        },
+        "fixtures": "Grant scenarios rolled back. Lifecycle fixtures committed only inside the disposable container."
+      },
+      "restored_schema": {
+        "database_heads": [
+          "3a71d4be920c"
+        ],
+        "differences": [],
+        "source_heads": [
+          "3a71d4be920c"
+        ],
+        "registered_tables": 79,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

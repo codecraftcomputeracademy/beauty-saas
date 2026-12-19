@@ -1,0 +1,238 @@
+{
+  "scope": "phase9A_customer_access",
+  "recorded_on": "2026-12-09",
+  "status": "engineering_verified_increment",
+  "whole_phase9_complete": false,
+  "public_portal_enabled_by_default": false,
+  "live_salon_database_changed": false,
+  "migration_head": "d30a2e4198b5",
+  "registered_tables": 94,
+  "evidence": {
+    "safe_tests": 329,
+    "production_build": "pass",
+    "customer_access_browser": 12,
+    "existing_customer_browser": 10,
+    "existing_billing_browser": 10,
+    "postgresql_cases": 30,
+    "populated_upgrade": "pass",
+    "backup_restore": "pass",
+    "schema_differences": [],
+    "actual_smtp_delivery": "not_exercised"
+  },
+  "readiness": {
+    "before": 76,
+    "after": 76,
+    "uncertainty": 10,
+    "reason": "Whole customer self-service workflow still incomplete"
+  },
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "3e2bd7501ebb750457d607782aa373d991f7ca8b79b4a20c444f0dfa0d757fdc"
+    },
+    {
+      "path": "backend/main.py",
+      "sha256": "edc5f718b0660e43895eadec30f4ce10c5b8b44d3419e23ca08275629299f6b4"
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "sha256": "1c359f804ddca70dd125108cd7369c18c655f1734d4f14fc10e831a68bd113e1"
+    },
+    {
+      "path": "backend/app/model_registry.py",
+      "sha256": "9fdc3fad9ca4acd22d1ae18a328fc2dc1fc9b4e9d33cb36cc8cc5a8c03f08523"
+    },
+    {
+      "path": "backend/app/modules/customer/models/portal_account.py",
+      "sha256": "76515f59484e27fa64fcb7b3684a1a789b45fba727eb74046e798f7fed71c88c"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/api.py",
+      "sha256": "7b29c4d9281fd9a2a048521de11b9d4d6151bc0bb136b45274de8463c04db207"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/dependencies.py",
+      "sha256": "860c1c6abca3d148efcff1971db1734100942687a2ad801afd7767c055919eb3"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/email_api.py",
+      "sha256": "71aaa23b983409c9b7d25cf24a2eb80eae7911ac9b19d8de3485f245aadf8df2"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/mail.py",
+      "sha256": "6a42a517013d4f138c7b05d995531c39df275850479f75eca562f72f91bdb0f6"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/schemas.py",
+      "sha256": "630654111703a6a63d51ca817486dde441db222d8f08f1f3e5ac9557d618a45f"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/security.py",
+      "sha256": "5a43d02ca1b0736202f97eac071fa8c1de7d7c50500678ac0b1521313c40ac73"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/service.py",
+      "sha256": "38acf0be94939f07aa05360c9ed9b6b53edaa1bd1c82c11db44b3ee263b62610"
+    },
+    {
+      "path": "backend/app/modules/customer/portal/staff.py",
+      "sha256": "f8e11e6d1f6991766e771fdcb9ba8bb1ed169bc173688abbcf60ba250c4d2c0d"
+    },
+    {
+      "path": "backend/app/modules/customer/api/customers.py",
+      "sha256": "ab1940d424e14e0214e183320951e1bf7188ef2d8ed6fd7aa0bddfdae618b02c"
+    },
+    {
+      "path": "backend/app/modules/customer/api/lifecycle.py",
+      "sha256": "0462d8e6c79abef11e409a8d763769d64f9ebf4f31ff75734ea5d368cf692d19"
+    },
+    {
+      "path": "backend/app/modules/configuration/models/configuration_audit_event.py",
+      "sha256": "11f711a60a8927588ab0d055511cda46be5f993db20cae2634c8ab556bcf298c"
+    },
+    {
+      "path": "backend/app/modules/authorization/permission_catalog.py",
+      "sha256": "89ee818a4ec8d01c11fbff4c1216a7944168399be9bbd53cf867742efb13b150"
+    },
+    {
+      "path": "backend/scripts/seeds/seed_permissions.py",
+      "sha256": "ec13ae6abeaac6455d31f74ad309b72d0bd8546f31dce910aacaad889daab420"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_route_policies.py",
+      "sha256": "c02a1df324378d3ff8fffbccbeea7dcab1fec32a9aba55c06cff7ca6e1f55abf"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_customer_access.py",
+      "sha256": "11d3eb42bbd5a6d692baeb10187e2d13b0eb968bb717e232663d84b6175254da"
+    },
+    {
+      "path": "backend/app/modules/scheduling/services/appointment_policy.py",
+      "sha256": "fb481ffd68d30e9c327554520fb5bbeea6bb44885baa1db8da82d1f7c6570f3a"
+    },
+    {
+      "path": "backend/app/modules/scheduling/api/appointments.py",
+      "sha256": "7ecd1a6b63c09a41244ea3a92ec62d572bcf1f211855c322ca17d8804266ffb5"
+    },
+    {
+      "path": "backend/app/modules/scheduling/api/appointment_operations.py",
+      "sha256": "d362640b56649964f157e491aef0ca09160c592c2f4d225d80414ceb6e63ed04"
+    },
+    {
+      "path": "backend/app/migrations/versions/d30a2e4198b5_customer_access.py",
+      "sha256": "fb98f1f0ad577111c18fa2dbeae8715a6b83ace7844e76676485933cbff504e5"
+    },
+    {
+      "path": "backend/tests/unit/test_appointment_policy.py",
+      "sha256": "33dee974c02c43b97bd0004819548a6774a1388aab234924f9d783d987aa7ff5"
+    },
+    {
+      "path": "backend/tests/unit/test_customer_portal_security.py",
+      "sha256": "f010beb79184514db7253e0eb06ccef9911e8db364523c138045d881f76accd1"
+    },
+    {
+      "path": "organization-onboarding/initial-scripts/provision_organization_defaults.py",
+      "sha256": "814d76a07aafd961c7fe914ec07c09b6b874ebb031511091ca6b2dfc283bf296"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "2fa7e67ff8fe309accf63b3b4ddd2287e5fef47dda6730620de0734ebe85ca75"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha256": "866ac4a64575c271bc3d1d013e8ad87981504b3cf490cb866446aac4ed6c48f2"
+    },
+    {
+      "path": "frontend/src/lib/api.ts",
+      "sha256": "c9d82ab001e60a6015719d3a6471b36aeda076a44ffd8f440470e35a3b0dca42"
+    },
+    {
+      "path": "frontend/src/features/clients/ClientsPage.tsx",
+      "sha256": "72079d271a061c30b3a9bc9df11842ec89e21eebcbb47fb652f16eaee69b0edd"
+    },
+    {
+      "path": "frontend/src/features/clients/CustomerWorkspace.tsx",
+      "sha256": "a9d2f9abd22d291463bcb2a8281e27586da48508656ceca2d37567fb32c2000b"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/api.ts",
+      "sha256": "4735decf36d5dc5f4764366954aaecbbb3c208c653e1d874e391ecfb078c0b20"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/CustomerAccessPanel.tsx",
+      "sha256": "a6f55266ea389ca069a5f4c4deaf09e8dc6467cb3a630eafa3174c1f09b8783f"
+    },
+    {
+      "path": "frontend/src/features/customerPortal/CustomerPortal.tsx",
+      "sha256": "a4a3548eed123e8e5cb5a4642c8a32fef14f4b9ebef7aeee5d755357e9dda8d5"
+    },
+    {
+      "path": "scripts/verify_phase9_customer_access.py",
+      "sha256": "0f0e982d59bf25bffa7a9cb683b3a2dcca93880a2670b8e1483f03c1164b647b"
+    },
+    {
+      "path": "scripts/phase9_customer_access_upgrade_fixture.py",
+      "sha256": "9f80c1fc1c348967fc05b9fe899a8ea2772c8046acdad46bed315c24077ea5af"
+    },
+    {
+      "path": "scripts/verify_phase9_customer_browser.cjs",
+      "sha256": "41a973a248e142428e7fcc46d81fdc1a96700b26f028901f7d3d48a2566e3e61"
+    },
+    {
+      "path": "project-planning/phase-9-execution-plan.md",
+      "sha256": "556a1d7ec17ab2294f76b9092370c216d89f61b2b40033e81e4253ce51e09f86"
+    },
+    {
+      "path": "project-planning/phase-9-customer-access-results.md",
+      "sha256": "b0444f1e47fdde47c6a76f84330b8c71fd8dfc7c4f86aa77f3d1e413ff0c9c87"
+    },
+    {
+      "path": "project-planning/phase-9-progress.md",
+      "sha256": "7493049eb2ff43396ff3686649fab5a2ef91bc44cce560f43ab7c8b9fb58fe0e"
+    },
+    {
+      "path": "project-planning/roadmap.md",
+      "sha256": "b46538a6b3ab52b235b4c38592c9160a265816f04253680545c857c8acf73497"
+    },
+    {
+      "path": "docs/phase-9-rollout.md",
+      "sha256": "30baa3b62aefc15515c12d4b0e889407a85ed61eb562d404b4d4751b9a762188"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "cc60e89c500b9c8de99dfdf06b615728f7c5907de635694e313041f0b77fff90"
+    },
+    {
+      "path": "docs/02-architecture.md",
+      "sha256": "fb25837d4ebff035ee0b70188fe63d9598da082a6d618a29d6768736ee7d090a"
+    },
+    {
+      "path": "docs/03-database-design.md",
+      "sha256": "8243d92783737b72f68b2f5f391915ca395905491816f9951974b8635c380efe"
+    },
+    {
+      "path": "docs/05-ui-ux-specification.md",
+      "sha256": "e69fe397b664ec9f02d54ab8cd2822e5ec72a53241f2e5d121c93ce456d5dc83"
+    },
+    {
+      "path": "docs/06-api-specification.md",
+      "sha256": "c06f469b5a1308b27177290bcc9f6e37918558606932ff33fb58b77f9997c65c"
+    },
+    {
+      "path": "docs/07-rbac-permissions.md",
+      "sha256": "72e1bc85ba503d39e3d1f1946bec0ea307347ae055e1b8bad54db45e05b1891d"
+    },
+    {
+      "path": "docs/09-testing-strategy.md",
+      "sha256": "bde7dc689d35c9f33a87d8e1a226c4dc45b658fc19374fbf9a9eb861ef220a5d"
+    },
+    {
+      "path": "docs/10-implementation-log.md",
+      "sha256": "b57994589ac8dd6fc52f4f834ec3f770ecf955a060455ed42f645a65816cf03c"
+    }
+  ]
+}

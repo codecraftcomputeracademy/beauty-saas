@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_context import CurrentUserContext
@@ -24,6 +25,7 @@ from app.modules.identity.services.user_management_service import (
 from app.modules.identity.models.external_user_profile import ExternalUserProfile
 from app.modules.identity.models.user import User
 from app.modules.identity.schemas.user import ExternalProfileInput
+from app.modules.authorization.services.administration_policy import audit_access_change, lock_access_management
 from app.modules.authorization.services.authorization_service import AuthorizationService
 
 
@@ -51,14 +53,7 @@ async def list_users(
 @router.get("/me/access")
 async def my_navigation_access(current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     authorization = AuthorizationService(session)
-    allowed = await authorization.list_effective_permission_codes(
-        current.organization_id,
-        current.user_id,
-    )
-    organization_allowed = await authorization.list_organization_permission_codes(
-        current.organization_id, current.user_id,
-    )
-    return {"permission_codes": allowed, "organization_permission_codes": organization_allowed}
+    return await authorization.get_access_manifest(current.organization_id, current.user_id)
 
 
 @router.get(
@@ -104,6 +99,9 @@ async def create_user(
         await session.commit()
         await session.refresh(user)
         return user
+    except IntegrityError as exc:
+        await session.rollback()
+        raise HTTPException(409, "Account change conflicts with an existing record") from exc
     except ValueError as exc:
         await session.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -122,6 +120,9 @@ async def update_user(
 ):
     service = UserManagementService(session)
     try:
+        organization = await lock_access_management(session, current_user.organization_id)
+        if user_id == organization.administrator_user_id and user_id != current_user.user_id:
+            raise HTTPException(403, "Only the organization owner can change their login name")
         user = await service.update_user(
             organization_id=current_user.organization_id,
             user_id=user_id,
@@ -132,6 +133,9 @@ async def update_user(
         await session.commit()
         await session.refresh(user)
         return user
+    except IntegrityError as exc:
+        await session.rollback()
+        raise HTTPException(409, "Account change conflicts with an existing record") from exc
     except ValueError as exc:
         await session.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -150,6 +154,9 @@ async def set_user_status(
 ):
     service = UserManagementService(session)
     try:
+        await lock_access_management(session, current_user.organization_id)
+        if not await AuthorizationService(session).has_permission(current_user.organization_id, current_user.user_id, "USER_STATUS_MANAGE"):
+            raise HTTPException(403, "Permission denied")
         user = await service.set_user_status(
             organization_id=current_user.organization_id,
             user_id=user_id,
@@ -157,6 +164,8 @@ async def set_user_status(
         )
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
+        audit_access_change(session, current_user.organization_id, current_user.user_id, "ACCOUNT_STATUS_CHANGED",
+                            user_id, after={"status": user.status})
         await session.commit()
         await session.refresh(user)
         return user
@@ -168,7 +177,7 @@ async def set_user_status(
 @router.post(
     "/{user_id}/password-reset",
     response_model=UserResponse,
-    dependencies=[Depends(require_permission("USER_UPDATE"))],
+    dependencies=[Depends(require_permission("USER_PASSWORD_RESET"))],
 )
 async def reset_user_password(
     user_id: UUID,
@@ -177,12 +186,15 @@ async def reset_user_password(
     session: AsyncSession = Depends(get_db_session),
 ):
     service = UserManagementService(session)
-    user = await service.reset_password(
-        organization_id=current_user.organization_id,
-        user_id=user_id,
-        temporary_password=request.temporary_password,
-        force_password_change=request.force_password_change,
-    )
+    try:
+        user = await service.reset_password(current_user.organization_id, user_id, request.temporary_password,
+                                            actor_id=current_user.user_id, actor_password=request.actor_password)
+    except PermissionError as exc:
+        await session.rollback()
+        raise HTTPException(403, str(exc)) from exc
+    except ValueError as exc:
+        await session.rollback()
+        raise HTTPException(400, str(exc)) from exc
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     await session.commit()

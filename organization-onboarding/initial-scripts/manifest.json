@@ -1,5 +1,5 @@
 {
-  "onboarding_version": "1.1.0",
+  "onboarding_version": "1.1.1",
   "steps": [
     {
       "id": "001-global-permissions",
@@ -17,9 +17,9 @@
     },
     {
       "id": "003-organization-defaults",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "scope": "ORGANIZATION",
-      "description": "Provision organization roles, permissions, feature states, and appointment defaults.",
+      "description": "Initialize missing organization defaults while preserving existing role definitions and revoked assignments.",
       "script": "provision_organization_defaults.py"
     }
   ]

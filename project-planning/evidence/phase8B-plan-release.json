@@ -1,0 +1,52 @@
+{
+  "scope": "phase8B_plan_foundation_only",
+  "date": "2026-11-30",
+  "status": "accepted",
+  "phase8_complete": false,
+  "customer_sales_released": false,
+  "live_database_migrated": false,
+  "safe_tests": 263,
+  "browser_cases": 13,
+  "policy_browser_regression_cases": 11,
+  "postgres_cases": 23,
+  "schema": {
+    "database_heads": [
+      "b1e80c2f7693"
+    ],
+    "differences": [],
+    "source_heads": [
+      "b1e80c2f7693"
+    ],
+    "registered_tables": 89,
+    "status": "pass",
+    "exit_code": 0
+  },
+  "restore": "pass",
+  "readiness": {
+    "before": 73,
+    "after": 73,
+    "uncertainty": 10,
+    "basis": "Expert estimate; full customer benefit workflow remains incomplete"
+  },
+  "source_sha256": {
+    "backend/app/modules/membership/models/plan.py": "88adbfcf504f141d8933022c0d357637f9077394cfb965ea5c374e1b27d960a0",
+    "backend/app/modules/membership/schemas/plans.py": "a5178e74f9a0f870f36d81886f635f1d06f753a3020df5c8c11c5dd5d4597fe1",
+    "backend/app/modules/membership/api/plans.py": "6d19431858da4603fb273ab7bca05ad4af20d8e685469e5ba7203c45edcd10a7",
+    "backend/app/modules/membership/services/benefit_calculations.py": "79165b2a0c1afc54207f78ae5ff3518b5ef799740bf179a45b7f14d6478786bd",
+    "backend/app/migrations/versions/b1e80c2f7693_benefit_plans.py": "edc1db2b6713e426af3a6af8ce653455e4a9feedd46fdc053f89736e73f1ef26",
+    "backend/app/modules/authorization/permission_catalog.py": "ba2d115ea99cd07c25c16c9aae0a685128c7e8dec4f455e5842ee4cd0e88c65f",
+    "backend/app/model_registry.py": "9889b54d600ed9fcc9227a65ef18d9b2f40a24337346fabc9453a58edb317e56",
+    "backend/main.py": "a13ebc2b1c1fe029637d64290fd63cd2e71576ee743c3437b5bfcd9ed2be05c0",
+    "backend/tests/unit/test_benefit_plans.py": "a6cd95d5e1f6907a5aa6271d23d3fecf73c4edc36a1d267a1a27c514e29f1f00",
+    "backend/tests/unit/test_benefit_calculations.py": "e3c85f9839511ad4766c6b5d0a3a62a2b7bdd72183f1b3040ca55f75f38a6838",
+    "backend/scripts/diagnostics/check_benefit_plans.py": "f62e8dae7bb7530e04c7fb7f852a4870ed8fa8e738be762ded0053de0dbdb75a",
+    "frontend/src/features/memberships/BenefitPlansPage.tsx": "df583730b8dff8e3c61c19f8b3a4c1b42560e44969c534785d0d3a7d4a82ae56",
+    "frontend/src/components/layout/AppShell.tsx": "527db60663bb45490b926e2a673f73e030b5b44d236fbf73d31c5e122a1f7c3c",
+    "frontend/src/components/layout/navigation.ts": "8de5871d5905110a4666bff5ea6618f056bb70cc2a8fcee8cecc322a7e653ddf",
+    "frontend/src/App.tsx": "029f10aa37a9352af4f27176acda72783798cbca80fac88a1ba2fd8cfadca23a",
+    "organization-onboarding/initial-scripts/provision_organization_defaults.py": "37ed91944e99dc7822f1a7ff7d2582850edeac3a52b513a1e75208bc9e6520bf",
+    "scripts/verify_phase8_plans.py": "a3a64c97e3ec9477f51f534b11ffe41107e3a65b32f1ff9a49f4df0b777a9fd4",
+    "scripts/phase8_plan_upgrade_fixture.py": "0604e4c7788ebe3fcaf462891172e593afa800de3f6f8ee86d9383d1738fa146",
+    "scripts/verify_phase8_plan_browser.cjs": "7f626187c8ac41bd61f678d126e458aeda9456130b954259ae2b6f2a0a3a9aeb"
+  }
+}

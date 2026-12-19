@@ -1,0 +1,57 @@
+{
+  "scope": "phase2_front_desk",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-e02c15b8cf2243f3aeef2d28fa0fd71c",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "3a71d4be920c"
+        ],
+        "differences": [],
+        "source_heads": [
+          "3a71d4be920c"
+        ],
+        "registered_tables": 79,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases": [
+          "checked-in visit blocks staff across branches and rooms at the assigned branch",
+          "complete replacement team validated with retained required room",
+          "completed line releases capacity while a pending adjacent line remains reserved",
+          "checkout receives only the completed service",
+          "configured employee break blocks booking",
+          "opposite multi-line lock orders finish with compatible adjacent allocations",
+          "concurrent cross-branch contenders reserve the employee once",
+          "simultaneous arrivals receive distinct queue numbers",
+          "priority change preserves queue state",
+          "calendar completion also closes the linked walk-in",
+          "walk-in reaches the existing checkout handoff",
+          "conversion moves the same visit across its own reservation",
+          "concurrent cancel and convert preserve a consistent visit and queue history"
+        ],
+        "cases_passed": 13
+      },
+      "restored_schema": {
+        "database_heads": [
+          "3a71d4be920c"
+        ],
+        "differences": [],
+        "source_heads": [
+          "3a71d4be920c"
+        ],
+        "registered_tables": 79,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

@@ -28,6 +28,13 @@ class AppointmentStatus(str, Enum):
     NO_SHOW = "NO_SHOW"
 
 
+RESERVING_VISIT_STATUSES = (
+    AppointmentStatus.BOOKED, AppointmentStatus.CONFIRMED,
+    AppointmentStatus.CHECKED_IN, AppointmentStatus.IN_PROGRESS,
+)
+RESERVING_SERVICE_STATUSES = ("PENDING", "IN_PROGRESS")
+
+
 class Appointment(Base):
     __tablename__ = "appointments"
 

@@ -34,7 +34,8 @@ class ChangePasswordRequest(BaseModel):
 
 class AdminPasswordResetRequest(BaseModel):
     temporary_password: str = Field(min_length=8, max_length=128)
-    force_password_change: bool = True
+    actor_password: str = Field(min_length=1, max_length=128, repr=False)
+    force_password_change: Literal[True] = True
 
 
 class UserResponse(BaseModel):

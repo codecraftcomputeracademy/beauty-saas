@@ -1,0 +1,27 @@
+{
+  "scope": "phase5_customer_lifecycle",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "unverified",
+    "container": "beauty-phase0-6eb60ed969d54c1db7cc708f606a2bca",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "7da4c8eb325f"
+        ],
+        "differences": [],
+        "source_heads": [
+          "7da4c8eb325f"
+        ],
+        "registered_tables": 85,
+        "status": "pass",
+        "exit_code": 0
+      }
+    },
+    "failed_stage": "post_migration_check",
+    "reason": "ERROR:  null value in column \"is_verified\" of relation \"contact_points\" violates not-null constraint\nDETAIL:  Failing row contains (dfa96a8d-07dc-40b0-8674-9e0c04103385, fe026deb-bdb4-4ffa-a975-738d2733f052, PHONE, 98765-43210, 98765-43210, null, ACTIVE, 2026-11-24 09:42:48.820162+00, 2026-11-24 09:42:48.820162+00).\n",
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "unverified"
+}

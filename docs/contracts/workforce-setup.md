@@ -1,6 +1,6 @@
 # Group B — Business Setup & Workforce Contract
 
-**Status:** Proposed baseline; reconcile paths, schemas and constraints with generated OpenAPI and the deployed Alembic schema before consumers depend on them.  
+**Status:** Phase 7 engineering baseline accepted, 29 November 2026; live deployment and operator acceptance remain separate gates in the delivery record.
 **Owner:** Workforce/Backend Lead. **Approvers:** Product Owner, HR/Salon Operations SME, Security/Privacy, Principal Architect.  
 **Scope:** employee and employment lifecycle, employee login linkage, external accounts, branch assignments, role grants for workforce accounts, and organization setup/master data consumed by salon operations.
 
@@ -36,7 +36,7 @@
 
 ### Standalone external user
 
-Create an EXTERNAL User without an Employee link. Store only external-account profile fields in the external profile. The user receives access through explicit tenant/branch-scoped role assignment and remains outside employee scheduling, HR and payroll flows unless later linked under an approved migration policy.
+Create an EXTERNAL User without an Employee link. Store only external-account profile fields in the external profile. The user receives access through explicit tenant/branch-scoped role assignment and remains outside employee scheduling, HR and payroll flows. External conversion follows the approved policy: disable the external account, then create a new Employee/User; do not relink or inherit external credentials/roles.
 
 ## Current interface surface
 
@@ -79,3 +79,11 @@ Request/response schemas, error codes and pagination are governed by the canonic
 - External users can authenticate and receive scoped access without being exposed as Employees or receiving employee PII fields.
 - Employee email changes do not change login/recovery identity.
 - Role/branch access is verified on API operations; frontend navigation is only a usability layer.
+
+
+## Phase 7 review contract
+Individual employee writes require reviewed `updated_at` in `If-Match`. Success returns `X-Employee-Revision`; stale review is 409, missing review is 428. Never fetch a fresh stamp to silently retry a stale payload. Passwords do not enter persistent command recovery.
+
+`GET /employees/directory` provides exact-total search/status pagination; legacy list remains compatible. `GET /employees/{id}/history` exposes periods, branch history, bounded open work and non-sensitive change summaries. `GET /employees/lookups/workspace` reports compensation availability.
+
+Workforce writes serialize with booking and reject invalidation of reservations, except urgent offboarding, which retains work for reassignment. Rehire starts fresh operational setup/credentials. Document permissions are isolated owner grants until delegated. Compensation retains its dedicated permissions and Staff Incentives gate. See [rollout and limits](../phase-7-rollout.md).

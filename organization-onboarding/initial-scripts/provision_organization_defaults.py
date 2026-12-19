@@ -83,14 +83,112 @@ async def provision(organization_id: UUID, defaults: dict, enabled_capabilities:
             permission_rows = (await session.execute(select(Permission).where(Permission.status == "ACTIVE"))).scalars().all()
             permissions_by_code = {permission.code: permission for permission in permission_rows}
             templates = defaults["role_templates"]
-            required_codes = {
-                code
-                for template in templates
-                for code in (template.get("permission_codes") if isinstance(template.get("permission_codes"), list) else [])
-            }
-            missing_codes = sorted(required_codes - permissions_by_code.keys())
-            if missing_codes:
-                raise RuntimeError("Required permissions are missing or inactive: " + ", ".join(missing_codes) + ". Run the global permission seed first.")
+            security_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_SECURITY",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            security_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == security_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if security_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=security_role.id))
+            owner_security_codes = {"ROLE_VIEW", "ROLE_MANAGE", "ROLE_PERMISSION_MANAGE", "USER_PASSWORD_RESET"}
+            finance_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_FINANCE",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            # Any prior assignment, including revoked, means provisioning must not restore access.
+            finance_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == finance_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if finance_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=finance_role.id))
+            owner_security_codes.update({"BILLING_PRICE_OVERRIDE", "BILLING_DISCOUNT", "BILLING_TAX_OVERRIDE",
+                "BILLING_DEPOSIT_CORRECT", "BILLING_REFUND", "BILLING_CLOSE", "BILLING_POLICY_MANAGE"})
+
+            customer_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_CUSTOMER",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            customer_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == customer_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if customer_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id,user_id=owner.id,role_id=customer_role.id))
+            owner_security_codes.add("CUSTOMER_MERGE")
+            workforce_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_WORKFORCE",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            workforce_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == workforce_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if workforce_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=workforce_role.id))
+            owner_security_codes.update({"EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_MANAGE"})
+
+            membership_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_MEMBERSHIPS",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            membership_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == membership_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if membership_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=membership_role.id))
+            owner_security_codes.update({"MEMBERSHIP_POLICY_VIEW", "MEMBERSHIP_POLICY_MANAGE"})
+
+            plan_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_BENEFIT_PLANS",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            plan_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == plan_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if plan_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=plan_role.id))
+            owner_security_codes.update({"MEMBERSHIP_VIEW", "MEMBERSHIP_PLAN_MANAGE"})
+
+            benefit_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_BENEFIT_WORKFLOWS",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            benefit_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == benefit_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if benefit_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=benefit_role.id))
+            owner_security_codes.update({"MEMBERSHIP_SELL","MEMBERSHIP_REDEEM","MEMBERSHIP_MANAGE","MEMBERSHIP_CANCEL"})
+
+            portal_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_CUSTOMER_ACCESS",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            portal_grant = await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == portal_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1))
+            if portal_grant is None:
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=portal_role.id))
+            owner_security_codes.update({"CUSTOMER_ACCESS_MANAGE", "CUSTOMER_ACCESS_RECOVER"})
+            appointment_role = (await session.execute(select(Role).where(
+                Role.organization_id.is_(None), Role.code == "PLATFORM_OWNER_APPOINTMENT_POLICY",
+                Role.role_type == "SYSTEM", Role.status == "ACTIVE",
+            ))).scalar_one()
+            if not await session.scalar(select(RoleAssignment.id).where(
+                RoleAssignment.role_id == appointment_role.id, RoleAssignment.organization_id == organization_id,
+                RoleAssignment.user_id == owner.id, RoleAssignment.branch_id.is_(None),
+            ).limit(1)):
+                session.add(RoleAssignment(organization_id=organization_id, user_id=owner.id, role_id=appointment_role.id))
+            owner_security_codes.add("APPOINTMENT_POLICY_MANAGE")
+
 
             roles_by_code: dict[str, Role] = {}
             created_roles = 0
@@ -100,6 +198,7 @@ async def provision(organization_id: UUID, defaults: dict, enabled_capabilities:
                     Role.organization_id == organization_id,
                     Role.code == template["code"],
                 ).with_for_update())).scalar_one_or_none()
+                is_new_role = role is None
                 if role is None:
                     role = Role(
                         organization_id=organization_id,
@@ -114,7 +213,15 @@ async def provision(organization_id: UUID, defaults: dict, enabled_capabilities:
                     created_roles += 1
                 roles_by_code[template["code"]] = role
 
-                codes = permissions_by_code.keys() if template["permission_codes"] == "ALL_ACTIVE" else template["permission_codes"]
+                # Existing definitions belong to the tenant. A missing link can
+                # be an intentional revocation, not an incomplete seed.
+                if not is_new_role:
+                    continue
+
+                codes = permissions_by_code.keys() - owner_security_codes if template["permission_codes"] == "ALL_ACTIVE" else template["permission_codes"]
+                missing_codes = sorted(set(codes) - permissions_by_code.keys())
+                if missing_codes:
+                    raise RuntimeError("Required permissions are missing or inactive: " + ", ".join(missing_codes) + ". Review the permission catalogue before creating this role.")
                 selected = [permissions_by_code[code] for code in codes]
                 existing_permission_ids = set((await session.execute(
                     select(RolePermission.permission_id).where(RolePermission.role_id == role.id)
@@ -128,14 +235,13 @@ async def provision(organization_id: UUID, defaults: dict, enabled_capabilities:
             admin_template = next((item for item in templates if item.get("assign_to_organization_owner")), None)
             if admin_template is not None:
                 admin_role = roles_by_code[admin_template["code"]]
-                active_assignment = (await session.execute(select(RoleAssignment.id).where(
+                prior_assignment = (await session.execute(select(RoleAssignment.id).where(
                     RoleAssignment.organization_id == organization_id,
                     RoleAssignment.user_id == owner.id,
                     RoleAssignment.role_id == admin_role.id,
                     RoleAssignment.branch_id.is_(None),
-                    RoleAssignment.status == "ACTIVE",
-                ))).scalar_one_or_none()
-                if active_assignment is None:
+                ).limit(1))).scalar_one_or_none()
+                if prior_assignment is None:
                     session.add(RoleAssignment(
                         organization_id=organization_id,
                         user_id=owner.id,
@@ -179,7 +285,7 @@ async def provision(organization_id: UUID, defaults: dict, enabled_capabilities:
 
         print(f"Organization defaults provisioned for {organization_id}.")
         print(f"Starter roles created: {created_roles}; role-permission links added: {created_role_permissions}.")
-        print("Existing settings, capability choices, and role-permission links were preserved.")
+        print("Existing settings, capability choices, role definitions and prior assignments were preserved.")
 
 
 def main() -> int:

@@ -1,0 +1,26 @@
+{
+  "scope": "phase3_financial_integrity",
+  "recorded_at": "2026-11-20T10:25:38.063347+00:00",
+  "phase_status": "engineering_acceptance_complete",
+  "local_checks": "pass",
+  "postgresql": "pass",
+  "live_database_used": false,
+  "migration": "6c93f7da214e",
+  "registered_tables": 84,
+  "backend_tests": 120,
+  "backend_warnings": 2,
+  "browser_journeys": 10,
+  "browser_api": "synthetic",
+  "production_build": "pass",
+  "schema_comparison": "pass_at_6c93f7da214e_on_latest_host_attempt",
+  "pending": [
+    "staging/live deployment of migration and matching API/frontend",
+    "salon staff acceptance and peak-hour measurements"
+  ],
+  "evidence_sha256": {
+    ".test-tmp/phase3-tests.xml": "1013fec558fe360546a9ab9a87ce71df55bf6ae987be03a9ba8a430e86108e7c",
+    "project-planning/evidence/phase3-browser.json": "923bd4fbebd9121e392342f9b7f7870840d9e9a81b187dd57634625c4419ed97",
+    "project-planning/evidence/phase3-financial.json": "26bfcaff5c0d7da7b94a927e210013410b499f849881d21aa28775215f478a64"
+  },
+  "postgresql_cases": 69
+}

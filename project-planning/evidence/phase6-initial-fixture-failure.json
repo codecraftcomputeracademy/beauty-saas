@@ -1,0 +1,27 @@
+{
+  "scope": "phase6_inventory_procurement",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "unverified",
+    "container": "beauty-phase0-934dd39a714e4336a65c6492f5cae971",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "8eb5d9fc4360"
+        ],
+        "differences": [],
+        "source_heads": [
+          "8eb5d9fc4360"
+        ],
+        "registered_tables": 86,
+        "status": "pass",
+        "exit_code": 0
+      }
+    },
+    "failed_stage": "post_migration_check",
+    "reason": "ERROR:  null value in column \"country_code\" of relation \"branches\" violates not-null constraint\nDETAIL:  Failing row contains (e1f095e3-79b4-4ddc-8cff-d67329bafd75, 9683020b-f7ed-44c8-9853-684828311d5e, A, Branch, null, null, null, null, null, null, null, null, null, null, null, null, Asia/Kolkata, INR, ACTIVE, BRANCH, 2026-11-26 16:14:01.381195+00, 2026-11-26 16:14:01.381195+00).\n",
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "unverified"
+}

@@ -1,0 +1,28 @@
+{
+  "status": "pass",
+  "cases_passed": 21,
+  "cases": [
+    "branch policy context excludes unassigned and foreign branches",
+    "scope and tenant denials do not reveal policy values",
+    "unconfigured organization has safe defaults and no branch override authority",
+    "read-only policy access does not grant writes",
+    "policies can be prepared before membership capability commissioning",
+    "branch cannot alter locked values or delegate its own override authority",
+    "allowed branch settings resolve over inherited organization values",
+    "unrelated organization changes retain authorized overrides and update inherited values",
+    "branch edit requires review of the current organization revision",
+    "organization revocation immediately suppresses an old override",
+    "regrant does not silently reactivate revoked branch values",
+    "branch explicitly reviews regranted override and can remove other overrides",
+    "detached purchase snapshot retains original policy terms",
+    "simultaneous branch saves commit one reviewed revision: [(200, '{\"scope\":\"BRANCH\",\"branch_id\":\"f2daf7f8-f341-4c32-922e-3e89c4b382c3\",\"revision\":3,\"organization_revision\":4,\"values\":{\"m'), (409, '{\"detail\":\"Policies changed since your review. Reload and review before saving.\"}')]",
+    "organization revocation and branch edits serialize: [200, 409]",
+    "completed revocation wins over every prior branch override",
+    "policy history is paginated with distinct immutable revisions",
+    "history has independent branch authorization",
+    "every committed revision has one actor reason and request-correlated audit event",
+    "PostgreSQL rejects rewriting or deleting published policy evidence",
+    "database foreign key enforces policy branch tenant ownership"
+  ],
+  "fixtures": "Synthetic tenants committed only inside owned disposable database; no sales workflow claimed"
+}

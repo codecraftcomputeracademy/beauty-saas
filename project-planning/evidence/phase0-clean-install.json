@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-11-13T08:46:34.556817+00:00",
+  "status": "pass",
+  "scope": "clean_dependency_install_and_safe_baseline_only",
+  "backend": {
+    "environment": ".test-tmp/phase0-20261113/python",
+    "python": "3.14.7",
+    "install": "fresh venv; pip install -r backend/requirements-dev.txt",
+    "tests_passed": 53,
+    "warnings": 3,
+    "pip_check": "No broken requirements found",
+    "live_database_used": false,
+    "last_suite_seconds": 17.39
+  },
+  "frontend": {
+    "environment": ".test-tmp/phase0-20261113/frontend",
+    "node": "v24.21.0",
+    "install": "npm ci --no-audit --no-fund using --use-system-ca; TLS verification enabled",
+    "typecheck_and_build": "pass",
+    "module_count": 44,
+    "fresh_and_existing_dist_sha256_match": true,
+    "existing_stylesheet_preserved": true,
+    "files": {
+      "favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "index.html": "6fb38559a4ad3b44d0800315871800f329839b3bfcb800826e1905eac319fb60",
+      "assets/app-shell-BOjgn31Q.css": "63bf05ce72842efa646033a0a1280b63ebad3837671f6ad3b8e464632dde569e",
+      "assets/AppointmentOperationsPage-CUgSerPn.js": "be695ce5bdcfe00fa040c67892ed8d4a8e91c001756d9b6941668ad9a69e4feb",
+      "assets/AppointmentsPage-B40g5WdO.js": "98d79619cd2654c11bee6391dea897e780161281932f0e8f34a1bac5c1199905",
+      "assets/BillingPage-DNQ-7BOJ.js": "da7bd477bd0cf1de61f0b1e2c88e2a6e766758350e47d8635527762cc2a54368",
+      "assets/BranchOperationsPage-CTiXOQFT.js": "59a98d406b3a0d6ecb8d951d9bf107c22e1c79af651a087eff4c8add6f47caac",
+      "assets/CatalogPage-D79XH5Rg.js": "514b101c4e994622148d0107fb330362b4937d0d19d3322eec5638025071c136",
+      "assets/ClientsPage-DvYDCq_w.js": "d54090a7d35fe3c1f6c86bba6db3382c6b806ad6f8c75bdf8e58db06142ba32e",
+      "assets/ConfigurationPage-BrDL0glK.js": "d4532f438be64c16a729f05d52b7b4688dabf0b55d6541dec08603a3f2f41876",
+      "assets/CustomerRelationshipsPage-Ci1ugW-6.js": "4bdd76af1e67c490e7a93552f5be0aca895be08439f222b22d4caaae153579c6",
+      "assets/DailyOperationsPage-BvZ_EjGm.js": "317ef77d69a949d918adf320e57014d112919a1f698900992ec5335f2f574815",
+      "assets/EmployeesPage-W7CWRo9W.js": "a05430f964fa3e25a7f489e7c0707d5b88c4560f984baa992040b00905d7767c",
+      "assets/index-ChdasQG5.css": "bbe12ab9993d1b355f77df07a92c58416fa91e370afff47c7cc9a8b366f10801",
+      "assets/index-_fDAoMuO.js": "0ff3809193ebe2626808a1d4b4c8deaef69760d63c5350df4393ccb6685a2924",
+      "assets/InventoryPage-BRkY9Kx_.js": "5e374bfaaf7c038cf495c6d226686bc8cc26b5f0cee5cad748f2c280e88b2218",
+      "assets/LeadsPage-C_BuurrX.js": "33b7c5c76d8d75ab35dde394dce36aacbc02ac2f870d6410229ec76b598c7c09",
+      "assets/LoginPage-DyyhDBxr.js": "fd6af63124c6b9b6d9d730dc0c08459d9124b92837f98570899b125ba7069ecd",
+      "assets/OrganizationPage-DdaJG7yo.js": "2f472423136d4c9eb4372e3de33af5577fb17ccffdc03f7baec6b6c17bae2564",
+      "assets/RolesPermissionsPage-8kGQmKB3.js": "333e38083455620ea55621b7768a146711dd4b4b4efc4211ac2bd019728c24a0",
+      "assets/SalesRevenuePage-DQA7iYUJ.js": "a048e19ddda4c8656a4cd71a0e10517a98fbb3d6ac0f069cade8769cc104a810",
+      "assets/UsersPage-CAcs1wWT.js": "e1a0609c2995aab1bc351f452de480d28ea245cb2967c1d003821236e4397623"
+    }
+  },
+  "inputs": {
+    "backend\\requirements.txt": "82a621f6844162a50bd0a0efff596624bd556902a50656941d341cb3bac68f80",
+    "backend\\requirements-dev.txt": "934fbb549ab3209320a68f549631f92ffa7dcd1372d15620c148eb5f55bd7735",
+    "frontend\\package-lock.json": "bb07225a3c3fe17aca2077824d6dc4654a2bc2814b88e9c367d1876d3ed49092",
+    "frontend\\src\\assets\\css\\global.css": "1e6d3ecf1088b8906ce75e57dc1dc34375b00f01cf98cc7cbc30718c6421d144"
+  },
+  "limitations": [
+    "No hosted CI run",
+    "Live schema and disposable migration/restore results are recorded separately in phase0-environment.json"
+  ]
+}

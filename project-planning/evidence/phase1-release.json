@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-11-14T11:10:34.558094+00:00",
+  "phase": "1 - Security & RBAC",
+  "engineering_acceptance": "pass",
+  "live_deployment": "pending operator rollout",
+  "backend_safe_tests": {
+    "passed": 83,
+    "warnings": 3,
+    "seconds": 20.008
+  },
+  "frontend": {
+    "typecheck_and_production_build": "pass",
+    "transformed_modules": 44,
+    "browser_cases": 12,
+    "browser_api": "synthetic responses"
+  },
+  "route_inventory": {
+    "operations": 210,
+    "public": [
+      "POST /auth/login",
+      "GET /health",
+      "GET /health/ready"
+    ],
+    "protected": 207,
+    "issues": []
+  },
+  "postgresql": {
+    "scope": "disposable PostgreSQL",
+    "authorization_cases": 71,
+    "lifecycle_configuration_and_concurrency_cases": 26,
+    "owner_upgrade": {
+      "status": "pass",
+      "owner_security_permissions": 4,
+      "shared_role_assignments_preserved": 2,
+      "new_delegate_permissions": 0
+    },
+    "revision": "3a71d4be920c",
+    "tables": 79,
+    "empty_and_restored_schema_differences": 0,
+    "backup_restore_marker_and_head": "pass"
+  },
+  "evidence_sha256": {
+    "phase1-security.json": "b1003ed7e5cdff9eebbfaf687ff9f15174ae97260999b12aa9690ab7ae15931d",
+    "phase1-browser.json": "6c229de549ca9ec9cad86564c481ac16647307903cbf048b551b98dbef9a4baa",
+    "phase1-routes.json": "ed18454ff55644b25f45e681573b7f73abd87c229308ecb25e97ea9e025898d2"
+  }
+}

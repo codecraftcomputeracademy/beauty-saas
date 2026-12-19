@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    BigInteger, Index, FetchedValue,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -32,6 +33,7 @@ class BranchProductBalance(Base):
     branch_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     product_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     quantity_on_hand: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal("0"))
+    revision: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0", server_onupdate=FetchedValue())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
@@ -42,6 +44,7 @@ class InventoryMovement(Base):
         ForeignKeyConstraint(["product_id", "organization_id"], ["products.id", "products.organization_id"], name="fk_inventory_movements_product_org"),
         ForeignKeyConstraint(["actor_user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_inventory_movements_actor_org"),
         UniqueConstraint("organization_id", "idempotency_key", name="uq_inventory_movements_idempotency"),
+        Index("ix_inventory_movements_scope", "organization_id", "branch_id", "product_id"),
         CheckConstraint("quantity_delta <> 0", name="ck_inventory_movements_nonzero_delta"),
         CheckConstraint("quantity_after >= 0", name="ck_inventory_movements_nonnegative_balance"),
     )

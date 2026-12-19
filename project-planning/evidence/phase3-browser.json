@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "browser": "159.0.8154.58",
+  "scope": "phase3_financial_recovery_and_controls",
+  "api": "synthetic",
+  "cases_passed": 10,
+  "cases": [
+    "Cashier cannot edit prices, discounts or tax controls",
+    "Lost committed invoice response survives reload and recovers original receipt without a new POST",
+    "Lost balance collection response recovers the original payment",
+    "Uncommitted uncertain request retries the identical payload and key",
+    "Definitive validation rejection preserves editable bill",
+    "View-only history loads with no collection action",
+    "Lost credit response recovers one immutable correction and refreshes invoice history",
+    "Manager counts tender and closes the day from Payments & Balances",
+    "Manager sets branch tax and credit-sale policy within Branch Settings",
+    "New bill inherits branch tax without override permission and renders at mobile width"
+  ]
+}

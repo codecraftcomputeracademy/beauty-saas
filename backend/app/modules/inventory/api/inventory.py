@@ -12,7 +12,10 @@ from app.core.auth_context import CurrentUserContext
 from app.core.dependencies import get_current_user_context, get_db_session, require_permission
 from app.modules.inventory.models import BranchProductBalance, BranchProductPrice, InventoryCount, InventoryCountSession, InventoryMovement, InventoryTransfer, Product, ProductCategory
 from app.modules.organization.models.branch import Branch
-from app.modules.scheduling.api.appointment_permissions import accessible_branch_ids, ensure_branch_permission
+from app.modules.authorization.branch_permissions import accessible_branch_ids, ensure_branch_permission
+
+from app.modules.inventory.services.commands import begin_command, finish_command, checked_quantity, check_revision, lock_command, PERMISSIONS, audit
+from app.modules.inventory.models.command import InventoryCommand
 
 router = APIRouter(prefix="/inventory", tags=["Inventory & Products"])
 
@@ -80,6 +83,7 @@ class StockCountInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     branch_id: UUID
     product_id: UUID
+    expected_revision: int = Field(ge=0)
     quantity_counted: Decimal = Field(ge=0, max_digits=14, decimal_places=3)
     reason: str = Field(min_length=1, max_length=250)
     reference: str | None = Field(default=None, max_length=100)
@@ -95,6 +99,7 @@ class StockCountInput(BaseModel):
 
 class StockCountSessionLineInput(BaseModel):
     product_id: UUID
+    expected_revision: int = Field(ge=0)
     quantity_counted: Decimal = Field(ge=0, max_digits=14, decimal_places=3)
 
 
@@ -143,15 +148,18 @@ def _product_out(product: Product, category_name: str | None = None) -> dict:
 
 @router.get("/branches")
 async def list_inventory_branches(current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
-    branch_ids = set(await accessible_branch_ids(session, current, "INVENTORY_VIEW"))
-    branch_ids.update(await accessible_branch_ids(session, current, "INVENTORY_TRANSFER"))
-    branch_ids.update(await accessible_branch_ids(session, current, "INVENTORY_ADJUST"))
-    for code in ("PURCHASE_ORDER_VIEW", "PURCHASE_ORDER_CREATE", "PURCHASE_ORDER_RECEIVE", "PURCHASE_ORDER_CANCEL", "PURCHASE_ORDER_UPDATE", "SUPPLIER_RETURN_VIEW", "SUPPLIER_RETURN_CREATE", "PRODUCT_PRICE_MANAGE"):
-        branch_ids.update(await accessible_branch_ids(session, current, code))
-    if not branch_ids:
-        return []
-    rows = (await session.execute(select(Branch).where(Branch.organization_id == current.organization_id, Branch.id.in_(branch_ids), Branch.status == "ACTIVE").order_by(Branch.name))).scalars().all()
-    return [{"id": str(branch.id), "name": branch.display_name or branch.name, "currency_code": branch.currency_code} for branch in rows]
+    codes = ("INVENTORY_VIEW", "INVENTORY_TRANSFER", "INVENTORY_ADJUST", "PURCHASE_ORDER_VIEW",
+        "PURCHASE_ORDER_CREATE", "PURCHASE_ORDER_RECEIVE", "PURCHASE_ORDER_CANCEL", "PURCHASE_ORDER_UPDATE",
+        "SUPPLIER_RETURN_VIEW", "SUPPLIER_RETURN_CREATE", "PRODUCT_PRICE_MANAGE")
+    grants = {}
+    for code in codes:
+        for branch_id in await accessible_branch_ids(session, current, code):
+            grants.setdefault(branch_id, []).append(code)
+    rows = (await session.execute(select(Branch).where(Branch.organization_id == current.organization_id,
+        Branch.id.in_(grants), Branch.status == "ACTIVE").order_by(Branch.name))).scalars().all() if grants else []
+    return [{"id": str(b.id), "name": b.display_name or b.name, "currency_code": b.currency_code,
+        "permission_codes": grants[b.id]} for b in rows]
+
 
 
 @router.get("/categories", dependencies=[Depends(require_permission("PRODUCT_VIEW"))])
@@ -165,6 +173,8 @@ async def create_category(request: CategoryInput, current: CurrentUserContext = 
     item = ProductCategory(organization_id=current.organization_id, category_code=request.category_code.strip().upper(), name=request.name.strip())
     session.add(item)
     try:
+        await session.flush()
+        audit(session, current, None, "PRODUCT_CATEGORY_CREATED", item.id)
         await session.commit()
         await session.refresh(item)
     except IntegrityError as exc:
@@ -179,9 +189,9 @@ async def list_products(q: str | None = Query(default=None, max_length=200), sta
     if status_filter != "ALL":
         query = query.where(Product.status == status_filter)
     if q:
-        pattern = f"%{q.strip()}%"
-        query = query.where(or_(Product.product_code.ilike(pattern), Product.name.ilike(pattern), Product.barcode.ilike(pattern)))
-    rows = (await session.execute(query.order_by(Product.name).offset(offset).limit(limit))).all()
+        query = query.where(or_(Product.product_code.icontains(q.strip(), autoescape=True),
+            Product.name.icontains(q.strip(), autoescape=True), Product.barcode.icontains(q.strip(), autoescape=True)))
+    rows = (await session.execute(query.order_by(Product.name, Product.id).offset(offset).limit(limit))).all()
     return [_product_out(product, category_name) for product, category_name in rows]
 
 
@@ -206,6 +216,8 @@ async def create_product(request: ProductInput, current: CurrentUserContext = De
     )
     session.add(item)
     try:
+        await session.flush()
+        audit(session, current, None, "PRODUCT_CREATED", item.id)
         await session.commit()
         await session.refresh(item)
     except IntegrityError as exc:
@@ -244,6 +256,7 @@ async def set_branch_product_price(product_id: UUID, request: ProductPriceInput,
         constraint="uq_branch_product_prices_scope",
         set_={"price": request.price, "status": "ACTIVE", "updated_at": func.now()},
     ))
+    audit(session, current, branch_id, "PRODUCT_PRICE_CHANGED", product_id)
     await session.commit()
     return {"branch_id": str(branch_id), "product_id": str(product_id), "price": str(request.price), "status": "ACTIVE"}
 
@@ -255,17 +268,17 @@ async def list_stock(branch_id: UUID, current: CurrentUserContext = Depends(get_
     if branch is None:
         raise HTTPException(status_code=404, detail="Active branch not found")
     rows = await session.execute(
-        select(Product, ProductCategory.name, func.coalesce(BranchProductBalance.quantity_on_hand, 0))
+        select(Product, ProductCategory.name, func.coalesce(BranchProductBalance.quantity_on_hand, 0), func.coalesce(BranchProductBalance.revision, 0))
         .outerjoin(ProductCategory, (ProductCategory.id == Product.category_id) & (ProductCategory.organization_id == Product.organization_id))
         .outerjoin(BranchProductBalance, (BranchProductBalance.product_id == Product.id) & (BranchProductBalance.organization_id == Product.organization_id) & (BranchProductBalance.branch_id == branch_id))
         .where(Product.organization_id == current.organization_id, Product.status == "ACTIVE")
         .order_by(Product.name)
     )
-    return {"branch_id": str(branch.id), "branch_name": branch.display_name or branch.name, "items": [{**_product_out(product, category_name), "quantity_on_hand": str(quantity)} for product, category_name, quantity in rows.all()]}
+    return {"branch_id": str(branch.id), "branch_name": branch.display_name or branch.name, "items": [{**_product_out(product, category_name), "quantity_on_hand": str(quantity), "revision": revision} for product, category_name, quantity, revision in rows.all()]}
 
 
 @router.get("/alerts/low-stock")
-async def list_low_stock_alerts(branch_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_low_stock_alerts(branch_id: UUID, offset: int = Query(default=0, ge=0), limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_VIEW", branch_id)
     branch = (await session.execute(select(Branch).where(
         Branch.id == branch_id, Branch.organization_id == current.organization_id, Branch.status == "ACTIVE",
@@ -279,7 +292,7 @@ async def list_low_stock_alerts(branch_id: UUID, current: CurrentUserContext = D
         .where(
             Product.organization_id == current.organization_id, Product.status == "ACTIVE",
             or_(quantity <= 0, (Product.reorder_level > 0) & (quantity <= Product.reorder_level)),
-        ).order_by(quantity, Product.name).limit(500)
+        ).order_by(quantity, Product.name, Product.id).offset(offset).limit(limit)
     )).all()
     return [{"branch_id": str(branch.id), "branch_name": branch.display_name or branch.name,
              "product_id": str(product.id), "product_code": product.product_code, "product_name": product.name,
@@ -289,18 +302,21 @@ async def list_low_stock_alerts(branch_id: UUID, current: CurrentUserContext = D
 
 
 @router.get("/stock/movements")
-async def list_movements(branch_id: UUID, product_id: UUID | None = None, limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_movements(branch_id: UUID, product_id: UUID | None = None, limit: int = Query(default=100, ge=1, le=500), offset: int = Query(default=0, ge=0), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_VIEW", branch_id)
     query = select(InventoryMovement).where(InventoryMovement.organization_id == current.organization_id, InventoryMovement.branch_id == branch_id)
     if product_id is not None:
         query = query.where(InventoryMovement.product_id == product_id)
-    rows = (await session.execute(query.order_by(InventoryMovement.created_at.desc()).limit(limit))).scalars().all()
+    rows = (await session.execute(query.order_by(InventoryMovement.created_at.desc(), InventoryMovement.id).offset(offset).limit(limit))).scalars().all()
     return [{"id": str(row.id), "branch_id": str(row.branch_id), "product_id": str(row.product_id), "movement_type": row.movement_type, "quantity_delta": str(row.quantity_delta), "quantity_after": str(row.quantity_after), "reason": row.reason, "reference": row.reference, "idempotency_key": str(row.idempotency_key), "created_at": row.created_at.isoformat()} for row in rows]
 
 
 @router.post("/stock/adjustments", status_code=status.HTTP_201_CREATED)
 async def adjust_stock(request: StockAdjustmentInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_ADJUST", request.branch_id)
+    digest, replay = await begin_command(session, current, request.branch_id, request, "STOCK_ADJUSTED", request.product_id)
+    if replay is not None:
+        return replay
     branch = (await session.execute(select(Branch).where(Branch.id == request.branch_id, Branch.organization_id == current.organization_id, Branch.status == "ACTIVE"))).scalar_one_or_none()
     if branch is None:
         raise HTTPException(status_code=404, detail="Active branch not found")
@@ -314,7 +330,7 @@ async def adjust_stock(request: StockAdjustmentInput, current: CurrentUserContex
     await session.execute(select(func.pg_advisory_xact_lock(lock_key)))
     existing = (await session.execute(select(InventoryMovement).where(InventoryMovement.organization_id == current.organization_id, InventoryMovement.idempotency_key == request.idempotency_key))).scalar_one_or_none()
     if existing is not None:
-        same_request = (existing.branch_id == request.branch_id and existing.product_id == request.product_id and existing.quantity_delta == request.quantity_delta and existing.reason == request.reason.strip() and existing.reference == ((request.reference or "").strip() or None))
+        same_request = (existing.movement_type == "ADJUSTMENT" and existing.branch_id == request.branch_id and existing.product_id == request.product_id and existing.quantity_delta == request.quantity_delta and existing.reason == request.reason.strip() and existing.reference == ((request.reference or "").strip() or None))
         replay = {"id": str(existing.id), "quantity_delta": str(existing.quantity_delta), "quantity_after": str(existing.quantity_after), "idempotent_replay": True}
         await session.rollback()
         if not same_request:
@@ -332,7 +348,7 @@ async def adjust_stock(request: StockAdjustmentInput, current: CurrentUserContex
     # key may have waited here after both observed no prior movement.
     existing = (await session.execute(select(InventoryMovement).where(InventoryMovement.organization_id == current.organization_id, InventoryMovement.idempotency_key == request.idempotency_key))).scalar_one_or_none()
     if existing is not None:
-        same_request = (existing.branch_id == request.branch_id and existing.product_id == request.product_id and existing.quantity_delta == request.quantity_delta and existing.reason == request.reason.strip() and existing.reference == ((request.reference or "").strip() or None))
+        same_request = (existing.movement_type == "ADJUSTMENT" and existing.branch_id == request.branch_id and existing.product_id == request.product_id and existing.quantity_delta == request.quantity_delta and existing.reason == request.reason.strip() and existing.reference == ((request.reference or "").strip() or None))
         replay = {"id": str(existing.id), "quantity_delta": str(existing.quantity_delta), "quantity_after": str(existing.quantity_after), "idempotent_replay": True}
         await session.rollback()
         if not same_request:
@@ -343,7 +359,9 @@ async def adjust_stock(request: StockAdjustmentInput, current: CurrentUserContex
     if new_quantity < 0:
         await session.rollback()
         raise HTTPException(status_code=409, detail="Stock adjustment cannot make on-hand quantity negative")
+    checked_quantity(new_quantity)
     movement = InventoryMovement(
+        id=uuid4(),
         organization_id=current.organization_id,
         branch_id=request.branch_id,
         product_id=request.product_id,
@@ -357,23 +375,23 @@ async def adjust_stock(request: StockAdjustmentInput, current: CurrentUserContex
     )
     balance.quantity_on_hand = new_quantity
     session.add(movement)
+    result = {"id": str(movement.id), "quantity_delta": str(movement.quantity_delta), "quantity_after": str(movement.quantity_after), "idempotent_replay": False}
     try:
-        await session.commit()
-        await session.refresh(movement)
+        await finish_command(session, current, request.branch_id, request, "STOCK_ADJUSTED", digest, result, movement.id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting stock adjustment was recorded; refresh and retry") from exc
-    return {"id": str(movement.id), "quantity_delta": str(movement.quantity_delta), "quantity_after": str(movement.quantity_after), "idempotent_replay": False}
+    return result
 
 
 @router.get("/transfers")
-async def list_transfers(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_transfers(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), offset: int = Query(default=0, ge=0), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_VIEW", branch_id)
     rows = (await session.execute(
         select(InventoryTransfer).where(
             InventoryTransfer.organization_id == current.organization_id,
             or_(InventoryTransfer.source_branch_id == branch_id, InventoryTransfer.destination_branch_id == branch_id),
-        ).order_by(InventoryTransfer.created_at.desc()).limit(limit)
+        ).order_by(InventoryTransfer.created_at.desc(), InventoryTransfer.id).offset(offset).limit(limit)
     )).scalars().all()
     return [{
         "id": str(row.id), "source_branch_id": str(row.source_branch_id),
@@ -389,6 +407,9 @@ async def transfer_stock(request: StockTransferInput, current: CurrentUserContex
         raise HTTPException(status_code=422, detail="Source and destination branches must differ")
     await ensure_branch_permission(session, current, "INVENTORY_TRANSFER", request.source_branch_id)
     await ensure_branch_permission(session, current, "INVENTORY_TRANSFER", request.destination_branch_id)
+    digest, replay = await begin_command(session, current, request.source_branch_id, request, "STOCK_TRANSFERRED", request.product_id)
+    if replay is not None:
+        return replay
     branch_ids = sorted((request.source_branch_id, request.destination_branch_id), key=lambda item: item.hex)
     branches = (await session.execute(select(Branch).where(
         Branch.id.in_(branch_ids), Branch.organization_id == current.organization_id, Branch.status == "ACTIVE",
@@ -452,8 +473,10 @@ async def transfer_stock(request: StockTransferInput, current: CurrentUserContex
         idempotency_key=request.idempotency_key,
         actor_user_id=current.user_id,
     )
+    session.add(transfer)
     source_after = source_balance.quantity_on_hand - request.quantity
     destination_after = destination_balance.quantity_on_hand + request.quantity
+    checked_quantity(destination_after)
     source_balance.quantity_on_hand = source_after
     destination_balance.quantity_on_hand = destination_after
     await session.flush()
@@ -474,22 +497,23 @@ async def transfer_stock(request: StockTransferInput, current: CurrentUserContex
             idempotency_key=uuid5(request.idempotency_key, "inventory-transfer-destination"), actor_user_id=current.user_id,
         ),
     ])
+    result = {"id": str(transfer.id), "source_quantity_after": str(source_after), "destination_quantity_after": str(destination_after), "idempotent_replay": False}
     try:
-        await session.commit()
+        await finish_command(session, current, request.source_branch_id, request, "STOCK_TRANSFERRED", digest, result, transfer.id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting transfer was recorded; refresh and retry") from exc
-    return {"id": str(transfer.id), "source_quantity_after": str(source_after), "destination_quantity_after": str(destination_after), "idempotent_replay": False}
+    return result
 
 
 @router.get("/stock/counts")
-async def list_stock_counts(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+async def list_stock_counts(branch_id: UUID, limit: int = Query(default=100, ge=1, le=500), offset: int = Query(default=0, ge=0), current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_VIEW", branch_id)
     rows = (await session.execute(
         select(InventoryCount).where(
             InventoryCount.organization_id == current.organization_id,
             InventoryCount.branch_id == branch_id,
-        ).order_by(InventoryCount.created_at.desc()).limit(limit)
+        ).order_by(InventoryCount.created_at.desc(), InventoryCount.id).offset(offset).limit(limit)
     )).scalars().all()
     session_ids = {row.count_session_id for row in rows if row.count_session_id is not None}
     sessions = (await session.execute(select(InventoryCountSession).where(
@@ -510,6 +534,9 @@ async def list_stock_counts(branch_id: UUID, limit: int = Query(default=100, ge=
 @router.post("/stock/counts", status_code=status.HTTP_201_CREATED)
 async def record_stock_count(request: StockCountInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_ADJUST", request.branch_id)
+    digest, replay = await begin_command(session, current, request.branch_id, request, "STOCK_COUNTED", request.product_id)
+    if replay is not None:
+        return replay
     branch = (await session.execute(select(Branch).where(
         Branch.id == request.branch_id, Branch.organization_id == current.organization_id, Branch.status == "ACTIVE",
     ))).scalar_one_or_none()
@@ -548,6 +575,7 @@ async def record_stock_count(request: StockCountInput, current: CurrentUserConte
         BranchProductBalance.branch_id == request.branch_id,
         BranchProductBalance.product_id == request.product_id,
     ).with_for_update())).scalar_one()
+    check_revision(balance, request.expected_revision)
     quantity_system = balance.quantity_on_hand
     variance = request.quantity_counted - quantity_system
     count = InventoryCount(
@@ -569,17 +597,21 @@ async def record_stock_count(request: StockCountInput, current: CurrentUserConte
             idempotency_key=uuid5(request.idempotency_key, "inventory-count-variance"),
             actor_user_id=current.user_id,
         ))
+    result = {"id": str(count.id), "quantity_system": str(quantity_system), "quantity_counted": str(request.quantity_counted), "variance": str(variance), "idempotent_replay": False}
     try:
-        await session.commit()
+        await finish_command(session, current, request.branch_id, request, "STOCK_COUNTED", digest, result, count.id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting stock count was recorded; refresh and retry") from exc
-    return {"id": str(count.id), "quantity_system": str(quantity_system), "quantity_counted": str(request.quantity_counted), "variance": str(variance), "idempotent_replay": False}
+    return result
 
 
 @router.post("/stock/count-sessions", status_code=status.HTTP_201_CREATED)
 async def record_stock_count_session(request: StockCountSessionInput, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
     await ensure_branch_permission(session, current, "INVENTORY_ADJUST", request.branch_id)
+    digest, replay = await begin_command(session, current, request.branch_id, request, "STOCK_COUNT_SESSION", request.branch_id)
+    if replay is not None:
+        return replay
     branch = (await session.execute(select(Branch).where(
         Branch.id == request.branch_id, Branch.organization_id == current.organization_id, Branch.status == "ACTIVE",
     ))).scalar_one_or_none()
@@ -640,6 +672,8 @@ async def record_stock_count_session(request: StockCountSessionInput, current: C
             BranchProductBalance.product_id == product_id,
         ).with_for_update())).scalar_one()
 
+    for line in request.lines:
+        check_revision(balances[line.product_id], line.expected_revision)
     results = []
     for product_id in sorted(product_ids, key=lambda item: item.hex):
         balance = balances[product_id]
@@ -665,9 +699,68 @@ async def record_stock_count_session(request: StockCountSessionInput, current: C
             ))
         results.append({"product_id": str(product_id), "quantity_system": str(quantity_system), "quantity_counted": str(quantity_counted), "variance": str(variance)})
 
+    result = {"id": str(session_id), "count_number": count_session.count_number, "line_count": len(results), "counts": results, "idempotent_replay": False}
     try:
-        await session.commit()
+        await finish_command(session, current, request.branch_id, request, "STOCK_COUNT_SESSION", digest, result, session_id)
     except IntegrityError as exc:
         await session.rollback()
         raise HTTPException(status_code=409, detail="A conflicting stock count session was recorded; refresh and retry") from exc
-    return {"id": str(session_id), "count_number": count_session.count_number, "line_count": len(results), "counts": results, "idempotent_replay": False}
+    return result
+
+@router.get("/commands/{idempotency_key}")
+async def inventory_command_status(idempotency_key: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    await lock_command(session, current.organization_id, idempotency_key)
+    command = await session.get(InventoryCommand, (current.organization_id, idempotency_key))
+    if command is None:
+        return {"status": "NOT_COMMITTED"}
+    permission = PERMISSIONS.get(command.command_type)
+    if permission is None:
+        raise HTTPException(403, "Unknown inventory operation.")
+    await ensure_branch_permission(session, current, permission, command.branch_id)
+    if command.destination_branch_id:
+        await ensure_branch_permission(session, current, permission, command.destination_branch_id)
+    return {"status": "COMMITTED", "response": command.response, "command_type": command.command_type}
+
+
+@router.get("/stock/reconciliation")
+async def stock_reconciliation(branch_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    await ensure_branch_permission(session, current, "INVENTORY_VIEW", branch_id)
+    ledger = select(InventoryMovement.product_id, func.sum(InventoryMovement.quantity_delta).label("quantity")).where(
+        InventoryMovement.organization_id == current.organization_id, InventoryMovement.branch_id == branch_id,
+    ).group_by(InventoryMovement.product_id).subquery()
+    # One statement provides a consistent snapshot even while a sale is committing.
+    rows = (await session.execute(select(Product.id, Product.name,
+        func.coalesce(BranchProductBalance.quantity_on_hand, 0), func.coalesce(ledger.c.quantity, 0))
+        .outerjoin(BranchProductBalance, (BranchProductBalance.product_id == Product.id) &
+            (BranchProductBalance.organization_id == Product.organization_id) & (BranchProductBalance.branch_id == branch_id))
+        .outerjoin(ledger, ledger.c.product_id == Product.id)
+        .where(Product.organization_id == current.organization_id)
+        .order_by(Product.name, Product.id))).all()
+    mismatches = [{"product_id": str(pid), "product_name": name, "on_hand": str(on_hand),
+        "ledger_quantity": str(quantity), "difference": str(on_hand - quantity)}
+        for pid, name, on_hand, quantity in rows if on_hand != quantity]
+    return {"branch_id": str(branch_id), "products_checked": len(rows), "mismatches": mismatches,
+        "status": "PASS" if not mismatches else "REVIEW_REQUIRED"}
+
+
+@router.get("/lookups")
+async def inventory_lookups(branch_id: UUID, current: CurrentUserContext = Depends(get_current_user_context), session: AsyncSession = Depends(get_db_session)):
+    # Small operational fields only; a stock clerk does not need product-master or supplier-contact authority.
+    from app.modules.authorization.services.authorization_service import AuthorizationService
+    from app.modules.inventory.models import Supplier
+    auth = AuthorizationService(session)
+    allowed = []
+    for code in ("INVENTORY_VIEW", "INVENTORY_ADJUST", "INVENTORY_TRANSFER", "PURCHASE_ORDER_CREATE", "PURCHASE_ORDER_UPDATE"):
+        if await auth.has_permission(current.organization_id, current.user_id, code, branch_id=branch_id):
+            await ensure_branch_permission(session, current, code, branch_id)
+            allowed.append(code)
+    if not allowed:
+        raise HTTPException(403, "Permission denied for inventory lookups.")
+    products = (await session.execute(select(Product).where(Product.organization_id == current.organization_id,
+        Product.status == "ACTIVE").order_by(Product.name, Product.id))).scalars().all()
+    suppliers = []
+    if set(allowed) & {"PURCHASE_ORDER_CREATE", "PURCHASE_ORDER_UPDATE"}:
+        suppliers = (await session.execute(select(Supplier).where(Supplier.organization_id == current.organization_id,
+            Supplier.status == "ACTIVE").order_by(Supplier.name, Supplier.id))).scalars().all()
+    return {"products": [_product_out(p) for p in products], "suppliers": [
+        {"id": str(s.id), "supplier_code": s.supplier_code, "name": s.name, "status": s.status} for s in suppliers]}

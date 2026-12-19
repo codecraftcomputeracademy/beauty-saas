@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.scheduling.models.resource import Resource
 from app.modules.scheduling.models.resource_schedule_exception import (
     ResourceScheduleException,
 )
@@ -31,6 +32,13 @@ class ResourceAvailabilityService:
 
         # 2. Cross-midnight requests are not supported
         if scheduled_start.date() != scheduled_end.date():
+            return False
+
+        resource = await self.session.scalar(select(Resource.id).where(
+            Resource.organization_id == organization_id, Resource.branch_id == branch_id,
+            Resource.id == resource_id, Resource.status == "ACTIVE",
+        ))
+        if resource is None:
             return False
 
         requested_date = scheduled_start.date()
@@ -68,22 +76,6 @@ class ResourceAvailabilityService:
             ):
                 return False
 
-        # 5. WORK exceptions can override the recurring schedule.
-        for exception in exceptions:
-
-            exception_type = exception.exception_type.value
-
-            if (
-                exception_type == "WORK"
-                and exception.starts_at is not None
-                and exception.ends_at is not None
-            ):
-                if (
-                    exception.starts_at <= scheduled_start.time()
-                    and exception.ends_at >= scheduled_end.time()
-                ):
-                    return True
-
         # 6. Partial OFF exception blocks overlapping requests.
         for exception in exceptions:
 
@@ -99,6 +91,22 @@ class ResourceAvailabilityService:
                     and exception.ends_at > scheduled_start.time()
                 ):
                     return False
+
+        # 5. WORK exceptions can override the recurring schedule.
+        for exception in exceptions:
+
+            exception_type = exception.exception_type.value
+
+            if (
+                exception_type == "WORK"
+                and exception.starts_at is not None
+                and exception.ends_at is not None
+            ):
+                if (
+                    exception.starts_at <= scheduled_start.time()
+                    and exception.ends_at >= scheduled_end.time()
+                ):
+                    return True
 
         # 7. Check recurring resource schedule.
         schedule_stmt = (

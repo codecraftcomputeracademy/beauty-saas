@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "browser": "159.0.8154.58",
+  "scope": "production bundle against synthetic API",
+  "cases": [
+    "Forced change returns to sign-in with confirmation",
+    "User viewer can open Users without loading role administration",
+    "Transient refresh failure preserves the active search",
+    "Sign-out calls the server and returns to login",
+    "Branch receptionist has customer access on mobile without administration menus",
+    "Composition waits for the selected role and does not grant role management",
+    "Signed-in user can open and cancel a voluntary password change",
+    "cashier navigation exposes New Bill / POS for its assigned scope",
+    "practitioner navigation exposes Service Delivery for its assigned scope",
+    "manager navigation exposes Operating Hours & Weekly Offs for its assigned scope",
+    "owner navigation exposes Roles & Permissions for its assigned scope",
+    "An authoritative expired-session response returns the operator to sign-in"
+  ]
+}

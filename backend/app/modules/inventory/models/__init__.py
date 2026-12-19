@@ -5,3 +5,5 @@ from app.modules.inventory.models.count import InventoryCount, InventoryCountSes
 from app.modules.inventory.models.procurement import Supplier, PurchaseOrder, PurchaseOrderLine, GoodsReceipt, GoodsReceiptLine, SupplierReturn, SupplierReturnLine
 
 __all__ = ["Product", "ProductCategory", "BranchProductPrice", "BranchProductBalance", "InventoryMovement", "InventoryTransfer", "InventoryCount", "InventoryCountSession", "Supplier", "PurchaseOrder", "PurchaseOrderLine", "GoodsReceipt", "GoodsReceiptLine", "SupplierReturn", "SupplierReturnLine"]
+
+from app.modules.inventory.models.command import InventoryCommand

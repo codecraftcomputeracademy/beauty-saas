@@ -1,0 +1,85 @@
+{
+  "scope": "phase9A_customer_access",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-f66be7e360ef4e5089ded184ae8aba7e",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "d30a2e4198b5"
+        ],
+        "differences": [],
+        "source_heads": [
+          "d30a2e4198b5"
+        ],
+        "registered_tables": 94,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "additional_checks": {
+        "status": "pass",
+        "cases_passed": 30,
+        "cases": [
+          "customer account administration requires organization authority and tenant ownership",
+          "proved invitation suggests own mobile without linking a shared contact",
+          "concurrent invitation consumption activates exactly once",
+          "consumed invitation cannot choose credentials again",
+          "family member must choose a distinct login and retains separate customer identity",
+          "customer profile is allowlisted and never cacheable",
+          "shared phone never exposes another family member",
+          "staff customer and cross-host token substitution are rejected",
+          "logout revokes only the named customer session",
+          "CRM phone changes never replace established login identity",
+          "saved recovery code alone cannot reset credentials",
+          "remote approval requires dedicated authority reauthentication and pending proof",
+          "approved recovery is consumed once under concurrency",
+          "recovery replaces password and saved code and revokes every old session",
+          "recovery email must be explicitly chosen and proved separately from CRM",
+          "email verification binds one account and revokes previous sessions",
+          "email reset response does not disclose whether login exists",
+          "only proved recovery email authorizes single-use email reset",
+          "in-person recovery requires explicit verification and revokes sessions before reset",
+          "customer deactivation revokes access and CRM reactivation cannot revive it",
+          "explicit access restoration never revives revoked sessions",
+          "authenticated recovery-code rotation revokes earlier sessions",
+          "self password change requires current password and revokes sessions only after success",
+          "database prevents reassigning customer identity",
+          "database refuses replay of consumed challenges",
+          "database retains immutable customer security audit",
+          "customer security events retain request correlation",
+          "security audits contain no credentials invitations or recovery codes",
+          "two explicit identities remain linked to their original customers",
+          "deployment gate keeps unfinished customer access closed"
+        ],
+        "fixtures": "Owned disposable database only; synthetic mail adapter; booking and receipt workflows not claimed",
+        "existing_data_upgrade": {
+          "status": "pass",
+          "owner_access_permissions": 2,
+          "new_delegate_permissions": 0,
+          "shared_assignments_preserved": 2,
+          "branch_data_preserved": true,
+          "customer_profile_preserved": true,
+          "fabricated_customer_accounts": 0,
+          "upgrade_rerun": "pass"
+        }
+      },
+      "restored_schema": {
+        "database_heads": [
+          "d30a2e4198b5"
+        ],
+        "differences": [],
+        "source_heads": [
+          "d30a2e4198b5"
+        ],
+        "registered_tables": 94,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}

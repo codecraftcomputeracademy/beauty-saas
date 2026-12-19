@@ -110,7 +110,7 @@ async def list_accessible_branches(
 ):
     # Return only branches with an applicable schedule or resource permission.
     authz = AuthorizationService(session)
-    global_access = any([await authz.has_permission(current.organization_id, current.user_id, code) for code in ("BRANCH_SCHEDULE_VIEW", "RESOURCE_VIEW", "RESOURCE_MANAGE")])
+    global_access = any([await authz.has_permission(current.organization_id, current.user_id, code) for code in ("BRANCH_SCHEDULE_VIEW", "RESOURCE_VIEW", "RESOURCE_MANAGE", "BILLING_POLICY_MANAGE")])
     if global_access:
         result = await session.execute(select(Branch).where(
             Branch.organization_id == current.organization_id,
@@ -130,6 +130,8 @@ async def list_accessible_branches(
                 allowed = await authz.has_permission(current.organization_id, current.user_id, "RESOURCE_VIEW", branch.id)
             if not allowed:
                 allowed = await authz.has_permission(current.organization_id, current.user_id, "RESOURCE_MANAGE", branch.id)
+            if not allowed:
+                allowed = await authz.has_permission(current.organization_id, current.user_id, "BILLING_POLICY_MANAGE", branch.id)
             if allowed:
                 branches.append(branch)
     return [{"id": str(x.id), "code": x.code, "name": x.display_name or x.name, "timezone": x.timezone} for x in branches]

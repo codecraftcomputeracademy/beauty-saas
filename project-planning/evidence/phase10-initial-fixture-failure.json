@@ -1,0 +1,27 @@
+{
+  "scope": "phase10A_portable_runtime_and_tenant_entry",
+  "live_database_used": false,
+  "rehearsal": {
+    "status": "unverified",
+    "container": "beauty-phase0-7755000802a94bd9bc67ea206a83baf0",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "e41b3f52a9c6"
+        ],
+        "differences": [],
+        "source_heads": [
+          "e41b3f52a9c6"
+        ],
+        "registered_tables": 95,
+        "status": "pass",
+        "exit_code": 0
+      }
+    },
+    "failed_stage": "post_migration_check",
+    "reason": "t(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        self, distilled_params, execution_options\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1643, in _execute_clauseelement\n    ret = self._execute_context(\n        dialect,\n    ...<8 lines>...\n        cache_hit=cache_hit,\n    )\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1846, in _execute_context\n    return self._exec_insertmany_context(dialect, context)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2135, in _exec_insertmany_context\n    self._handle_dbapi_exception(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        e,\n        ^^\n    ...<4 lines>...\n        is_sub_exec=True,\n        ^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2365, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2127, in _exec_insertmany_context\n    dialect.do_execute(\n    ~~~~~~~~~~~~~~~~~~^\n        cursor,\n        ^^^^^^^\n    ...<2 lines>...\n        context,\n        ^^^^^^^^\n    )\n    ^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\default.py\", line 952, in do_execute\n    cursor.execute(statement, parameters)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\dialects\\postgresql\\asyncpg.py\", line 585, in execute\n    self._adapt_connection.await_(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        self._prepare_and_execute(operation, parameters)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\util\\_concurrency_py3k.py\", line 132, in await_only\n    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501\n           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\util\\_concurrency_py3k.py\", line 196, in greenlet_spawn\n    value = await result\n            ^^^^^^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\dialects\\postgresql\\asyncpg.py\", line 563, in _prepare_and_execute\n    self._handle_exception(error)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\dialects\\postgresql\\asyncpg.py\", line 513, in _handle_exception\n    self._adapt_connection._handle_exception(error)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"C:\\SK\\Projects\\beauty-saas\\beauty-saas\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\dialects\\postgresql\\asyncpg.py\", line 797, in _handle_exception\n    raise translated_error from error\nsqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"ix_organizations_client_id\"\nDETAIL:  Key (client_id)=(7755000802a94bd9bc67ea206a83baf0) already exists.\n[SQL: INSERT INTO organizations (id, administrator_user_id, client_id, name, legal_name, slug, code, hostname, email, phone, website, logo_file_key, timezone, currency_code, locale, country_code, status, validity_until, description) VALUES ($1::UUID, $2::U ... 470 characters truncated ... ::DATE, $38::VARCHAR) RETURNING organizations.created_at, organizations.updated_at, organizations.id]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/gkpj)\n",
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "unverified"
+}

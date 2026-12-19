@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Date, DateTime, ForeignKeyConstraint, String, Text, UniqueConstraint, func, text, Index
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKeyConstraint, String, Text, UniqueConstraint, func, text, Index
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,8 +11,10 @@ from app.models.base import Base
 class EmployeeEmployment(Base):
     __tablename__ = "employee_employments"
     __table_args__ = (
-        ForeignKeyConstraint(["employee_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_employee_employments_employee_org"),
+        ForeignKeyConstraint(["employee_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_employee_employments_employee_org", ondelete="RESTRICT"),
         ForeignKeyConstraint(["reporting_manager_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_employee_employments_manager_org"),
+        CheckConstraint("status IN ('ACTIVE', 'ENDED')", name="ck_employee_employments_status"),
+        CheckConstraint("ended_on IS NULL OR started_on <= ended_on", name="ck_employee_employments_dates"),
         UniqueConstraint("id", "organization_id", name="uq_employee_employments_id_org"),
         Index("uq_employee_employments_current", "organization_id", "employee_id", unique=True, postgresql_where=text("status = 'ACTIVE'")),
     )

@@ -1,3 +1,5 @@
+> **Roadmap superseded — 12 November 2026:** Phase/release numbering below is historical feature-first planning. Follow the [maturity-first Phase 0–10 roadmap](../project-planning/roadmap.md) for current execution order and gates. Existing domain requirements and ownership remain reference material; they do not authorize feature expansion.
+
 # Modules, Phases, Priorities & Release Planning
 
 **Planning assumption:** two-week sprints, one cross-functional delivery group of approximately 5–7 people, and provider/jurisdiction discovery during foundation. Estimates are initial sizing ranges, not commitments. Staffing, payment/tax provider and market scope can materially change them.
@@ -265,3 +267,7 @@
 | R9 Analytics | 13 | Trusted role-scoped reporting |
 | R10 Mobile | 14 | Staff and customer mobile journeys |
 | R11 Enterprise & Intelligence | 15 | Franchise, SSO, white label, governed AI |
+
+## Phase 9 completion record — 11 December 2026
+
+Customer self service now completes invitation/recovery, governed booking and changes, and owned financial/benefit visibility. See ../project-planning/phase-9-results.md for acceptance evidence and deployment limits. The next authorized roadmap phase is Phase 10 planning when requested; no Phase 10 implementation is included here.

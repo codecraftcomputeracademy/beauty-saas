@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "browser": "159.0.8154.112",
+  "scope": "production frontend, synthetic HTTP responses",
+  "cases": [
+    "Appointment List opens the list and booking uses its selected date",
+    "Keyboard selection and deselection leave the booking open and can return to unassigned",
+    "Conflict is visible in the form; retry retains team, customer and notes and creates the customer once",
+    "Branch-local booking time is correct from a browser in another time zone",
+    "Editing the visit preserves both employees and the branch-local start",
+    "Team replacement sends one complete proposed assignment",
+    "Walk-in uses appointment-authorized customer search and submits to the selected branch",
+    "Compact staff dropdowns preserve multi-selection in registration and the queue, with skipped services locked",
+    "Calendar controls stay aligned with a queue count, scroll locally on mobile and reset to today",
+    "Branch workflow policies open in the shared Branch Settings form",
+    "View-only branch shows the existing visit without team, edit or booking controls",
+    "Branch-specific grants, selected date and all-branches selection survive a delayed response"
+  ]
+}

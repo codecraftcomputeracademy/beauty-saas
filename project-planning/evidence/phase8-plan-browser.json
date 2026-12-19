@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "cases_passed": 13,
+  "cases": [
+    "read-only plans load without admin controls or forbidden lookup calls",
+    "membership publishes a reasoned all-services plan and locks its identity",
+    "stale publication retains draft without silently replacing reviewed revision",
+    "package allocations reconcile price while supporting three visits for one thousand",
+    "archive removes selection while include-archived restores history access",
+    "history displays frozen prices service quantities branch names and reasons",
+    "reactivation requires review reason and retains published terms",
+    "currency change requires fresh eligible-branch selection",
+    "mobile plan editor scrolls service rows inside the table without page overflow",
+    "failed list load removes stale rows and supports retry",
+    "branch viewer is scoped to assigned branch without organization history or edits",
+    "branch-only plan management does not expose an organization-only menu",
+    "organization plan administrator can navigate without a separate view grant"
+  ],
+  "scope": "Phase 8B plan administration only; synthetic HTTP and production frontend bundle"
+}

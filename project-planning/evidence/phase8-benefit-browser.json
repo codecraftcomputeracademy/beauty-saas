@@ -1,0 +1,18 @@
+{
+  "status": "pass",
+  "scope": "phase8B_customer_benefits",
+  "api": "synthetic",
+  "cases_passed": 9,
+  "cases": [
+    "read-only customer benefits do not request plan administration or expose writes",
+    "pause sends reviewed revision and reason then refreshes retained account",
+    "plan review shows frozen terms before creating any purchase",
+    "plan purchase uses existing payment screen and recovers lost receipt without duplicate sale",
+    "cashier previews approved membership discount without manual override controls",
+    "stale or rejected benefit preview prevents payment",
+    "package checkout posts selected quantity and prints coverage without a new payment",
+    "cancellation submits reviewed quote revision and original-payment allocation",
+    "customer benefits fit mobile width with internal table scrolling"
+  ],
+  "browser": "159.0.8154.58"
+}

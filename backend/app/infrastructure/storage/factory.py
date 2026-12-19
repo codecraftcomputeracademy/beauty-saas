@@ -1,6 +1,6 @@
 
-import os
 from pathlib import Path
+from app.core.config import settings
 
 from app.infrastructure.storage.base import StorageBackend
 from app.infrastructure.storage.local import LocalStorage
@@ -13,7 +13,7 @@ def create_storage_backend(
     """Create the configured storage provider."""
 
     backend_name = (
-        backend or os.getenv("FILE_STORAGE_BACKEND", "local")
+        backend or settings.file_storage_backend
     ).strip().lower()
 
     if backend_name == "local":

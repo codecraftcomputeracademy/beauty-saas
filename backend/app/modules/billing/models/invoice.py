@@ -21,9 +21,9 @@ class Invoice(Base):
         UniqueConstraint("id", "organization_id", "branch_id", name="uq_invoices_id_org_branch"),
         UniqueConstraint("organization_id", "idempotency_key", name="uq_invoices_idempotency"),
         UniqueConstraint("organization_id", "appointment_id", name="uq_invoices_appointment"),
-        CheckConstraint("subtotal >= 0 AND discount_amount >= 0 AND tax_amount >= 0 AND balance_carried_amount >= 0 AND transferred_amount >= 0 AND total_amount >= 0 AND paid_amount >= 0 AND paid_amount + transferred_amount <= total_amount", name="ck_invoices_amounts"),
+        CheckConstraint("subtotal >= 0 AND prepaid_amount >= 0 AND prepaid_amount + discount_amount <= subtotal AND discount_amount >= 0 AND tax_amount >= 0 AND balance_carried_amount >= 0 AND transferred_amount >= 0 AND total_amount >= 0 AND paid_amount >= 0 AND credited_amount >= 0 AND credited_tax_amount >= 0 AND credited_tax_amount <= tax_amount AND credited_amount <= total_amount - balance_carried_amount AND paid_amount + transferred_amount + credited_amount <= total_amount", name="ck_invoices_amounts"),
         CheckConstraint("discount_type IN ('NONE', 'FIXED', 'PERCENT') AND discount_value >= 0 AND tax_rate_percent >= 0 AND tax_rate_percent <= 100", name="ck_invoices_discount_type"),
-        CheckConstraint("status IN ('UNPAID', 'PARTIALLY_PAID', 'PAID', 'SETTLED')", name="ck_invoices_status"),
+        CheckConstraint("status IN ('UNPAID', 'PARTIALLY_PAID', 'PAID', 'SETTLED', 'CREDITED', 'VOID')", name="ck_invoices_status"),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
@@ -32,7 +32,9 @@ class Invoice(Base):
     customer_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
     appointment_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
     invoice_number: Mapped[str] = mapped_column(String(40), nullable=False)
+    customer_name_snapshot: Mapped[str | None] = mapped_column(String(300), nullable=True)
     currency_code: Mapped[str] = mapped_column(String(3), nullable=False)
+    prepaid_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"), server_default="0")
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     discount_type: Mapped[str] = mapped_column(String(10), nullable=False, default="NONE")
     discount_value: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"))
@@ -42,6 +44,8 @@ class Invoice(Base):
     balance_carried_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"))
     transferred_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"))
     total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    credited_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"), server_default="0")
+    credited_tax_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"), server_default="0")
     paid_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"))
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="UNPAID", index=True)
     notes: Mapped[str | None] = mapped_column(String(1000), nullable=True)
@@ -60,7 +64,14 @@ class InvoiceLine(Base):
         ForeignKeyConstraint(["appointment_service_id", "organization_id"], ["appointment_services.id", "appointment_services.organization_id"], name="fk_invoice_lines_appointment_service_org"),
         ForeignKeyConstraint(["employee_id", "organization_id"], ["employees.id", "employees.organization_id"], name="fk_invoice_lines_employee_org"),
         UniqueConstraint("organization_id", "appointment_service_id", name="uq_invoice_lines_appointment_service"),
-        CheckConstraint("(branch_service_id IS NOT NULL AND product_id IS NULL) OR (branch_service_id IS NULL AND product_id IS NOT NULL)", name="ck_invoice_lines_single_item_type"),
+        ForeignKeyConstraint(["plan_version_id","organization_id"],["benefit_plan_versions.id","benefit_plan_versions.organization_id"],name="fk_invoice_line_plan_version"),
+        ForeignKeyConstraint(["package_account_id","organization_id"],["benefit_accounts.id","benefit_accounts.organization_id"],name="fk_invoice_line_package_account"),
+        ForeignKeyConstraint(["membership_account_id","organization_id"],["benefit_accounts.id","benefit_accounts.organization_id"],name="fk_invoice_line_membership_account"),
+        UniqueConstraint("id","organization_id","invoice_id",name="uq_invoice_line_scope"),
+        CheckConstraint("num_nonnulls(branch_service_id, product_id, plan_version_id) = 1",name="ck_invoice_lines_single_item_type"),
+        CheckConstraint("prepaid_amount >= 0 AND benefit_discount_amount >= 0 AND prepaid_amount + discount_amount <= quantity * unit_price AND benefit_discount_amount <= discount_amount",name="ck_invoice_line_benefit_amounts"),
+        CheckConstraint("(package_account_id IS NULL AND prepaid_amount = 0) OR (package_account_id IS NOT NULL AND branch_service_id IS NOT NULL)",name="ck_invoice_line_package"),
+        CheckConstraint("(membership_account_id IS NULL AND benefit_discount_amount = 0) OR (membership_account_id IS NOT NULL AND branch_service_id IS NOT NULL)",name="ck_invoice_line_membership"),
         CheckConstraint("quantity > 0 AND unit_price >= 0 AND discount_amount >= 0 AND line_total >= 0", name="ck_invoice_lines_amounts"),
         CheckConstraint("discount_type IN ('NONE', 'FIXED', 'PERCENT') AND discount_value >= 0", name="ck_invoice_lines_discount_type"),
     )
@@ -71,6 +82,11 @@ class InvoiceLine(Base):
     branch_service_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     product_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
     appointment_service_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
+    plan_version_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True),nullable=True)
+    package_account_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True),nullable=True)
+    membership_account_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True),nullable=True)
+    prepaid_amount: Mapped[Decimal] = mapped_column(Numeric(12,2),nullable=False,default=Decimal("0"),server_default="0")
+    benefit_discount_amount: Mapped[Decimal] = mapped_column(Numeric(12,2),nullable=False,default=Decimal("0"),server_default="0")
     service_name: Mapped[str] = mapped_column(String(150), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -87,6 +103,7 @@ class InvoicePayment(Base):
     __table_args__ = (
         ForeignKeyConstraint(["invoice_id", "organization_id"], ["invoices.id", "invoices.organization_id"], name="fk_invoice_payments_invoice_org", ondelete="CASCADE"),
         ForeignKeyConstraint(["received_by_user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_invoice_payments_received_by_org"),
+        UniqueConstraint("id", "organization_id", "invoice_id", name="uq_invoice_payments_scope"),
         CheckConstraint("amount > 0", name="ck_invoice_payments_amount"),
         CheckConstraint("method IN ('CASH', 'CARD', 'UPI', 'BANK_TRANSFER', 'OTHER', 'DEPOSIT')", name="ck_invoice_payments_method"),
     )
@@ -126,14 +143,24 @@ class CustomerDepositTransaction(Base):
         ForeignKeyConstraint(["branch_id", "organization_id"], ["branches.id", "branches.organization_id"], name="fk_customer_deposit_transactions_branch"),
         ForeignKeyConstraint(["invoice_id", "organization_id"], ["invoices.id", "invoices.organization_id"], name="fk_customer_deposit_transactions_invoice"),
         ForeignKeyConstraint(["created_by_user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_customer_deposit_transactions_user"),
+        UniqueConstraint("id", "organization_id", name="uq_customer_deposit_transactions_scope"),
+        ForeignKeyConstraint(["source_transaction_id","organization_id"], ["customer_deposit_transactions.id","customer_deposit_transactions.organization_id"], name="fk_customer_deposit_source"),
+        CheckConstraint("transaction_type != 'REFUND' OR (amount < 0 AND source_transaction_id IS NOT NULL AND method IS NOT NULL AND currency_code IS NOT NULL)", name="ck_customer_deposit_refund"),
+        CheckConstraint("transaction_type != 'RESTORE' OR (amount > 0 AND invoice_id IS NOT NULL)", name="ck_customer_deposit_restore"),
         CheckConstraint("amount <> 0", name="ck_customer_deposit_transactions_amount"),
-        CheckConstraint("transaction_type IN ('ADJUSTMENT', 'APPLY')", name="ck_customer_deposit_transactions_type"),
+        CheckConstraint("transaction_type IN ('ADJUSTMENT', 'APPLY', 'RECEIPT', 'RESTORE', 'REFUND')", name="ck_customer_deposit_transactions_type"),
+        CheckConstraint("transaction_type != 'RECEIPT' OR (amount > 0 AND method IN ('CASH', 'CARD', 'UPI', 'BANK_TRANSFER', 'OTHER') AND method IS NOT NULL AND currency_code IS NOT NULL)", name="ck_customer_deposit_receipt"),
+        CheckConstraint("transaction_type != 'APPLY' OR (amount < 0 AND invoice_id IS NOT NULL)", name="ck_customer_deposit_application"),
     )
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     organization_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     branch_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     customer_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     invoice_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
+    currency_code: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    method: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    reference: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    source_transaction_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     transaction_type: Mapped[str] = mapped_column(String(20), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     reason: Mapped[str] = mapped_column(String(250), nullable=False)

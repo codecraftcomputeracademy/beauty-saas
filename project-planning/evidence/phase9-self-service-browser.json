@@ -1,0 +1,23 @@
+{
+  "scope": "phase9_self_service_browser",
+  "status": "pass",
+  "cases_passed": 11,
+  "cases": [
+    "customer navigation loads only own customer API surfaces",
+    "lost booking response retains scheduling intent without retaining credentials",
+    "reload and sign-in recover the original booking without creating another visit",
+    "reschedule explicitly reviews branch-local time and retains original services",
+    "cancellation requires explicit confirmation and updates the visit state",
+    "stale quote is removed and cannot be confirmed again without review",
+    "receipt shows one item header original snapshot corrections and separated currencies",
+    "owned receipt has a dedicated print action with no payment collection",
+    "mobile receipt confines wide item grid to its own scroll area",
+    "customer sees remaining package visits and underfunded membership status",
+    "revoked session clears customer workspace and requires sign-in"
+  ],
+  "environment": "Production frontend bundle with synthetic API; no salon data",
+  "screenshots": [
+    ".test-tmp/phase9-receipt-mobile.png",
+    ".test-tmp/phase9-benefits-mobile.png"
+  ]
+}

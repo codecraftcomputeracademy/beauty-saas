@@ -24,6 +24,7 @@ from app.modules.authorization.schemas.role_assignment import (
 from app.modules.authorization.services.role_assignment_service import (
     RoleAssignmentService,
 )
+from app.modules.authorization.services.authorization_service import AuthorizationService, active_assignment_query
 
 
 router = APIRouter(
@@ -32,22 +33,40 @@ router = APIRouter(
 )
 
 
-@router.get("/roles", dependencies=[Depends(require_permission("ROLE_ASSIGN"))])
+@router.get("/roles")
 async def list_assignable_roles(
     current_user: CurrentUserContext = Depends(get_current_user_context),
     session: AsyncSession = Depends(get_db_session),
 ):
+    manifest = await AuthorizationService(session).get_access_manifest(current_user.organization_id, current_user.user_id)
+    if "ROLE_ASSIGN" not in manifest["permission_codes"] and "ROLE_VIEW" not in manifest["organization_grants"]:
+        raise HTTPException(status_code=403, detail="Role assignment access is required")
     result = await session.execute(
-        select(Role)
+        select(Role, select(RolePermission.role_id).join(Permission, Permission.id == RolePermission.permission_id)
+               .where(RolePermission.role_id == Role.id, Permission.status == "ACTIVE", Permission.code == "ROLE_ASSIGN")
+               .exists().label("can_assign"))
         .where(or_(Role.organization_id == current_user.organization_id, Role.organization_id.is_(None)))
         .order_by(Role.role_type, Role.name)
     )
     return [
         {"id": str(role.id), "code": role.code, "name": role.name,
          "description": role.description, "status": role.status,
-         "role_type": role.role_type}
-        for role in result.scalars().all()
+         "role_type": role.role_type, "can_assign": can_assign}
+        for role, can_assign in result.all()
     ]
+
+
+@router.get("/branches", dependencies=[Depends(require_permission("USER_VIEW"))])
+async def list_role_branch_references(
+    current_user: CurrentUserContext = Depends(get_current_user_context),
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Minimal scope labels for account administration; no HR/configuration PII."""
+    rows = (await session.execute(select(Branch.id, Branch.code, Branch.name, Branch.status).where(
+        Branch.organization_id == current_user.organization_id,
+        Branch.status == "ACTIVE",
+    ).order_by(Branch.name))).all()
+    return [{"id": str(row.id), "code": row.code, "name": row.name, "status": row.status} for row in rows]
 
 
 @router.get(
@@ -67,6 +86,7 @@ async def list_user_role_assignments(
         .where(
             RoleAssignment.organization_id == current_user.organization_id,
             RoleAssignment.user_id == user_id,
+            or_(Role.organization_id.is_(None), Role.organization_id == current_user.organization_id),
         )
         .order_by(RoleAssignment.created_at.desc())
     )
@@ -92,17 +112,13 @@ async def get_user_effective_access(
     session: AsyncSession = Depends(get_db_session),
 ):
     query = (
-        select(RoleAssignment, Role.name, Role.code, Branch.name, Permission.code, Permission.name, Permission.module)
-        .join(Role, Role.id == RoleAssignment.role_id)
-        .outerjoin(Branch, Branch.id == RoleAssignment.branch_id)
+        active_assignment_query(
+            current_user.organization_id, user_id,
+            RoleAssignment, Role.name, Role.code, Branch.name,
+            Permission.code, Permission.name, Permission.module,
+        )
         .outerjoin(RolePermission, RolePermission.role_id == Role.id)
         .outerjoin(Permission, and_(Permission.id == RolePermission.permission_id, Permission.status == "ACTIVE"))
-        .where(
-            RoleAssignment.organization_id == current_user.organization_id,
-            RoleAssignment.user_id == user_id,
-            RoleAssignment.status == "ACTIVE",
-            Role.status == "ACTIVE",
-        )
         .order_by(Role.name, Branch.name, Permission.module, Permission.name)
     )
     rows = (await session.execute(query)).all()
@@ -127,7 +143,6 @@ async def get_user_effective_access(
     "",
     response_model=RoleAssignmentResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_permission("ROLE_ASSIGN"))],
 )
 async def assign_role(
     request: RoleAssignmentCreateRequest,
@@ -164,7 +179,6 @@ async def assign_role(
 @router.patch(
     "/{assignment_id}",
     response_model=RoleAssignmentResponse,
-    dependencies=[Depends(require_permission("ROLE_ASSIGN"))],
 )
 async def update_role_assignment(
     assignment_id: UUID,
@@ -191,7 +205,6 @@ async def update_role_assignment(
 @router.put(
     "/{assignment_id}",
     response_model=RoleAssignmentResponse,
-    dependencies=[Depends(require_permission("ROLE_ASSIGN"))],
 )
 async def replace_role_assignment(
     assignment_id: UUID,

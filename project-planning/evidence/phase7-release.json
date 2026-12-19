@@ -1,0 +1,85 @@
+{
+  "phase": 7,
+  "status": "engineering_acceptance_complete",
+  "recorded_at": "2026-11-29T06:43:09.961724+00:00",
+  "live_database_modified": false,
+  "migration": "9fc6ea0d5471",
+  "safe_backend_tests": {
+    "status": "pass",
+    "passed": 178,
+    "warnings": 2,
+    "report": ".test-tmp/phase7-tests.xml"
+  },
+  "frontend_build": "pass",
+  "workforce_browser": {
+    "status": "pass",
+    "cases_passed": 10,
+    "cases": [
+      "read-only employee workspace excludes privileged requests and prevents writes",
+      "employment branch and open-work history are visible together",
+      "employee search and pagination use server records beyond the first page",
+      "uncommissioned compensation does not block the employee workspace",
+      "stale edit retains draft and requires an explicit reload",
+      "section saves carry the latest successful revision without silently refreshing review",
+      "reporting-manager search reaches employees outside the directory page",
+      "failed details load cannot replace existing assignments with empty state",
+      "rehire creates a new account and keeps temporary passwords out of browser storage",
+      "mobile employee workspace contains scrolling without page overflow"
+    ],
+    "scope": "Synthetic browser fixtures; actual database checks are separate"
+  },
+  "browser_regressions": {
+    "billing": 10,
+    "dashboard": 12
+  },
+  "database_rehearsal": {
+    "status": "pass",
+    "cases_passed": 26,
+    "registered_tables": 86,
+    "schema_differences": [],
+    "populated_upgrade": "pass",
+    "backup_restore": "pass",
+    "owned_container_cleanup": "stopped_owned_container",
+    "report": "project-planning/evidence/phase7-workforce.json"
+  },
+  "source_sha256": {
+    "backend/main.py": "840749978147f2f47846c8a33f63b0018b145a54d0e5637805f0b5cf901d9268",
+    "backend/app/modules/employee/api/employees.py": "d73fbee28d1913e3b913ad8f371c170b7654898da89bf1b59af5ca7db55e18cd",
+    "backend/app/modules/employee/api/management.py": "a1979be4b52de44bdf3e5fc58fcf1bd9b8cf29f123d3c2c73b3e7c5eb83e2497",
+    "backend/app/modules/employee/api/pictures.py": "cf5b53d5d4cf7d39b39aa3c4ce2d3ee16d5fa9221acc696c435479c8fc4ac7ff",
+    "backend/app/modules/employee/services/__init__.py": "c69564b29a246ef9dce19ae016970ba44c318c091e5241cf5b51dff1b382747f",
+    "backend/app/modules/employee/services/employee_service.py": "00f09fdda84c5033abf706dc4986b2bc8304dc035c84aeca16977d8c4c7b42ee",
+    "backend/app/modules/employee/services/account_lifecycle.py": "4cc04b987a6512f4526ff4343d1e8c60d60a425751f4d4840b9771a6850be15c",
+    "backend/app/modules/employee/services/workforce_integrity.py": "fcfb790acc172da162974ec459ff81a5a4a1cf4188238855dbc32b35911c698a",
+    "backend/app/modules/employee/services/workforce_schedule.py": "478686ff3f681fe65e3b25d1d614691e0df8608b1a88c0b3bf3cf640a832885a",
+    "backend/app/modules/employee/schemas/employee.py": "1361363c47a0f32caea4a983f85b638a07f8ffa8de5587857214122dfbc5f50f",
+    "backend/app/modules/employee/models/employee_branch_assignment.py": "cb81211eac83902fcf8dd83d16d26a7fe3645180542eb67ad9130f91a6ccbe63",
+    "backend/app/modules/employee/models/employee_service_assignment.py": "2105dd7d568584b3f52d58c0e9550aca9e15105558cd355d5d201920a4666409",
+    "backend/app/modules/authorization/permission_catalog.py": "ba7a5af94395e5576cb101c3d895729c825feb626e3b7e73c285d959410deec4",
+    "backend/app/modules/scheduling/services/employee_availability_service.py": "82bb97cd84890d6ad0c74cb11980e53ce0dedf4450ef65c51d55997e2e0d7619",
+    "backend/app/migrations/versions/9fc6ea0d5471_workforce_integrity.py": "759912a533b62ef38f88559cae289fc4bda7a67b81969478504e6202689c118f",
+    "backend/tests/unit/test_workforce_integrity.py": "61a0a0da43f6e13554f80c8a11d18e026751a032d342644af1b7dc359241299d",
+    "backend/scripts/diagnostics/check_workforce_integrity.py": "f2f58b571de87167877f075bf1da04b1c7daac84cc72623fe02e5ee421907a3c",
+    "backend/scripts/diagnostics/check_front_desk.py": "1e5f676725a15b614eea0f48c9bd8cc975f8cd9c388ab3be77f674682e4231d3",
+    "frontend/src/App.tsx": "b8ee42b82c1940ddddc6d9dd5b535081bb750e58acc4516cede072732a22f00b",
+    "frontend/src/lib/api.ts": "6abb4308fe432adc2d76b0bbe54254a23ce06b1b6c88a1a86b48c6e8c267278c",
+    "frontend/src/features/employees/EmployeesPage.tsx": "da4989351d3f420f7ca4d7af8521e33f779347e37818eec91368af587f6a2512",
+    "frontend/src/features/employees/EmployeeManagerPicker.tsx": "8382ed047eda2f267b0f167b26addc1fab4eea88aef772c6f4d93320d06954bb",
+    "organization-onboarding/initial-scripts/provision_organization_defaults.py": "6d7bed714abd4ffc73737d3f57b97669029406e075904d7c8ebfde909b45d256",
+    "scripts/verify_phase7_workforce.py": "c2d87fa87c1fc084b2e1bc634239643a96293619661f0fc9e73c68b3fc12b574",
+    "scripts/phase7_upgrade_fixture.py": "10adb0ab0151e889b1d61e0d4ed7b6839fc5ed20391e8de690d847a8c71b0193",
+    "scripts/verify_phase7_browser.cjs": "8f66c0236e2c5f3fa2dc5b6dda4540f49439a73f00186d081d1095b5a1b90197"
+  },
+  "readiness": {
+    "before": 70,
+    "after": 73,
+    "basis": "provisional expert estimate",
+    "uncertainty_points": 10
+  },
+  "remaining_gates": [
+    "Live rollout and schema check",
+    "Legacy data review",
+    "Operator UAT",
+    "Realistic lock/load and restore operations"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "browser": "159.0.8154.58",
+  "cases_passed": 12,
+  "cases": [
+    "branch-scoped exact counts and currency precision render",
+    "direct check-in reuses existing endpoint and refreshes status",
+    "partial failure retains labelled last-good visits while finance succeeds",
+    "branch switch discards delayed old response and hides unauthorized actions and finance",
+    "new appointment opens existing modal with chosen branch and date",
+    "visit opens beyond recent-list cap with branch-specific actions",
+    "older outstanding invoice opens by identity at selected branch",
+    "mobile navigation closes with Escape and restores focus; table scrolling stays contained",
+    "read-only receptionist has operational data without billing or mutation controls",
+    "initial failure shows unavailable data instead of zero activity",
+    "cashier sees finance independently of appointment permission",
+    "permission refresh clears revoked financial information"
+  ],
+  "scope": "Synthetic HTTP; production bundle; no live data"
+}

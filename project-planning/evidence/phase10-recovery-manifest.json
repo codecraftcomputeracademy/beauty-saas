@@ -1,0 +1,408 @@
+{
+  "schema_head": "e41b3f52a9c6",
+  "dump_sha256": "feb069e3ebcabe595d89734b3785f7a44a7ffdd6f02a2054c563a2baca2f1066",
+  "files": [
+    {
+      "organization_id": "f4290724-0ccc-4465-be0b-f124ebedf234",
+      "key": "organizations/f4290724-0ccc-4465-be0b-f124ebedf234/organization-branding/f3b6881e2adc473bb7ccdd2ceb6bba04.png",
+      "sha256": "4b02621a1639a302da7e368db30b5b96f931f6be98b1154b2e0d787986227a46"
+    },
+    {
+      "organization_id": "bede3fb7-67ad-4bcc-8d7c-6bce5e8f04c1",
+      "key": "organizations/bede3fb7-67ad-4bcc-8d7c-6bce5e8f04c1/organization-branding/98250c4c118a4351a12f53c01e9267eb.png",
+      "sha256": "639ad6eea6d4060dcb6e03b9a35bc8152776932e537eb74e6e622c9be1259083"
+    }
+  ],
+  "source_tables": {
+    "roles": {
+      "rows": 21,
+      "checksum": "af827c180c54787de55416a5554f331b"
+    },
+    "users": {
+      "rows": 8,
+      "checksum": "80ff608d19b0af6d8f9508eded521857"
+    },
+    "skills": {
+      "rows": 1,
+      "checksum": "401a347dac1a9bd7d57bbff02e9ec50a"
+    },
+    "branches": {
+      "rows": 6,
+      "checksum": "27a61482456542f84aa11a86e1b966cb"
+    },
+    "invoices": {
+      "rows": 15,
+      "checksum": "15a89396d2606c9fbbb499d115388cd3"
+    },
+    "products": {
+      "rows": 1,
+      "checksum": "0682b98f5fcd4482f2e7f738f772856b"
+    },
+    "services": {
+      "rows": 3,
+      "checksum": "76de872e481c720e3111066c5438871e"
+    },
+    "customers": {
+      "rows": 2,
+      "checksum": "db87dcd6c4131d9cbde7945863d9e9c8"
+    },
+    "employees": {
+      "rows": 3,
+      "checksum": "51d61d267b9268b419c3059af235bd97"
+    },
+    "resources": {
+      "rows": 1,
+      "checksum": "ac8d2a423cb4500bd6ebcae76f96feed"
+    },
+    "permissions": {
+      "rows": 88,
+      "checksum": "b70de617541388aa85f89f771139e997"
+    },
+    "appointments": {
+      "rows": 11,
+      "checksum": "aee5caac59c0a4db9365056f730240c6"
+    },
+    "designations": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "benefit_plans": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "invoice_lines": {
+      "rows": 14,
+      "checksum": "128ea329f3994140d5208222681d6966"
+    },
+    "organizations": {
+      "rows": 4,
+      "checksum": "99b66d60d7b11e3a89dedba5c616b39c"
+    },
+    "user_sessions": {
+      "rows": 4,
+      "checksum": "c2c067b48b29ec10ca5dfe60cd893127"
+    },
+    "benefit_events": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "contact_points": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_leads": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "service_prices": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "alembic_version": {
+      "rows": 1,
+      "checksum": "ce9e9aca7e4a1fd6d80ae7554cdde626"
+    },
+    "branch_holidays": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "branch_services": {
+      "rows": 5,
+      "checksum": "97ca2f37304476e5cef739c154664f0a"
+    },
+    "employee_skills": {
+      "rows": 3,
+      "checksum": "753def5e1111022e252ab6d7918d4968"
+    },
+    "invoice_credits": {
+      "rows": 6,
+      "checksum": "9c3e59265da0e60a945523cbf274fb37"
+    },
+    "payment_returns": {
+      "rows": 6,
+      "checksum": "5afa5b57611a71490eab2f58603c33bf"
+    },
+    "benefit_accounts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_counts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "invoice_payments": {
+      "rows": 11,
+      "checksum": "5f854920e0f696640f156bbae2045596"
+    },
+    "role_assignments": {
+      "rows": 26,
+      "checksum": "fb5545fd523d394c437dfd74367b118d"
+    },
+    "role_permissions": {
+      "rows": 262,
+      "checksum": "b096a9e9177c97b65a6bc2ff4bb24201"
+    },
+    "service_audiences": {
+      "rows": 8,
+      "checksum": "dd8a9a3f3b7563da434f59e43c1aad60"
+    },
+    "appointment_events": {
+      "rows": 20,
+      "checksum": "92bde23453ee99e2cd4372cb29a00d83"
+    },
+    "billing_day_closes": {
+      "rows": 2,
+      "checksum": "4f83ee4470332c991572ed0a20ba0567"
+    },
+    "employee_documents": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "financial_commands": {
+      "rows": 34,
+      "checksum": "9b2d27059635fc9a9af5c26cac4f0af2"
+    },
+    "inventory_commands": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "product_categories": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "service_categories": {
+      "rows": 2,
+      "checksum": "0f613cf93a43e80f81d5f2ddb746c0e2"
+    },
+    "employee_user_links": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_movements": {
+      "rows": 2,
+      "checksum": "7a99c73fc7bfe86023f93a84d231c2c6"
+    },
+    "inventory_suppliers": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_transfers": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "appointment_services": {
+      "rows": 14,
+      "checksum": "281f65443b8af844a485b814eb1291df"
+    },
+    "appointment_settings": {
+      "rows": 2,
+      "checksum": "4e49960d1d1e99a525592fabb894da71"
+    },
+    "employee_employments": {
+      "rows": 3,
+      "checksum": "bebcee9f8c6658b51fa0dadff7535bdc"
+    },
+    "benefit_plan_versions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "branch_business_hours": {
+      "rows": 2,
+      "checksum": "bff9e14107113171c6b4954c0b2e5819"
+    },
+    "branch_product_prices": {
+      "rows": 1,
+      "checksum": "5127346d806e62b2174371bcc3371f81"
+    },
+    "employee_designations": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "login_attempt_buckets": {
+      "rows": 5,
+      "checksum": "9dfcf78c58dba1357652cf01df8b18ca"
+    },
+    "organization_contacts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "walk_in_queue_entries": {
+      "rows": 3,
+      "checksum": "bad0411067f17136406e286b63a7eff0"
+    },
+    "capability_definitions": {
+      "rows": 9,
+      "checksum": "1e08ed0d7e2a92f8a303cb2b3a913d74"
+    },
+    "customer_relationships": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "employee_compensations": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "external_user_profiles": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "organization_addresses": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "branch_billing_settings": {
+      "rows": 1,
+      "checksum": "ce880228c368b9dc8ade57d9fc4df801"
+    },
+    "branch_product_balances": {
+      "rows": 1,
+      "checksum": "75f0c88f6cb1099bd2a39c7a538293d1"
+    },
+    "capability_dependencies": {
+      "rows": 5,
+      "checksum": "ea4e18157891011231da8732d22d6489"
+    },
+    "customer_consent_events": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_contact_points": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "employee_work_schedules": {
+      "rows": 6,
+      "checksum": "23b8588ac2e5bfb2f173146696af4a58"
+    },
+    "resource_work_schedules": {
+      "rows": 1,
+      "checksum": "5c00b8892122fd1dfbbd09b50bfe5c9c"
+    },
+    "customer_portal_accounts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_portal_commands": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_portal_sessions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_count_sessions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_goods_receipts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_purchase_orders": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "invoice_balance_transfers": {
+      "rows": 1,
+      "checksum": "a9fdc2951690451e7c5e9a4821f559bb"
+    },
+    "organization_capabilities": {
+      "rows": 20,
+      "checksum": "0aee316d6755f17c706b71a92603c0ad"
+    },
+    "configuration_audit_events": {
+      "rows": 38,
+      "checksum": "41c3a710ea5654a3915706b5e8e73608"
+    },
+    "customer_portal_challenges": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_supplier_returns": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "membership_policy_versions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "organization_bank_accounts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "organization_registrations": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "service_skill_requirements": {
+      "rows": 1,
+      "checksum": "c8d690262332f8441a04dd9fde59b52d"
+    },
+    "branch_capability_overrides": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_relationship_types": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "employee_branch_assignments": {
+      "rows": 6,
+      "checksum": "5edf7c80703d7f6cdcb93a129b160f5d"
+    },
+    "employee_emergency_contacts": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "employee_schedule_exceptions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "employee_service_assignments": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "resource_schedule_exceptions": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "appointment_service_employees": {
+      "rows": 12,
+      "checksum": "ab9c72f04d2d2df5c54821ffa39aee45"
+    },
+    "appointment_service_resources": {
+      "rows": 2,
+      "checksum": "da288328f2cc61133d496637cd73af25"
+    },
+    "configuration_change_requests": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "customer_deposit_transactions": {
+      "rows": 8,
+      "checksum": "35cd23a51982f221c833d1851bfb62b5"
+    },
+    "inventory_goods_receipt_lines": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_purchase_order_lines": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "inventory_supplier_return_lines": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "branch_service_resource_requirements": {
+      "rows": 1,
+      "checksum": "5e6489c0e8ec314ab19d4bcd3c653e5d"
+    }
+  },
+  "consistency": "quiescent owned synthetic database and generated files",
+  "application_sources": {
+    "scripts/verify_phase10_recovery.py": "657fcb8f53bc1dfbb8a1294fbe5bac08f492a1845b81b64a900c1c1acd657afb",
+    "backend/scripts/diagnostics/check_commissioning.py": "2533d1c8ee2b30781ceff774e1e34316d33533f372df1e35518ac2242f7344e4",
+    "organization-onboarding/initial-scripts/provision_organization_defaults.py": "118befcc3d33259d168db2a0ef12ccdd6f5272422815ae472c91e1cc66740390"
+  }
+}

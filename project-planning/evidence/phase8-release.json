@@ -1,0 +1,420 @@
+{
+  "phase": "8 Memberships & Packages",
+  "status": "engineering_acceptance_complete",
+  "finalized_client_date": "2026-12-08",
+  "verification_date": "2026-12-07",
+  "live_database_migrated_by_agent": false,
+  "production_commissioning": "pending live deployment and operator validation",
+  "next_phase": "Phase 9 unstarted",
+  "readiness": {
+    "before": 73,
+    "after": 76,
+    "uncertainty": 10,
+    "basis": "provisional expert estimate; demonstrated benefit integrity, recovery and scope isolation"
+  },
+  "safe_backend": {
+    "passed": 301,
+    "warnings": 2,
+    "junit": ".test-tmp/phase8-purchase-tests.xml",
+    "sha256": "7d7a76d5c61497760ef29f22191e05816d472227a870d68877f4a13cd96328d2"
+  },
+  "frontend_build": "pass",
+  "browser_journeys": {
+    "api": "synthetic",
+    "counts": {
+      "benefit_browser": 9,
+      "plan_browser": 13,
+      "policy_browser": 11,
+      "billing_browser": 10,
+      "customer_browser": 10
+    },
+    "total": 53
+  },
+  "postgresql": {
+    "scope": "phase8B_benefit_workflows",
+    "source": "workstation report read from project and confirmed by user",
+    "cases_passed": 41,
+    "head": "c2f91d3087a4",
+    "registered_tables": 91,
+    "schema_differences": [],
+    "populated_upgrade": "pass",
+    "restore": "pass",
+    "owned_container_cleanup": "stopped_owned_container"
+  },
+  "evidence": {
+    "benefits": {
+      "path": "project-planning/evidence/phase8-benefits.json",
+      "sha256": "ca79f226ccb33c309bc3b78f3f86b1cf19c5c2db267a7e51cfda9d4271445384"
+    },
+    "benefit_browser": {
+      "path": "project-planning/evidence/phase8-benefit-browser.json",
+      "sha256": "207601506214c48ec19084b17be0a599ba12248aa8be798bfdd71c146d31d732"
+    },
+    "plan_browser": {
+      "path": "project-planning/evidence/phase8-plan-browser.json",
+      "sha256": "bf39b8614fc6a731d5d0a221da0d375fafb14716c4e1017cfc68dca31cb5448d"
+    },
+    "policy_browser": {
+      "path": "project-planning/evidence/phase8-policy-browser.json",
+      "sha256": "8ffaf99dc71c6147da0a296ac9397b6ed3a5bc606b9fdd67f32ca7fd93daa790"
+    },
+    "billing_browser": {
+      "path": "project-planning/evidence/phase3-browser.json",
+      "sha256": "5dbac26173ee6d8a665376bbcda7eec87bb148a31864371098503253739b4784"
+    },
+    "customer_browser": {
+      "path": "project-planning/evidence/phase5-browser.json",
+      "sha256": "bd9703ded3cab85b3805ed5864e7745aa56904c63a6bf3fb67292de2d6fccd65"
+    }
+  },
+  "source_inventory_note": "Current phase source and documentation recorded after checks; includes shared integration files. Earlier prerequisite release manifests remain historical.",
+  "source_files": [
+    {
+      "path": "backend/app/migrations/versions/a0d7fb1e6582_membership_policies.py",
+      "sha256": "eb110a74395c90a2f98fa6bfe7fb6901dff21de95fab78c20b32bbc3b1eb3c17"
+    },
+    {
+      "path": "backend/app/migrations/versions/b1e80c2f7693_benefit_plans.py",
+      "sha256": "edc1db2b6713e426af3a6af8ce653455e4a9feedd46fdc053f89736e73f1ef26"
+    },
+    {
+      "path": "backend/app/migrations/versions/c2f91d3087a4_customer_benefits.py",
+      "sha256": "d02c76a39561071056b5f8e8c2eda3b24d081a432a142ae42fe7774d5c77e006"
+    },
+    {
+      "path": "backend/app/model_registry.py",
+      "sha256": "279cfd11762b47097d3d0cef90dfac5cbba7cbe46051a6ab917873df82511f25"
+    },
+    {
+      "path": "backend/app/modules/analytics/api/sales.py",
+      "sha256": "47a69e644a79f7359381ac4ec052ce36f631a5d1c1c8e89a774750bfd3c1a30a"
+    },
+    {
+      "path": "backend/app/modules/authorization/permission_catalog.py",
+      "sha256": "3abf3699fcb1b59339ad966f6c99bf7369cb5868402e90be69fd3c447007ad8d"
+    },
+    {
+      "path": "backend/app/modules/billing/api/financial_controls.py",
+      "sha256": "d3fe44e4755bde56d7c8c2019e6ace0aa19f80f7838dedf3603d5844ec98750c"
+    },
+    {
+      "path": "backend/app/modules/billing/api/invoices.py",
+      "sha256": "5c2a49bcdbe17ae51f159f8b3a38cdf34b9eefb96ba9c5186415c8d554e46ecc"
+    },
+    {
+      "path": "backend/app/modules/billing/models/invoice.py",
+      "sha256": "ca8f7d41c6bc87481a974a9eae089fdaa980517df42b5ff2e4c847d62e15e813"
+    },
+    {
+      "path": "backend/app/modules/billing/services/financial_commands.py",
+      "sha256": "c5145bbc8889c4a92dee105c72b15a3fc7f615e9aa099f7aedaeae616894d5df"
+    },
+    {
+      "path": "backend/app/modules/billing/services/payment_returns.py",
+      "sha256": "c9a6e2e1e3c4c8f54639ecb8ec9f69a53e345792752096a8689982846590ae51"
+    },
+    {
+      "path": "backend/app/modules/configuration/services/workflow_availability.py",
+      "sha256": "2d7516a35dcbf6cf8621d7271063baa782d9e2ea949f4dd55339704f8bed72cc"
+    },
+    {
+      "path": "backend/app/modules/membership/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/membership/api/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/membership/api/accounts.py",
+      "sha256": "b3d4f6c3da86099471d372d60f76d99f3abc9d0856b6ad1452fd2fdc3cb748b1"
+    },
+    {
+      "path": "backend/app/modules/membership/api/billing_preview.py",
+      "sha256": "1aad63195773988587069170435922c3fc7fb550da3c4c688231289b76d140a5"
+    },
+    {
+      "path": "backend/app/modules/membership/api/corrections.py",
+      "sha256": "e8d2279176be114f0bf6e8cf7fb38c65dd06d02b8acb791a805cad932e1a4038"
+    },
+    {
+      "path": "backend/app/modules/membership/api/plans.py",
+      "sha256": "7676d3472be0a0936e2d7f58e19c8c7e19264638dff53ec287aaf7caac162203"
+    },
+    {
+      "path": "backend/app/modules/membership/api/policies.py",
+      "sha256": "ee47015f55c0afa7190b13b7f41bd1be3c238a14a4bcf6698eb7cda41f0fc9ec"
+    },
+    {
+      "path": "backend/app/modules/membership/models/__init__.py",
+      "sha256": "49b2b121a1e139d8547c3a44f60f78bd0c0e6a81a1db275c8685bb23f90d7ad7"
+    },
+    {
+      "path": "backend/app/modules/membership/models/account.py",
+      "sha256": "7c1e9125268169caa2c33d30dc1757fb724649271f5ee79ed6b9f98385d74016"
+    },
+    {
+      "path": "backend/app/modules/membership/models/plan.py",
+      "sha256": "88adbfcf504f141d8933022c0d357637f9077394cfb965ea5c374e1b27d960a0"
+    },
+    {
+      "path": "backend/app/modules/membership/models/policy.py",
+      "sha256": "d1c6f205502b54d28c19f8f1a4ec72539b7dc01a21fa94665957ff2b316da0b3"
+    },
+    {
+      "path": "backend/app/modules/membership/schemas/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/membership/schemas/plans.py",
+      "sha256": "a5178e74f9a0f870f36d81886f635f1d06f753a3020df5c8c11c5dd5d4597fe1"
+    },
+    {
+      "path": "backend/app/modules/membership/schemas/purchases.py",
+      "sha256": "9e88faea3e9f3ac6a162c7754217b08f10d0bb8b21fb989f25b7ca2140e12d7c"
+    },
+    {
+      "path": "backend/app/modules/membership/services/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/modules/membership/services/benefit_calculations.py",
+      "sha256": "79165b2a0c1afc54207f78ae5ff3518b5ef799740bf179a45b7f14d6478786bd"
+    },
+    {
+      "path": "backend/app/modules/membership/services/contract_state.py",
+      "sha256": "85c8a3139bb5441f3ca3e5216690dc4626a504924c165e96a307be2728babd8e"
+    },
+    {
+      "path": "backend/app/modules/membership/services/plan_definitions.py",
+      "sha256": "6765f3cb16fedddf6ae5973e8b1b2c9bcd02e6c1f4440d808a9f073b716cf72b"
+    },
+    {
+      "path": "backend/app/modules/membership/services/policies.py",
+      "sha256": "a2922896fc652d8b4e17323d9af3fc44365afdfd1427340ef4268aa35a3f3a6e"
+    },
+    {
+      "path": "backend/app/modules/membership/services/purchases.py",
+      "sha256": "db454b866583d5692eec383d4124805799d885204ed57f60b22ee97539128717"
+    },
+    {
+      "path": "backend/app/modules/membership/services/redemption.py",
+      "sha256": "db7c058724942ac496992689f66445fad6a0c0a1080bc85c33778e27b26e1986"
+    },
+    {
+      "path": "backend/app/modules/membership/services/reporting.py",
+      "sha256": "792721ed7c2bdcbfa1e99118778653a67074d7d286f37f7c29991dbb22f4cffb"
+    },
+    {
+      "path": "backend/main.py",
+      "sha256": "9af3db7ad40b6bd08a88f4fab630c7662e33f989161434bf7a4267c2c17343af"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_benefit_plans.py",
+      "sha256": "f62e8dae7bb7530e04c7fb7f852a4870ed8fa8e738be762ded0053de0dbdb75a"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_benefit_workflows.py",
+      "sha256": "6feba3a2b4e4a604a1724901d90f514b4d54f4ed5f470227a45793320b1bc440"
+    },
+    {
+      "path": "backend/scripts/diagnostics/check_membership_policies.py",
+      "sha256": "d44baef3767376c585d6895f8f8224e8bf2b4f88ee3562a0a586970228c07f34"
+    },
+    {
+      "path": "backend/scripts/seeds/seed_permissions.py",
+      "sha256": "a4973f98ab908a06e1b2bdcf3035e4d39565170d1617e653afcc82bb1a1f107d"
+    },
+    {
+      "path": "backend/tests/unit/test_benefit_calculations.py",
+      "sha256": "e3c85f9839511ad4766c6b5d0a3a62a2b7bdd72183f1b3040ca55f75f38a6838"
+    },
+    {
+      "path": "backend/tests/unit/test_benefit_contracts.py",
+      "sha256": "42728775eb8fea10c68f57a44ddc5edbb297df43c21d4119e66fd2a428bbfb01"
+    },
+    {
+      "path": "backend/tests/unit/test_benefit_plans.py",
+      "sha256": "a6cd95d5e1f6907a5aa6271d23d3fecf73c4edc36a1d267a1a27c514e29f1f00"
+    },
+    {
+      "path": "backend/tests/unit/test_benefit_redemption.py",
+      "sha256": "8923412fb50c8e92a9fb489d6cd5e0d8f4d97862d4c30e48957c18401456ec47"
+    },
+    {
+      "path": "backend/tests/unit/test_membership_policies.py",
+      "sha256": "91d51255f08ab313dffcb30e8e3997594f3a6de86c50423b0176465f6fc70658"
+    },
+    {
+      "path": "docs/02-architecture.md",
+      "sha256": "83bdb825181a4f7b80c892dc67712ac59fd3404fbdb0358f8738953f7b9edef7"
+    },
+    {
+      "path": "docs/03-database-design.md",
+      "sha256": "97a0cd262c7a4ed51f879a0b00f7e5af29419dedc92a49afe037bfa6a52d9ce1"
+    },
+    {
+      "path": "docs/05-ui-ux-specification.md",
+      "sha256": "932518e6102e799badd21cbab8f3aef54685df8a77e4b80f5c0ed7c75b706ff8"
+    },
+    {
+      "path": "docs/06-api-specification.md",
+      "sha256": "35390eef860cd8839cf67cac3380e53230e0a9838d0ced0af3c5298cff232a19"
+    },
+    {
+      "path": "docs/07-rbac-permissions.md",
+      "sha256": "0f13be868e0caae4a23c02fbc08d2d9c88d5090349fef00bf2f32e502bc9c6da"
+    },
+    {
+      "path": "docs/08-reports-kpi-catalog.md",
+      "sha256": "3782bb52279af3889756cb3c8727d1f2b48e697f56e676e02917c8c256cfd019"
+    },
+    {
+      "path": "docs/09-testing-strategy.md",
+      "sha256": "2a3954e69670afbd8c5cf2cca784e8336712cc05f43f2d39fc56bb282daa5ed5"
+    },
+    {
+      "path": "docs/10-implementation-log.md",
+      "sha256": "0de61b31c5395068c85a519e3348fad19f6c8f1971f879aa9d566e7bac3f6ac2"
+    },
+    {
+      "path": "docs/contracts/commerce-supply.md",
+      "sha256": "8d749295cadb5f04aaa0ed8378ee18d2cd60d3ec15c6e578e6765a8d472860a7"
+    },
+    {
+      "path": "docs/phase-8-rollout.md",
+      "sha256": "3f0b9b80d54076814947439f8c3817ecdc728b09b4ce9c616ab2f0c5688e6597"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "3a232a24b163e9ad0a7500deac86a039e4d45bc52feddfc0e692fa82571e00e6"
+    },
+    {
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "sha256": "527db60663bb45490b926e2a673f73e030b5b44d236fbf73d31c5e122a1f7c3c"
+    },
+    {
+      "path": "frontend/src/components/layout/navigation.ts",
+      "sha256": "8de5871d5905110a4666bff5ea6618f056bb70cc2a8fcee8cecc322a7e653ddf"
+    },
+    {
+      "path": "frontend/src/features/billing/BillingPage.tsx",
+      "sha256": "6e2f0a8e93c9f2e502b560de36f6f64f3d692871849dcb949b1f46ee6d89987a"
+    },
+    {
+      "path": "frontend/src/features/billing/FinancialControls.tsx",
+      "sha256": "a6a9daa18d0128c1b8838a6cf172cc2b6f7a55c92fe67326cf6be13143dfd653"
+    },
+    {
+      "path": "frontend/src/features/billing/useBillingBenefits.ts",
+      "sha256": "2cf42c9d41381739fd8af70559b0d8f0b2581ad1e6b00bde28effe3bfd3fac7c"
+    },
+    {
+      "path": "frontend/src/features/clients/ClientsPage.tsx",
+      "sha256": "c60013545c6125789cb44aa95254f1f1d0053496722dc2c29976d8748aaeec8d"
+    },
+    {
+      "path": "frontend/src/features/clients/CustomerWorkspace.tsx",
+      "sha256": "5c91a10bca453a4fc4b78d9034e5e3421847cf2d44215098de9350ad0983bc04"
+    },
+    {
+      "path": "frontend/src/features/memberships/BenefitPlansPage.tsx",
+      "sha256": "df583730b8dff8e3c61c19f8b3a4c1b42560e44969c534785d0d3a7d4a82ae56"
+    },
+    {
+      "path": "frontend/src/features/memberships/benefitTypes.ts",
+      "sha256": "0e4d327843239d3c033198d923e82d13c4b0881cc5a6f54ef0d153b612b8690f"
+    },
+    {
+      "path": "frontend/src/features/memberships/CustomerBenefits.tsx",
+      "sha256": "bc06b267e8592d9b66bb8c2c3d6920c7f33d4f76de2181d9cd6735e8021893f8"
+    },
+    {
+      "path": "frontend/src/features/memberships/MembershipPolicySettings.tsx",
+      "sha256": "9e817d71371f868f9770fb79bdd1afa18dc9d980f0462f7d50777f4cfacc8377"
+    },
+    {
+      "path": "frontend/src/features/reports/SalesRevenuePage.tsx",
+      "sha256": "f05976f2fcb32ae18299f94a89e2314eb1326214cb295c2c6e1fa924ebf9419f"
+    },
+    {
+      "path": "organization-onboarding/initial-scripts/provision_organization_defaults.py",
+      "sha256": "8cb447fb1174632d299cae9771d55b12a6bfb568f202460d2af0d45c4e4e3069"
+    },
+    {
+      "path": "organization-onboarding/README.md",
+      "sha256": "ef1774cd356378cae16367c8a2764a5b43891206c51807ec6daf1d13b3751087"
+    },
+    {
+      "path": "project-planning/phase-8-execution-plan.md",
+      "sha256": "761e588b5e91cef5e3bf8cb404acf2e3ce4393d645b61fe56ce44b46224047f9"
+    },
+    {
+      "path": "project-planning/phase-8-progress.md",
+      "sha256": "9edb6c431c9e0814d64fb235b80598e0d125ec7b728bfd5dad652b062c54e1a1"
+    },
+    {
+      "path": "project-planning/phase-8-results.md",
+      "sha256": "d796fd1042c50274fa16bd5244c6b8a1423daec3f891d2abf6ec605538bbd477"
+    },
+    {
+      "path": "project-planning/phase-8B-benefit-workflow-plan.md",
+      "sha256": "009ae320de1cbc39e69b3cb8a53de1d1b0e34324a87713ed89719f5b231bc9d7"
+    },
+    {
+      "path": "project-planning/roadmap.md",
+      "sha256": "9f2a4ac8dc4e50838574d591409b53bbdb720e7f00c9b6111b23855e5e88eab6"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1f545f63438cbb347820da7b252b53b745fa4c7d6c8b6d4d3df45a1e78b9c874"
+    },
+    {
+      "path": "scripts/phase8_benefit_upgrade_fixture.py",
+      "sha256": "0c633f0f7a27fa442d8c8f52bb1a827d0dc8796b1d13dd43108a724d0e6461c8"
+    },
+    {
+      "path": "scripts/phase8_plan_upgrade_fixture.py",
+      "sha256": "0604e4c7788ebe3fcaf462891172e593afa800de3f6f8ee86d9383d1738fa146"
+    },
+    {
+      "path": "scripts/phase8_upgrade_fixture.py",
+      "sha256": "5eecb8efe9a7e78793e34e64b86d0ad50568bfa0514455f04100355020f55861"
+    },
+    {
+      "path": "scripts/verify_phase8_benefit_browser.cjs",
+      "sha256": "8e1be2ec1678810e87b22fa9412742727253aff1cd11628e34868c38c7d491ec"
+    },
+    {
+      "path": "scripts/verify_phase8_benefits.py",
+      "sha256": "67f66e45044cf2b676c0e25c2b21587be25055897b3b6d07d01262adeaf02455"
+    },
+    {
+      "path": "scripts/verify_phase8_plan_browser.cjs",
+      "sha256": "7f626187c8ac41bd61f678d126e458aeda9456130b954259ae2b6f2a0a3a9aeb"
+    },
+    {
+      "path": "scripts/verify_phase8_plans.py",
+      "sha256": "a3a64c97e3ec9477f51f534b11ffe41107e3a65b32f1ff9a49f4df0b777a9fd4"
+    },
+    {
+      "path": "scripts/verify_phase8_policies.py",
+      "sha256": "7d66fc0fed6363c6ba80dab8fe6c4cf6f3a2c2eac960d4b112ab6ead848ece16"
+    },
+    {
+      "path": "scripts/verify_phase8_policy_browser.cjs",
+      "sha256": "6e738415ce3b4aa6cf7a5df87c00a1803692ebdd92cd0fe337be15b3c0ea4eeb"
+    }
+  ],
+  "remaining_gates": [
+    "live migration/schema confirmation",
+    "operator UAT",
+    "production load and monitoring",
+    "local financial/tax review"
+  ],
+  "limitations": [
+    "Not every policy permutation is covered in PostgreSQL; pure tests cover policy and date arithmetic",
+    "Browser HTTP fixtures are synthetic",
+    "No production deployment or statutory certification claimed"
+  ]
+}

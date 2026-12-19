@@ -5,6 +5,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
+    CheckConstraint,
     String,
     Text,
     UniqueConstraint,
@@ -20,6 +22,10 @@ class Customer(Base):
     __tablename__ = "customers"
 
     __table_args__ = (
+        ForeignKeyConstraint(["merged_into_customer_id", "organization_id"], ["customers.id", "customers.organization_id"],
+                             name="fk_customer_merge_target"),
+        CheckConstraint("merged_into_customer_id IS NULL OR (merged_into_customer_id <> id AND status = 'INACTIVE')",
+                        name="ck_customer_merge_inactive"),
         UniqueConstraint(
             "organization_id",
             "customer_code",
@@ -49,6 +55,8 @@ class Customer(Base):
         String(50),
         nullable=False,
     )
+
+    merged_into_customer_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True, index=True)
 
     first_name: Mapped[str] = mapped_column(
         String(100),

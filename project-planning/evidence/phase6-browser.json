@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "scope": "phase6_inventory_browser",
+  "api": "synthetic",
+  "cases_passed": 11,
+  "cases": [
+    "stock workspace loads without supplier or product master permissions",
+    "uncertain adjustment persists original intent before sending",
+    "reload recovers committed stock change without a second POST",
+    "count submits captured revision and exposes stale review conflict",
+    "recount explicitly clears the old physical observation",
+    "branch switch hides ungranted stock mutations despite permission union",
+    "late response from old branch cannot replace selected branch stock",
+    "movement history reaches the next server page",
+    "receipt history expands on demand with a single table header",
+    "partial-order closure requires explanation and removes receiving action",
+    "inventory purchasing remains usable at mobile width"
+  ]
+}

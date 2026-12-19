@@ -59,6 +59,7 @@ class BookingValidationResult:
     reason: BookingValidationReason | None = None
     employee_id: UUID | None = None
     resource_id: UUID | None = None
+    detail_code: str | None = None
 
 
 class BookingService:
@@ -93,6 +94,15 @@ class BookingService:
             ResourceRequirementValidationService(session)
         )
 
+    async def lock_allocations(self, organization_id, branch_id, employee_ids, resource_ids):
+        # Every writer takes the complete employee set before any resource lock.
+        for model, ids in ((Employee, set(employee_ids)), (Resource, set(resource_ids))):
+            if ids:
+                query = select(model.id).where(model.organization_id == organization_id, model.id.in_(ids))
+                if model is Resource:
+                    query = query.where(Resource.branch_id == branch_id)
+                await self.session.execute(query.order_by(model.id).with_for_update(key_share=True))
+
     async def validate_booking(
         self,
         organization_id: UUID,
@@ -103,6 +113,7 @@ class BookingService:
         employee_ids: list[UUID],
         resource_ids: list[UUID],
         exclude_appointment_service_id: UUID | None = None,
+        exclude_appointment_id: UUID | None = None,
     ) -> BookingValidationResult:
 
         # ---------------------------------------------------------
@@ -128,6 +139,7 @@ class BookingService:
             BranchService.id == branch_service_id,
             BranchService.organization_id == organization_id,
             BranchService.branch_id == branch_id,
+            BranchService.status.is_(True),
         )
 
         branch_service_result = await self.session.execute(
@@ -161,6 +173,7 @@ class BookingService:
             return BookingValidationResult(
                 allowed=False,
                 reason=BookingValidationReason.BRANCH_UNAVAILABLE,
+                detail_code="BRANCH_NOT_FOUND",
             )
         try:
             branch_timezone = ZoneInfo(branch.timezone or "UTC")
@@ -168,6 +181,7 @@ class BookingService:
             return BookingValidationResult(
                 allowed=False,
                 reason=BookingValidationReason.BRANCH_UNAVAILABLE,
+                detail_code="BRANCH_TIMEZONE_INVALID",
             )
 
         local_start = scheduled_start.astimezone(branch_timezone).replace(tzinfo=None)
@@ -177,82 +191,26 @@ class BookingService:
         # 4. Branch availability
         # ---------------------------------------------------------
 
-        branch_available = (
-            await self.branch_availability.is_branch_available(
+        branch_unavailability = await self.branch_availability.branch_unavailability_reason(
                 organization_id=organization_id,
                 branch_id=branch_id,
                 scheduled_start=local_start,
                 scheduled_end=local_end,
-            )
         )
 
-        if not branch_available:
+        if branch_unavailability:
             return BookingValidationResult(
                 allowed=False,
                 reason=BookingValidationReason.BRANCH_UNAVAILABLE,
+                detail_code=branch_unavailability,
             )
 
-        # Serialize allocation checks on stable rows. Two requests that want
-        # the same employee or resource now wait for one another before the
-        # conflict query, so both cannot pass a stale preflight simultaneously.
-        # Sort IDs and acquire employee locks before resource locks consistently
-        # to reduce deadlock risk for multi-service appointments.
-        employee_lock_ids = sorted(set(employee_ids), key=str)
-        if employee_lock_ids:
-            await self.session.execute(
-                select(Employee.id)
-                .where(
-                    Employee.organization_id == organization_id,
-                    Employee.id.in_(employee_lock_ids),
-                )
-                .order_by(Employee.id)
-                .with_for_update()
-            )
+        await self.lock_allocations(organization_id, branch_id, employee_ids, resource_ids)
+        staffing_result = await self.staffing_validation.validate_staffing(
+            organization_id=organization_id, service_id=branch_service.service_id,
+            employee_ids=employee_ids, effective_date=local_start.date(),
+        )
 
-        resource_lock_ids = sorted(set(resource_ids), key=str)
-        if resource_lock_ids:
-            await self.session.execute(
-                select(Resource.id)
-                .where(
-                    Resource.organization_id == organization_id,
-                    Resource.branch_id == branch_id,
-                    Resource.id.in_(resource_lock_ids),
-                )
-                .order_by(Resource.id)
-                .with_for_update()
-            )
-
-        # ---------------------------------------------------------
-        # 4. Employee staffing requirement
-        # ---------------------------------------------------------
-        #
-        # Validate that the supplied employees satisfy the
-        # staffing requirements of this BranchService.
-        #
-        # This is separate from individual employee availability
-        # and conflict checking below.
-        # ---------------------------------------------------------
-
-        # staffing_result = (
-        #     await self.staffing_validation.validate_staffing(
-        #         organization_id=organization_id,
-        #         branch_id=branch_id,
-        #         # branch_service_id=branch_service_id,
-        #         branch_service_id=branch_service.service_id,
-        #         employee_ids=employee_ids,
-        #         effective_date=scheduled_start.date(),
-        #     )
-        # )
-
-        staffing_result = (
-            await self.staffing_validation.validate_staffing(
-                organization_id=organization_id,
-                service_id=branch_service.service_id,
-                employee_ids=employee_ids,
-                effective_date=scheduled_start.date(),
-                )
-            )
-        
         if not staffing_result.allowed:
             return BookingValidationResult(
                 allowed=False,
@@ -293,6 +251,7 @@ class BookingService:
                     requested_start=scheduled_start,
                     requested_end=scheduled_end,
                     exclude_appointment_service_id=exclude_appointment_service_id,
+                    exclude_appointment_id=exclude_appointment_id,
                 )
             )
 
@@ -360,6 +319,7 @@ class BookingService:
                     requested_start=scheduled_start,
                     requested_end=scheduled_end,
                     exclude_appointment_service_id=exclude_appointment_service_id,
+                    exclude_appointment_id=exclude_appointment_id,
                 )
             )
 

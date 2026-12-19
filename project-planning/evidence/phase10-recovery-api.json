@@ -1,0 +1,154 @@
+{
+  "status": "pass",
+  "run_id": "846ce85d520e4956ab60e19218004358",
+  "suites": {
+    "financial": {
+      "status": "pass",
+      "cases_passed": 69,
+      "cases": [
+        "service-only invoice requires an operation key",
+        "ordinary cashier cannot override prices discounts or tax",
+        "ordinary cashier cannot manufacture deposit credit",
+        "concurrent identical invoices return one original result",
+        "invoice key rejects changed intent",
+        "concurrent duplicate payment records 200 once",
+        "lost payment response can be recovered by key",
+        "distinct concurrent payments cannot overpay",
+        "replay preserves original result after later collection",
+        "payment key cannot be moved to another invoice",
+        "unassigned branch and unknown invoice remain inaccessible",
+        "view-only invoice workspace loads without create authority",
+        "deposit receipt retries retain tender currency and one credit",
+        "single deposit application persists invoice before its dependent ledger entry",
+        "deposit-backed invoice replay does not debit the wallet again",
+        "two desks cannot spend the same customer deposit",
+        "deposit application debits liability once",
+        "authorized corrections are idempotent",
+        "deposit correction cannot create a negative liability",
+        "noncash receipt requires a tender reference",
+        "appointment checkout preserves delivered quantity and agreed price",
+        "authorized discount and post-discount tax reconcile",
+        "issued invoice retains customer display snapshot",
+        "every committed financial intent has one correlated audit event",
+        "ledger sums match paid projections without overpayment",
+        "duplicate deposit receipt did not create a second value entry",
+        "deposit application is excluded from new invoice tender receipts",
+        "cashier cannot credit invoices or change billing policy",
+        "duplicate credit refunds original payment once and preserves tax",
+        "credit receipt recovery preserves original result",
+        "full cumulative credit exhausts charge and original tax exactly",
+        "void preserves original unpaid bill with linked credit history",
+        "credit reduces debt first and returns only the excess with noncash evidence",
+        "concurrent reversals cannot exceed original net payment",
+        "payment reversal reopens the corrected bill balance",
+        "credit of deposit-funded invoice restores original wallet",
+        "concurrent deposit refunds cannot exceed original receipt",
+        "deposit refund caps both original receipt and remaining branch wallet",
+        "stale carry-forward rejected and explicitly reviewed invoices transfer once",
+        "credits cannot silently erase transferred receivables",
+        "cashier inherits branch tax and full-payment policy without override permission",
+        "removing branch tax still requires tax override authority",
+        "retail capability must be commissioned before selling in the fixture",
+        "full retail return restores stock once alongside the financial credit",
+        "close rejects a preview invalidated by subsequent financial activity",
+        "closing requires dedicated permission and an explanation for variance",
+        "daily close reconciles collections refunds and opening cash",
+        "closed day blocks new bills and deposit receipts",
+        "committed credit replay remains recoverable after the day is closed",
+        "simultaneous close and sale either close first or invalidate the preview",
+        "reopen and reclose retain prior close history",
+        "reconciliation cannot cross assigned branch scope",
+        "sales report includes posted credits payment returns and deposit refunds",
+        "net financial projection matches immutable entries: BILL-20261212-91290106",
+        "net financial projection matches immutable entries: BILL-20261212-DF9B8570",
+        "net financial projection matches immutable entries: BILL-20261212-CFACA132",
+        "net financial projection matches immutable entries: BILL-20261212-B69FBEA3",
+        "net financial projection matches immutable entries: BILL-20261212-AB3FAF2E",
+        "net financial projection matches immutable entries: BILL-20261212-694B958E",
+        "net financial projection matches immutable entries: BILL-20261212-2B585CE5",
+        "net financial projection matches immutable entries: BILL-20261212-727211BF",
+        "net financial projection matches immutable entries: BILL-20261212-B4F94C35",
+        "net financial projection matches immutable entries: BILL-20261212-8BCF6059",
+        "net financial projection matches immutable entries: BILL-20261212-40860788",
+        "net financial projection matches immutable entries: BILL-20261212-A1F4BC01",
+        "net financial projection matches immutable entries: BILL-20261212-EFFB9A4D",
+        "net financial projection matches immutable entries: BILL-20261212-51877FFC",
+        "net financial projection matches immutable entries: BILL-20261212-EEB65B9B",
+        "all corrections policies and closes have correlated audit events"
+      ],
+      "fixtures": "Disposable tenant only"
+    },
+    "booking": {
+      "status": "pass",
+      "cases": [
+        "checked-in visit blocks staff across branches and rooms at the assigned branch",
+        "complete replacement team validated with retained required room",
+        "completed line releases capacity while a pending adjacent line remains reserved",
+        "checkout receives only the completed service",
+        "configured employee break blocks booking",
+        "opposite multi-line lock orders finish with compatible adjacent allocations",
+        "concurrent cross-branch contenders reserve the employee once",
+        "simultaneous arrivals receive distinct queue numbers",
+        "priority change preserves queue state",
+        "calendar completion also closes the linked walk-in",
+        "walk-in reaches the existing checkout handoff",
+        "conversion moves the same visit across its own reservation",
+        "concurrent cancel and convert preserve a consistent visit and queue history"
+      ],
+      "cases_passed": 13
+    },
+    "commissioning": {
+      "status": "pass",
+      "cases_passed": 8,
+      "cases": [
+        "simultaneous commissioning reruns retain original rows and grants",
+        "initial commissioning grants owner administration and isolated security",
+        "rerun preserves revoked owner grants, removed role links, inactive roles and customized defaults",
+        "targeted commissioning does not change another tenant",
+        "global permission seed preserves intentional deactivation",
+        "shared manager role does not receive isolated owner security powers",
+        "inactive owner blocks provisioning without partial tenant writes",
+        "stored files enforce organization ownership before recovery"
+      ],
+      "files": [
+        {
+          "organization_id": "f4290724-0ccc-4465-be0b-f124ebedf234",
+          "key": "organizations/f4290724-0ccc-4465-be0b-f124ebedf234/organization-branding/f3b6881e2adc473bb7ccdd2ceb6bba04.png",
+          "sha256": "4b02621a1639a302da7e368db30b5b96f931f6be98b1154b2e0d787986227a46"
+        },
+        {
+          "organization_id": "bede3fb7-67ad-4bcc-8d7c-6bce5e8f04c1",
+          "key": "organizations/bede3fb7-67ad-4bcc-8d7c-6bce5e8f04c1/organization-branding/98250c4c118a4351a12f53c01e9267eb.png",
+          "sha256": "639ad6eea6d4060dcb6e03b9a35bc8152776932e537eb74e6e622c9be1259083"
+        }
+      ],
+      "fixtures": "Synthetic tenants and generated images only in owned disposable rehearsal"
+    }
+  },
+  "recovery": {
+    "status": "pass",
+    "tables_verified": 96,
+    "files_verified": 2,
+    "restored_schema": {
+      "database_heads": [
+        "e41b3f52a9c6"
+      ],
+      "differences": [],
+      "source_heads": [
+        "e41b3f52a9c6"
+      ],
+      "registered_tables": 95,
+      "status": "pass",
+      "exit_code": 0
+    },
+    "backup_seconds": 1.926,
+    "restore_and_validation_seconds": 12.957,
+    "cases": [
+      "all restored row counts and checksums retain tenant ownership and immutable financial/booking references",
+      "host-side database backup restores with the expected schema",
+      "restored referenced files match SHA256 hashes and organization ownership"
+    ],
+    "scope": "Quiescent synthetic backup; not a live backup, retention service or production RPO/RTO guarantee"
+  },
+  "cases_passed": 93
+}

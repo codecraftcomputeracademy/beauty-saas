@@ -1,0 +1,92 @@
+# System permission metadata is managed by platform provisioning. Missing
+# definitions may be displayed here, but tenant APIs cannot activate them.
+MANAGED_PERMISSION_DEFINITIONS = {
+    "APPOINTMENT_POLICY_MANAGE": {"name": "Manage appointment policies", "description": "Manage organization or delegated branch booking policies", "module": "APPOINTMENTS"},
+    "MEMBERSHIP_SELL": {"name":"Sell memberships and packages","description":"Purchase reviewed plans at authorized commissioned branches","module":"MEMBERSHIP"},
+    "MEMBERSHIP_REDEEM": {"name":"Apply customer benefits","description":"Apply funded customer membership discounts and prepaid service quantities","module":"MEMBERSHIP"},
+    "MEMBERSHIP_MANAGE": {"name":"Manage customer benefit terms","description":"Pause and resume purchased benefits; organization authority is required for branch exceptions","module":"MEMBERSHIP"},
+    "MEMBERSHIP_CANCEL": {"name":"Cancel and correct customer benefits","description":"End contracts and correct their payments with separate financial refund authority","module":"MEMBERSHIP"},
+    "MEMBERSHIP_VIEW": {"name": "View membership and package plans", "description": "Read published plans within assigned scope", "module": "MEMBERSHIP"},
+    "MEMBERSHIP_PLAN_MANAGE": {"name": "Manage membership and package plans", "description": "Publish and archive organization plan definitions; organization authority required", "module": "MEMBERSHIP"},
+    "MEMBERSHIP_POLICY_VIEW": {"name": "View membership and package policies", "description": "Review organization defaults and permitted branch overrides", "module": "MEMBERSHIP"},
+    "MEMBERSHIP_POLICY_MANAGE": {"name": "Manage membership and package policies", "description": "Set organization policies or explicitly permitted branch overrides within assigned scope", "module": "MEMBERSHIP"},
+    "EMPLOYEE_DOCUMENT_VIEW": {"name": "View employee documents", "description": "Read private workforce identification documents", "module": "EMPLOYEE"},
+    "EMPLOYEE_DOCUMENT_MANAGE": {"name": "Manage employee documents", "description": "Upload and remove private workforce documents", "module": "EMPLOYEE"},
+    "ORGANIZATION_MANAGE": {
+        "name": "Manage organization profile",
+        "description": "View and update organization profile and business settings",
+        "module": "ORGANIZATION",
+    },
+    "EMPLOYEE_COMPENSATION_VIEW": {
+        "name": "View employee compensation",
+        "description": "View salary and incentive information",
+        "module": "EMPLOYEE",
+    },
+    "EMPLOYEE_COMPENSATION_MANAGE": {
+        "name": "Manage employee compensation",
+        "description": "Create or change salary and incentive information",
+        "module": "EMPLOYEE",
+    },
+    "APPOINTMENT_VIEW": {"name": "View appointments", "description": "View appointments within the organisation and authorised branches", "module": "APPOINTMENTS"},
+    "APPOINTMENT_CREATE": {"name": "Create appointments", "description": "Book appointments for customers and services", "module": "APPOINTMENTS"},
+    "APPOINTMENT_UPDATE": {"name": "Update appointment status", "description": "Confirm, start, complete, cancel or mark appointments as no-show", "module": "APPOINTMENTS"},
+    "BILLING_VIEW": {"name": "View invoices and sales history", "description": "Review invoices and payment balances for authorized branches", "module": "BILLING"},
+    "BILLING_CREATE": {"name": "Create salon bills", "description": "Create service invoices and record customer payments", "module": "BILLING"},
+    "BILLING_REFUND": {"name":"Credit bills and refund payments","description":"Issue linked credits and payment or deposit returns","module":"BILLING"},
+    "BILLING_CLOSE": {"name":"Close and reopen branch billing days","description":"Reconcile tender and retain close and reopening history","module":"BILLING"},
+    "BILLING_POLICY_MANAGE": {"name":"Manage branch billing policies","description":"Set default tax and credit-sale policy at authorized branches","module":"BILLING"},
+    "BILLING_PRICE_OVERRIDE": {"name": "Override billing prices", "description": "Override billing prices within authorized branches", "module": "BILLING"},
+    "BILLING_DISCOUNT": {"name": "Apply billing discounts", "description": "Apply billing discounts within authorized branches", "module": "BILLING"},
+    "BILLING_TAX_OVERRIDE": {"name": "Override billing tax", "description": "Override billing tax within authorized branches", "module": "BILLING"},
+    "BILLING_DEPOSIT_CORRECT": {"name": "Correct customer deposit balances", "description": "Correct customer deposit balances within authorized branches", "module": "BILLING"},
+    "CUSTOMER_MERGE": {"name":"Resolve unused duplicate customers","description":"Retain an unused duplicate under a reviewed customer; organization authority required","module":"CUSTOMER"},
+    "CUSTOMER_ACCESS_MANAGE": {
+        "name": "Invite customers to portal",
+        "description": "Review and invite an existing customer; requires organization authority",
+        "module": "CUSTOMER_ACCESS",
+    },
+    "CUSTOMER_ACCESS_RECOVER": {
+        "name": "Recover and control customer access",
+        "description": "Approve proved remote recovery, verify in-person recovery, disable or restore access",
+        "module": "CUSTOMER_ACCESS",
+    },
+    "CUSTOMER_VIEW": {
+        "name": "View customers",
+        "description": "View and search customer records",
+        "module": "CUSTOMER",
+    },
+    "CUSTOMER_CREATE": {
+        "name": "Add customers",
+        "description": "Create customer records",
+        "module": "CUSTOMER",
+    },
+    "CUSTOMER_UPDATE": {
+        "name": "Edit customers",
+        "description": "Update customer records and activate or deactivate them",
+        "module": "CUSTOMER",
+    },
+    "CUSTOMER_RELATIONSHIP_VIEW": {
+        "name": "View customer relationships",
+        "description": "View customer relationships and relationship types",
+        "module": "CUSTOMER",
+    },
+    "CUSTOMER_RELATIONSHIP_MANAGE": {
+        "name": "Manage customer relationships",
+        "description": "Create and update customer relationship types and links",
+        "module": "CUSTOMER",
+    },
+    "LEAD_VIEW": {"name": "View leads and enquiries", "description": "View and search organisation leads", "module": "CUSTOMER"},
+    "LEAD_CREATE": {"name": "Create leads and enquiries", "description": "Create lead records", "module": "CUSTOMER"},
+    "LEAD_UPDATE": {"name": "Update leads and enquiries", "description": "Edit lead details, status and conversion", "module": "CUSTOMER"},
+    "BRANCH_SCHEDULE_VIEW": {
+        "name": "View branch operating hours and holidays",
+        "description": "View operating hours, weekly offs, holidays and closures for authorised branches",
+        "module": "BRANCH_OPERATIONS",
+    },
+    "BRANCH_SCHEDULE_MANAGE": {
+        "name": "Manage branch operating hours and holidays",
+        "description": "Create or change operating hours, weekly offs, holidays and closures for authorised branches",
+        "module": "BRANCH_OPERATIONS",
+    },
+}
+

@@ -1,0 +1,33 @@
+{
+  "phase": "2 - Front Desk Excellence",
+  "recorded_at": "2026-11-14T16:06:47.055491+00:00",
+  "engineering_acceptance": "pass",
+  "deployment": "Live salon deployment and operator acceptance unverified",
+  "backend": {
+    "safe_tests": 93,
+    "warnings": 3,
+    "seconds": 29.639
+  },
+  "postgresql": {
+    "scope": "Workstation disposable rehearsal of the scheduling workflows",
+    "workflow_scenarios": 13,
+    "revision": "3a71d4be920c",
+    "tables": 79,
+    "backup_and_restore": "pass"
+  },
+  "frontend": {
+    "typecheck_and_production_build": "pass",
+    "modules": 45,
+    "browser_journeys": 9,
+    "browser_api": "synthetic",
+    "branch_clock_checks": 5
+  },
+  "route_inventory": {
+    "operations": 210,
+    "declaration_issues": 0
+  },
+  "evidence_sha256": {
+    "phase2-front-desk.json": "fe93445a67b9eb69f603aea3385cc3de924b2224747e93719b3bfb5843b30bbb",
+    "phase2-browser.json": "9e21bdbe91d85c281da1927d6e80fff5743b767b742fe166abb264201e72944d"
+  }
+}

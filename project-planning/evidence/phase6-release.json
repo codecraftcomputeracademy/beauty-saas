@@ -1,0 +1,197 @@
+{
+  "phase": 6,
+  "date": "2026-11-27",
+  "status": "engineering_acceptance_complete",
+  "live_database_modified": false,
+  "safe_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "159",
+    "time": "41.225",
+    "timestamp": "2026-11-27T10:12:39.058419+05:30",
+    "hostname": "CCDP-2"
+  },
+  "frontend_build": {
+    "status": "pass",
+    "modules": 53
+  },
+  "inventory_browser": {
+    "status": "pass",
+    "scope": "phase6_inventory_browser",
+    "api": "synthetic",
+    "cases_passed": 11,
+    "cases": [
+      "stock workspace loads without supplier or product master permissions",
+      "uncertain adjustment persists original intent before sending",
+      "reload recovers committed stock change without a second POST",
+      "count submits captured revision and exposes stale review conflict",
+      "recount explicitly clears the old physical observation",
+      "branch switch hides ungranted stock mutations despite permission union",
+      "late response from old branch cannot replace selected branch stock",
+      "movement history reaches the next server page",
+      "receipt history expands on demand with a single table header",
+      "partial-order closure requires explanation and removes receiving action",
+      "inventory purchasing remains usable at mobile width"
+    ]
+  },
+  "billing_browser_regression": {
+    "status": "pass",
+    "browser": "158.0.8127.88",
+    "scope": "phase3_financial_recovery_and_controls",
+    "api": "synthetic",
+    "cases_passed": 10,
+    "cases": [
+      "Cashier cannot edit prices, discounts or tax controls",
+      "Lost committed invoice response survives reload and recovers original receipt without a new POST",
+      "Lost balance collection response recovers the original payment",
+      "Uncommitted uncertain request retries the identical payload and key",
+      "Definitive validation rejection preserves editable bill",
+      "View-only history loads with no collection action",
+      "Lost credit response recovers one immutable correction and refreshes invoice history",
+      "Manager counts tender and closes the day from Payments & Balances",
+      "Manager sets branch tax and credit-sale policy within Branch Settings",
+      "New bill inherits branch tax without override permission and renders at mobile width"
+    ]
+  },
+  "dashboard_browser_regression": {
+    "status": "pass",
+    "browser": "158.0.8127.88",
+    "cases_passed": 12,
+    "cases": [
+      "branch-scoped exact counts and currency precision render",
+      "direct check-in reuses existing endpoint and refreshes status",
+      "partial failure retains labelled last-good visits while finance succeeds",
+      "branch switch discards delayed old response and hides unauthorized actions and finance",
+      "new appointment opens existing modal with chosen branch and date",
+      "visit opens beyond recent-list cap with branch-specific actions",
+      "older outstanding invoice opens by identity at selected branch",
+      "mobile navigation closes with Escape and restores focus; table scrolling stays contained",
+      "read-only receptionist has operational data without billing or mutation controls",
+      "initial failure shows unavailable data instead of zero activity",
+      "cashier sees finance independently of appointment permission",
+      "permission refresh clears revoked financial information"
+    ],
+    "scope": "Synthetic HTTP; production bundle; no live data"
+  },
+  "postgresql": {
+    "scope": "phase6_inventory_procurement",
+    "live_database_used": false,
+    "rehearsal": {
+      "status": "pass",
+      "container": "beauty-phase0-9a304f04522b4c0bba31867565010730",
+      "checks": {
+        "migrate_empty_database": "pass",
+        "migrated_schema": {
+          "database_heads": [
+            "8eb5d9fc4360"
+          ],
+          "differences": [],
+          "source_heads": [
+            "8eb5d9fc4360"
+          ],
+          "registered_tables": 86,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "additional_checks": {
+          "status": "pass",
+          "cases_passed": 32,
+          "cases": [
+            "identical concurrent adjustments return original result",
+            "third decimal binds command intent",
+            "lost adjustment response recovers original result",
+            "stock actions and recovery enforce branch and tenant authority",
+            "branch clerk gets operational product lookup without product-master authority",
+            "inventory branch context excludes unassigned branch",
+            "transfer retries return original paired quantities",
+            "transfer persists header with paired movement history",
+            "transfer recovery requires both branch scopes",
+            "opposite branch transfers complete without deadlock",
+            "count rejects intervening activity even when net quantity is unchanged",
+            "zero-variance count retains full replayable evidence",
+            "one stale count line rolls back the complete session",
+            "concurrent absolute counts cannot overwrite one another",
+            "stale supplier edits require fresh review",
+            "purchase order create retries retain original lines",
+            "concurrent goods receipts cannot exceed ordered quantity",
+            "goods receipt replay preserves original status",
+            "receipt invalidates purchase edit review",
+            "concurrent supplier returns cannot exceed received quantity",
+            "partial order closes with original quantities and retry result retained",
+            "closed order rejects new receipts but permits eligible supplier return",
+            "goods receipt history retains original delivery quantities",
+            "close and receipt serialize without accepting stale close review",
+            "stock cannot be adjusted below zero",
+            "retail sale advances the same stock count revision",
+            "retail return advances revision once and retries preserve stock",
+            "physical count cannot erase a retail sale and return with equal net stock",
+            "stock balances reconcile to immutable movements: 31bdec3e-ce80-4297-b2e7-c2a35f08d38d",
+            "stock balances reconcile to immutable movements: 65311821-0e1c-4ffb-8c3d-dee11055fb64",
+            "PostgreSQL rejects rewriting posted stock evidence",
+            "every committed inventory command has one correlated audit event"
+          ],
+          "fixtures": "Owned disposable database only",
+          "existing_data_upgrade": {
+            "status": "pass",
+            "drift_refused_without_mutation": true,
+            "legacy_movement_and_balance_preserved": true,
+            "fabricated_commands": 0,
+            "upgrade_rerun": "pass"
+          }
+        },
+        "restored_schema": {
+          "database_heads": [
+            "8eb5d9fc4360"
+          ],
+          "differences": [],
+          "source_heads": [
+            "8eb5d9fc4360"
+          ],
+          "registered_tables": 86,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "backup_restore_marker_and_head": "pass"
+      },
+      "cleanup": "stopped_owned_container"
+    },
+    "status": "pass"
+  },
+  "readiness": {
+    "before": 67,
+    "after": 70,
+    "uncertainty_points": 10,
+    "meaning": "Provisional expert estimate; not production certification"
+  },
+  "remaining_gates": [
+    "Live migration and schema check",
+    "Legacy transfer-header review",
+    "Operator UAT",
+    "Representative load and restore validation"
+  ],
+  "source_sha256": {
+    "backend/app/core/command_intent.py": "7ec09d02f567131e0cf8fa5e7c6e5c646267cdee391ccf5d1b7f6eff842aada0",
+    "backend/app/model_registry.py": "72505f4bb3a861ea66a0b1c80822353136fc81d6b026b0dcb12f9c4c8dfc5c46",
+    "backend/app/modules/inventory/api/inventory.py": "8af0f6ded9b613c6c8ae1489a5849dc65ae56aab809d0b8565362eaf66e19e61",
+    "backend/app/modules/inventory/api/procurement.py": "45eb6612cefaaa4eca2996176cdd6800942cc9ef698ee0eb6237f53ce177f78a",
+    "backend/app/modules/inventory/models/__init__.py": "420be8fab43989acddcec865689192a7d83ec8b8da94dd354bbbcb30363a43fa",
+    "backend/app/modules/inventory/models/stock.py": "3b410cc6275152a28a6cd9cc08112c471ff8208e61bf71c6718635052e00ced9",
+    "backend/app/modules/inventory/models/procurement.py": "5587b9d4d6e45dde0f2dae860fdc46fe436b2d571f257b40738b2c26a51081ac",
+    "backend/app/modules/inventory/models/command.py": "23b2b1fbe29fcbd7baac8c878c204aea3096ef381ff842d7c3022576d270b268",
+    "backend/app/modules/inventory/services/commands.py": "8418f786620a8080dbb233f33342a5e7bb6596ef57b45defbc412fe19ac64692",
+    "backend/app/modules/billing/services/financial_commands.py": "409aa2816ba9e2889abdf012662d5b99b10556c307f2b8af514c4e03b7454b8c",
+    "backend/app/modules/billing/api/financial_controls.py": "b2149373ec9f45a3dd88e9e996c0b1ea8d53048eda89af2ca9d0d74674decfc2",
+    "backend/app/migrations/versions/8eb5d9fc4360_inventory_integrity.py": "625f7ed917a515e87ae1de15692263fed210dc9333ad2217cbbfdd75acfdcfdf",
+    "backend/tests/unit/test_inventory_integrity.py": "e6272d7a374190df6b66e0ea476b8be368f5a5975d064d59ce4a666e229f6fde",
+    "backend/scripts/diagnostics/check_inventory_integrity.py": "daeea6ed5c15c8c9d8db2b8f3c743e6850fa59c9cb083b7f36aadfa783428590",
+    "frontend/src/lib/useDurableCommand.ts": "d7d3436d49940765e8a4e9bf58c35b00a3f2ce1318f953b6f89db6fb6dd2c291",
+    "frontend/src/features/billing/useFinancialCommand.ts": "43cb4aa107220ea3c160b54fa7224e3110ccb03164e589fc366c177f2f5a38b7",
+    "frontend/src/features/inventory/InventoryPage.tsx": "3a8071d352bf463e6b9d792b08dc4f0d051bcc1b99769ea7bea9804aef965f59",
+    "frontend/src/features/inventory/ReceiptHistory.tsx": "a56c3772b701308e4740738afbb26f1908e0f8fac2f12bb1ba3d8afd9619363e",
+    "scripts/verify_phase6_inventory.py": "0e6b5c0cd8c2ebf49cf36a269b097dd9d380fe779e9fa26bb4d428f296cf24f8",
+    "scripts/phase6_upgrade_fixture.py": "95f13cb6b286f0ebf6854ed4cb477ed1ad1bc59c2a55bac249faf50bf96e86a1",
+    "scripts/verify_phase6_browser.cjs": "cdfbc3feb5c6081cf4e8885e20c8725401422b32510d2835e4f881286e9ef10d"
+  }
+}

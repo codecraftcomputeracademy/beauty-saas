@@ -1,0 +1,159 @@
+{
+  "phase": 4,
+  "date": "2026-11-23",
+  "status": "engineering_acceptance_complete",
+  "live_database_modified": false,
+  "safe_tests": {
+    "tests": "125",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "19.028"
+  },
+  "frontend_build": {
+    "status": "pass",
+    "modules": 49
+  },
+  "browser": {
+    "status": "pass",
+    "browser": "158.0.8127.36",
+    "cases_passed": 12,
+    "cases": [
+      "branch-scoped exact counts and currency precision render",
+      "direct check-in reuses existing endpoint and refreshes status",
+      "partial failure retains labelled last-good visits while finance succeeds",
+      "branch switch discards delayed old response and hides unauthorized actions and finance",
+      "new appointment opens existing modal with chosen branch and date",
+      "visit opens beyond recent-list cap with branch-specific actions",
+      "older outstanding invoice opens by identity at selected branch",
+      "mobile navigation closes with Escape and restores focus; table scrolling stays contained",
+      "read-only receptionist has operational data without billing or mutation controls",
+      "initial failure shows unavailable data instead of zero activity",
+      "cashier sees finance independently of appointment permission",
+      "permission refresh clears revoked financial information"
+    ],
+    "scope": "Synthetic HTTP; production bundle; no live data"
+  },
+  "billing_browser_regression": {
+    "status": "pass",
+    "browser": "158.0.8127.36",
+    "scope": "phase3_financial_recovery_and_controls",
+    "api": "synthetic",
+    "cases_passed": 10,
+    "cases": [
+      "Cashier cannot edit prices, discounts or tax controls",
+      "Lost committed invoice response survives reload and recovers original receipt without a new POST",
+      "Lost balance collection response recovers the original payment",
+      "Uncommitted uncertain request retries the identical payload and key",
+      "Definitive validation rejection preserves editable bill",
+      "View-only history loads with no collection action",
+      "Lost credit response recovers one immutable correction and refreshes invoice history",
+      "Manager counts tender and closes the day from Payments & Balances",
+      "Manager sets branch tax and credit-sale policy within Branch Settings",
+      "New bill inherits branch tax without override permission and renders at mobile width"
+    ]
+  },
+  "database_rehearsal": {
+    "scope": "phase4_dashboard",
+    "live_database_used": false,
+    "rehearsal": {
+      "status": "pass",
+      "container": "beauty-phase0-ba17dbd5e63c4ca594168e2eacd1024b",
+      "checks": {
+        "migrate_empty_database": "pass",
+        "migrated_schema": {
+          "database_heads": [
+            "6c93f7da214e"
+          ],
+          "differences": [],
+          "source_heads": [
+            "6c93f7da214e"
+          ],
+          "registered_tables": 84,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "additional_checks": {
+          "status": "pass",
+          "cases_passed": 28,
+          "cases": [
+            "branch day respects DST rather than fixed 24 hours",
+            "GET /dashboard/context status 200",
+            "context excludes unassigned and foreign branches",
+            "context retains distinct branch currencies",
+            "GET /dashboard/operations status 200",
+            "exact totals exceed list cap and exclude boundary drafts cancellations and no-shows",
+            "linked walk-in counted once as canonical visit",
+            "current queue includes earlier arrivals deduplicates links and excludes stale in-service entry",
+            "bounded work list has independent exact total",
+            "active service precedes unarrived bookings",
+            "unbillable completed visit is not offered checkout",
+            "GET /dashboard/finance status 200",
+            "own-currency sales subtract current-date credits of earlier sales",
+            "older outstanding debt includes credits",
+            "oldest debt drilldown retains invoice identity",
+            "GET /reports/sales-revenue status 200",
+            "dashboard finance matches governed report exactly",
+            "GET /appointments status 200",
+            "visit handoff works beyond list cap",
+            "GET /dashboard/operations status 403",
+            "GET /dashboard/finance status 403",
+            "GET /dashboard/operations status 403",
+            "GET /dashboard/finance status 403",
+            "GET /dashboard/operations status 200",
+            "GET /dashboard/finance status 403",
+            "GET /dashboard/finance status 200",
+            "GET /dashboard/operations status 403",
+            "GET /dashboard/finance status 422"
+          ],
+          "fixtures": "Synthetic tenants committed only inside owned disposable database"
+        },
+        "restored_schema": {
+          "database_heads": [
+            "6c93f7da214e"
+          ],
+          "differences": [],
+          "source_heads": [
+            "6c93f7da214e"
+          ],
+          "registered_tables": 84,
+          "status": "pass",
+          "exit_code": 0
+        },
+        "backup_restore_marker_and_head": "pass"
+      },
+      "cleanup": "stopped_owned_container"
+    },
+    "status": "pass"
+  },
+  "schema_changes": false,
+  "source_sha256": {
+    "backend/app/modules/analytics/api/dashboard.py": "9ee4b329c8a3205c62b70a9cd97e834153c6c44e36f21c1e6a3729e3728928de",
+    "backend/app/modules/scheduling/api/appointments.py": "9ed4f4a2cf37c8242a495263c1fe07dcbe4bf1935f407c1e0e7083dc204bd9f0",
+    "backend/main.py": "8b9440e9a413287de6f4e2f055ceb61fa2c747856570a9f24a657f88d0a4965d",
+    "frontend/src/features/dashboard/DailyOperationsPage.tsx": "d23d5748c64fc2612e91443e127aeb779cbe1bcf2d1039abdb3790302b639506",
+    "frontend/src/features/dashboard/useDashboardSnapshot.ts": "4050899b23f7fc179cc914f5f598d5a9d5347b39104cabbdfad4d23ac0070798",
+    "frontend/src/features/appointments/AppointmentsPage.tsx": "9f37c728f00e79a66823156b9080ae3f1e591ae724ba75b9036560e6d885e8d8",
+    "frontend/src/features/billing/BillingPage.tsx": "3899582d2aeff4ba0f2f0b20991219a5de36186b433d4a4ea085a3fa96ca4063",
+    "frontend/src/App.tsx": "1213666f004a7a989950622cb2ca96a3e3a53a9b7a45c8d385a37a342da2f17d",
+    "frontend/src/components/layout/AppShell.tsx": "788ad3a9b5b29175aee7081a424504cd8499726fc718b7566f69e7608b376a21",
+    "frontend/src/assets/css/app-shell.css": "7dca3fd130566fdd56851e3a702f2bfcccc8780f270731c30b8737e27ceeb7a5",
+    "backend/tests/unit/test_dashboard.py": "14dbf5aeca78f3e05bb516ec4bb1ed57274ed2aeb36ebacf14a5283891117d94",
+    "backend/scripts/diagnostics/check_dashboard.py": "f4c361104e3164acec1d1174e515bc36f3968da223818ac3a4a6d296ba3e44bf",
+    "scripts/verify_phase4_dashboard.py": "5b04e796c250c2eb2984ee802cd6accd7bf2ddc2cb753ea366a8d1db7d362829",
+    "scripts/verify_phase4_browser.cjs": "6d597dbe5d328371a8b3820d941ce1df05a13aac1767c620410141abc3f25433"
+  },
+  "remaining_gates": [
+    "matched deployment and staff UAT",
+    "representative latency and query-load measurements"
+  ],
+  "accepted_on": "2026-11-23",
+  "database_evidence_provenance": "User-run guarded workstation rehearsal; saved report checked against supplied output and local acceptance source hashes",
+  "readiness": {
+    "before": 61,
+    "after": 64,
+    "uncertainty_points": 10,
+    "basis": "Provisional expert estimate: verified canonical branch/date aggregates, scoped workflow handoffs and honest recoverable UI states; production deployment and load/UAT evidence still pending"
+  },
+  "database_report_sha256": "001cbdf5387c684c81adc5db0c5fe86608eb07a9fdba8f42404cd91b1a74cb2b"
+}

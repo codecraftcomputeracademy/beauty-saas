@@ -1,0 +1,49 @@
+{
+  "live_database_policy": "read_only_schema_inspection",
+  "live_schema": {
+    "database_heads": [
+      "f28a1d6c9b40"
+    ],
+    "differences": [],
+    "source_heads": [
+      "f28a1d6c9b40"
+    ],
+    "registered_tables": 77,
+    "status": "pass",
+    "exit_code": 0
+  },
+  "disposable_rehearsal": {
+    "status": "pass",
+    "container": "beauty-phase0-5573d978895b4591ad5e9a13d9c0aae3",
+    "checks": {
+      "migrate_empty_database": "pass",
+      "migrated_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 77,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "restored_schema": {
+        "database_heads": [
+          "f28a1d6c9b40"
+        ],
+        "differences": [],
+        "source_heads": [
+          "f28a1d6c9b40"
+        ],
+        "registered_tables": 77,
+        "status": "pass",
+        "exit_code": 0
+      },
+      "backup_restore_marker_and_head": "pass"
+    },
+    "cleanup": "stopped_owned_container"
+  },
+  "status": "pass"
+}
